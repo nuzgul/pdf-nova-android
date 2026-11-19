@@ -1,9 +1,13 @@
+import 'dart:convert' show latin1;
 import 'dart:ffi' as ffi;
+import 'dart:io' show Platform, RawZLibFilter;
 import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:ffi/ffi.dart' show using;
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
@@ -25,6 +29,54 @@ PdfPasswordProvider? passwordOnce(String? password) {
     asked = true;
     return password;
   };
+}
+
+/// Largest inflated size accepted for one Flate stream (other than an image's) of a PDF entering the library.
+const maxPdfStreamBytes = 160 << 20;
+
+/// Files up to this size are checked by [checkPdfStreams] (a decompression bomb is small by nature).
+// ponytail: a bomb padded past 64 MB is not checked; stream the file through the scan if that ever matters.
+const pdfStreamCheckMaxFile = 64 << 20;
+
+/// Throws [FailureKind.corruptPdf] when a Flate-compressed stream of [bytes] inflates past [limit]. PDFium inflates a
+/// page's content stream whole when it loads the page, so a few hundred KB crafted to inflate to gigabytes took
+/// 390 MB+ (a phone kills the app: round 23 fuzz corpus, "deflate bomb"). Image streams are skipped: PDFium decodes
+/// them only up to the image's own dimensions. Streams go through a native zlib filter and are counted, never kept.
+void checkPdfStreams(Uint8List bytes, {int limit = maxPdfStreamBytes}) {
+  const s = 0x73, t = 0x74, r = 0x72, e = 0x65, a = 0x61, m = 0x6d;
+  bool streamAt(int i) => bytes[i] == s && bytes[i + 1] == t && bytes[i + 2] == r && bytes[i + 3] == e && bytes[i + 4] == a && bytes[i + 5] == m;
+  final end = bytes.length - 7;
+  for (var i = 3; i < end; i++) {
+    if (!streamAt(i)) continue;
+    if (bytes[i - 3] == 0x65 && bytes[i - 2] == 0x6e && bytes[i - 1] == 0x64) continue; // "endstream"
+    var start = i + 6;
+    if (bytes[start] == 0x0d) start++;
+    if (bytes[start] != 0x0a) continue; // "stream" must end its line
+    start++;
+    final head = latin1.decode(bytes.sublist(i < 2048 ? 0 : i - 2048, i));
+    final dict = head.substring(head.lastIndexOf(' obj') < 0 ? 0 : head.lastIndexOf(' obj'));
+    if (!dict.contains('/FlateDecode') || dict.contains('/Image')) continue;
+    var stop = start;
+    while (stop < end && !(streamAt(stop) && bytes[stop - 3] == 0x65 && bytes[stop - 2] == 0x6e && bytes[stop - 1] == 0x64)) {
+      stop++;
+    }
+    final filter = RawZLibFilter.inflateFilter();
+    var out = 0;
+    try {
+      for (var at = start; at < stop; at += 1 << 16) {
+        filter.process(bytes, at, at + (1 << 16) > stop ? stop : at + (1 << 16));
+        for (List<int>? o; (o = filter.processed(flush: false)) != null;) {
+          out += o!.length;
+          if (out > limit) throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'stream inflates past the limit');
+        }
+      }
+    } on PdfNovaFailure {
+      rethrow;
+    } catch (_) {
+      // Damaged data: PDFium copes with (or refuses) it on its own.
+    }
+    i = stop;
+  }
 }
 
 /// Opens a PDF for processing; maps password/corruption errors to typed failures.
@@ -228,8 +280,14 @@ Future<({Uint8List bgra, int width, int height})> renderPageBgra(PdfPage page, d
   }
 }
 
-/// BGRA → JPEG/PNG off the main isolate.
-Future<Uint8List> encodeBgra(Uint8List bgra, int width, int height, {bool png = false, int quality = 85, List<({int x, int y, int w, int h})> blackBoxes = const [], int boxColor = 0x000000}) {
+/// BGRA → JPEG/PNG off the main isolate. A JPEG is encoded by Android (libjpeg-turbo, ScanImages.encodeJpeg) when it
+/// can be: the Dart encoder took 1.5 s for one 300 dpi page on the host and several on a phone — most of an OCR'd
+/// page's time (round 23 baseline: ~10 s a page on the Redmi Note 13).
+Future<Uint8List> encodeBgra(Uint8List bgra, int width, int height, {bool png = false, int quality = 85, List<({int x, int y, int w, int h})> blackBoxes = const [], int boxColor = 0x000000}) async {
+  if (!png && blackBoxes.isEmpty) {
+    final native = await encodeJpegNative(bgra, width, height, quality: quality);
+    if (native != null) return native;
+  }
   return Isolate.run(() {
     final im = img.Image.fromBytes(width: width, height: height, bytes: bgra.buffer, order: img.ChannelOrder.bgra, numChannels: 4);
     for (final b in blackBoxes) {
@@ -246,6 +304,17 @@ Future<Uint8List> encodeBgra(Uint8List bgra, int width, int height, {bool png = 
     final flat = im.convert(numChannels: 3);
     return png ? img.encodePng(flat, level: 6) : img.encodeJpg(flat, quality: quality);
   });
+}
+
+/// [bgra] (opaque; alpha ignored, as the Dart encoder does) as a JPEG encoded by Android; null off Android or when the
+/// native encoder fails (the caller encodes in Dart).
+Future<Uint8List?> encodeJpegNative(Uint8List bgra, int width, int height, {int quality = 85}) async {
+  if (kIsWeb || !Platform.isAndroid) return null;
+  try {
+    return await const MethodChannel('pdfnova/intent').invokeMethod<Uint8List>('encodeJpeg', {'bgra': bgra, 'width': width, 'height': height, 'quality': quality});
+  } on Object {
+    return null;
+  }
 }
 
 /// Builds a PDF where each page is a JPEG at the given page size (points).

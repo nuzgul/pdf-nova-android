@@ -148,7 +148,7 @@ class _SideNav extends StatelessWidget {
     final c = context.pc;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Chevrons point the way the page turns on screen: start side = previous.
-    final icon = Icon(forward != rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded, size: 20, color: c.brandStrong);
+    final icon = Icon(forward != rtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded, size: 20, color: c.brandInk);
     final label = Text(
       '$number',
       style: PType.labelLg.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()]),

@@ -20,8 +20,11 @@ import 'package:pdfrx/pdfrx.dart';
 import 'screen_harness.dart';
 
 Future<void> idle(WidgetTester t, {int rounds = 30, bool Function()? until}) async {
+  if (until != null) {
+    await pumpUntil(t, until);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until()) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -158,6 +161,7 @@ void main() {
   testWidgets('Add Text: the helper is the compact line over the page; placed text moves, resizes, turns and deletes with its controls', (t) async {
     await openEditor(t);
     await t.tap(find.byTooltip('Add text'));
+    await pumpUntil(t, () => find.descendant(of: find.byKey(const Key('editor-hint')), matching: find.text('Tap the page where it should go.')).evaluate().isNotEmpty);
     await idle(t, rounds: 8);
     expect(find.descendant(of: find.byKey(const Key('editor-hint')), matching: find.text('Tap the page where it should go.')), findsOneWidget);
     expect(find.text('Tap the page where it should go.'), findsOneWidget, reason: 'not repeated in the panel under the page');

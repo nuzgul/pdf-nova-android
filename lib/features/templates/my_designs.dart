@@ -26,6 +26,7 @@ import '../../core/pdf/pdf_tools.dart' show addLetterhead;
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import 'template_catalog.dart';
+import '../../core/pdf/image_pdf.dart' show decodeImageChecked;
 
 /// Pro (round 8 #63): the user's own designs (a letterhead or page background from a PDF, a picture or a Word
 /// document), kept on the phone and used like the built-in templates: Create PDF draws a template's editable fields
@@ -129,7 +130,7 @@ Future<Uint8List> designPdfFrom(File file) async {
   } else {
     final bytes = await file.readAsBytes();
     pdf = await Isolate.run(() {
-      final im = img.decodeImage(bytes);
+      final im = decodeImageChecked(bytes);
       if (im == null) throw const PdfNovaFailure(FailureKind.unsupportedFile);
       final data = ext == 'png' || ext == 'jpg' || ext == 'jpeg' ? bytes : img.encodePng(im);
       final w = PdfPageFormat.a4.width;
@@ -321,7 +322,7 @@ class _MyDesignsScreenState extends ConsumerState<MyDesignsScreen> {
               for (final cat in TemplateCategory.values)
                 ListTile(
                   dense: true,
-                  leading: Icon(templateCategoryIcon(cat), color: c.brandStrong),
+                  leading: Icon(templateCategoryIcon(cat), color: c.brandInk),
                   title: Text(templateCategoryName(l, cat), style: PType.titleSm.copyWith(color: c.textPrimary)),
                   onTap: () => Navigator.pop(ctx, cat),
                 ),

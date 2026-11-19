@@ -27,8 +27,11 @@ import 'package:pdfrx/pdfrx.dart';
 import 'screen_harness.dart';
 
 Future<void> _idle(WidgetTester t, {int rounds = 30, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -116,6 +119,7 @@ Future<void> _fullScreen(WidgetTester t, {bool undo = false}) async {
   expect(t.getRect(_canvas).height, greaterThan(_size.height * .8), reason: 'the page gets the screen');
   if (undo) expect(_inCanvas(find.byKey(const Key('focus-undo'))), findsOneWidget, reason: 'undo stays within reach');
   await t.tap(_inCanvas(find.byKey(const Key('doc-focus-exit'))));
+  await pumpUntil(t, () => find.byType(PdfNovaFlowHeader).evaluate().isNotEmpty);
   await _idle(t, rounds: 8);
   expect(find.byType(PdfNovaFlowHeader), findsOneWidget);
 }

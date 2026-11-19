@@ -364,7 +364,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(PRadius.card),
                               onTap: () => _share(result),
-                              child: SizedBox(width: 48, height: 48, child: Icon(Icons.share_outlined, size: 22, color: c.brandStrong)),
+                              child: SizedBox(width: 48, height: 48, child: Icon(Icons.share_outlined, size: 22, color: c.brandInk)),
                             ),
                           ),
                         ),
@@ -834,7 +834,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                 decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(4)),
                 child: Text(
                   b,
-                  style: PType.bodySm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                  style: PType.bodySm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -897,7 +897,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
-                  child: Icon(Icons.space_bar_rounded, size: 18, color: c.brandStrong),
+                  child: Icon(Icons.space_bar_rounded, size: 18, color: c.brandInk),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -965,7 +965,7 @@ class _PageMap extends StatelessWidget {
               ),
               Text(
                 l.comparePagesAnalyzed(result.length),
-                style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
               ),
             ],
           ),

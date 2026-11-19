@@ -163,7 +163,7 @@ class _PdfToImageScreenState extends ConsumerState<PdfToImageScreen> {
                       child: Text(png ? 'PNG' : 'JPG', style: PType.titleSm.copyWith(color: on ? Colors.white : c.textPrimary)),
                     ),
                     const Spacer(),
-                    Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandStrong : c.outlineVariant),
+                    Icon(on ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandInk : c.outlineVariant),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -276,7 +276,7 @@ class _PdfToImageScreenState extends ConsumerState<PdfToImageScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 24, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, size: 24, color: c.brandInk),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -343,7 +343,7 @@ class _PdfToImageScreenState extends ConsumerState<PdfToImageScreen> {
                         Expanded(
                           child: Text(l.p2iFidelity, style: PType.titleSm.copyWith(color: c.textPrimary)),
                         ),
-                        Text('$_quality%', style: PType.titleSm.copyWith(color: c.brandStrong)),
+                        Text('$_quality%', style: PType.titleSm.copyWith(color: c.brandInk)),
                       ],
                     ),
                     Slider(value: _quality.toDouble(), min: 40, max: 100, divisions: 12, label: '$_quality', onChanged: (v) => setState(() => _quality = v.round())),
@@ -380,7 +380,7 @@ class _PdfToImageScreenState extends ConsumerState<PdfToImageScreen> {
                 ),
                 Text(
                   l.commonPages(chosen.length),
-                  style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                  style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 PdfNovaScrollCue(

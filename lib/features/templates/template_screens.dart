@@ -721,7 +721,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(icon, size: 20, color: c.brandStrong),
+                      child: Icon(icon, size: 20, color: c.brandInk),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -847,11 +847,11 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_circle_outline_rounded, size: 20, color: c.brandStrong),
+                    Icon(Icons.add_circle_outline_rounded, size: 20, color: c.brandInk),
                     const SizedBox(width: 8),
                     Text(
                       three ? l.tplAddLine : l.tplAddRow,
-                      style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                      style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -878,7 +878,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
           const SizedBox(width: 8),
           Text(
             value,
-            style: strong ? PType.titleMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700) : PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
+            style: strong ? PType.titleMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w700) : PType.labelMd.copyWith(color: c.textPrimary, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -926,7 +926,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                           const SizedBox(width: 4),
                           Text(
                             _pending ? l.tplUpdating : l.tplUpToDate,
-                            style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                            style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -947,7 +947,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(_showPreview ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18, color: c.brandStrong),
+                        Icon(_showPreview ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18, color: c.brandInk),
                         const SizedBox(width: 6),
                         ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
@@ -955,7 +955,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                             _showPreview ? l.tplHidePreview : l.tplShowPreview,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                            style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -967,8 +967,8 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
           ),
           const SizedBox(height: 12),
           AnimatedSize(
-            duration: PMotion.base,
-            curve: PMotion.curve,
+            duration: PMotion.of(context, PMotion.expand),
+            curve: PMotion.expandCurve,
             alignment: Alignment.topCenter,
             child: _showPreview
                 ? Container(
@@ -979,7 +979,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandStrong),
+                            Icon(Icons.picture_as_pdf_outlined, size: 20, color: c.brandInk),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(

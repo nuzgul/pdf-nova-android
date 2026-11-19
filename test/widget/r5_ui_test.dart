@@ -128,12 +128,7 @@ void main() {
           idb = (await repo.saveBytes(b!, 'v2.pdf', sourceType: SourceType.imported)).id;
         },
       );
-      Future<void> idle(Finder until) async {
-        for (var i = 0; i < 100 && until.evaluate().isEmpty; i++) {
-          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-          await t.pump(const Duration(milliseconds: 60));
-        }
-      }
+      Future<void> idle(Finder until) => pumpUntil(t, () => until.evaluate().isNotEmpty);
 
       final run = find.widgetWithText(PdfNovaPrimaryButton, 'Compare');
       await idle(find.text('v2.pdf'));

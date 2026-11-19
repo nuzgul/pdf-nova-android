@@ -86,6 +86,27 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
   final Color outlineVariant;
   final Color tertiary;
 
+  /// The accent as a text / icon colour: [brandStrong] in light, [brand] in dark (the dark [brandStrong] is a fill for
+  /// white labels and read at 2.6–4:1 as text on the dark surfaces), its lightness moved just enough to reach 4.5:1 on
+  /// every surface of the palette (some optional accents did not: round 23 audit). Computed once per palette.
+  Color get brandInk => _ink[this] ??= _readable(card.computeLuminance() < .2 ? brand : brandStrong, [canvas, card, container, containerHigh, surfaceContainer, pageBackdrop]);
+
+  static final _ink = Expando<Color>();
+
+  static Color _readable(Color color, List<Color> surfaces) {
+    double ratio(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return (math.max(la, lb) + .05) / (math.min(la, lb) + .05);
+    }
+
+    final lighter = surfaces.first.computeLuminance() < .2;
+    var hsl = HSLColor.fromColor(color);
+    while (surfaces.any((s) => ratio(hsl.toColor(), s) < 4.5) && hsl.lightness > .02 && hsl.lightness < .98) {
+      hsl = hsl.withLightness((hsl.lightness + (lighter ? .01 : -.01)).clamp(0, 1));
+    }
+    return hsl.toColor();
+  }
+
   static const light = PdfNovaColors(
     canvas: Color(0xFFFAF8FF),
     card: Color(0xFFFFFFFF),
@@ -95,7 +116,7 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
     divider: Color(0xFFECECF3),
     textPrimary: Color(0xFF171B26),
     textSecondary: Color(0xFF464555),
-    textTertiary: Color(0xFF64748B),
+    textTertiary: Color(0xFF5A6679), // ≥ 4.77:1 on every light surface (was #64748B: 3.9:1 on containerHigh)
     disabled: Color(0xFFC7C4D8),
     brand: Color(0xFFC62839), // PDF NOVA crimson (white on it 5.6:1)
     brandStrong: Color(0xFFB3243A), // filled CTAs (white on it 6.5:1)
@@ -399,7 +420,27 @@ abstract final class PMotion {
   static const slow = Duration(milliseconds: 360);
   static const curve = Curves.easeOutCubic;
   static const spring = Curves.easeOutBack;
-  static const pressScale = 0.98;
+
+  // Premium motion standards (~/.claude/CLAUDE.md "Premium mobile UI standards", M1–M6 / N2).
+  /// M1: a pressed control sinks to 95 % in 100 ms, then springs back past 100 % once on release.
+  static const pressScale = 0.95;
+  static const pressIn = Duration(milliseconds: 100);
+  static const pressSpring = SpringDescription(mass: 1, stiffness: 400, damping: 16); // ratio 0.4: one ~1.3 % overshoot, rests in ~0.5 s
+  /// M3: the digits of a changing number start 100 ms apart; each rolls in 350 ms.
+  static const digitStagger = Duration(milliseconds: 100);
+  static const digitRoll = Duration(milliseconds: 350);
+  /// M4: a lifted row grows to 105 % (the others slide out of its way: Flutter's reorderable list).
+  static const liftScale = 1.05;
+  /// M5: a card that expands in place grows fast, then slows: ease-out in 350 ms.
+  static const expand = Duration(milliseconds: 350);
+  static const expandCurve = Curves.easeOutCubic;
+  /// M6: the success mark draws its circle, then its tick: 470 ms in all.
+  static const successDraw = Duration(milliseconds: 470);
+  /// N2: the active-tab indicator slides to the new tab.
+  static const tabSlide = Duration(milliseconds: 200);
+
+  /// Reduced motion (Android "Remove animations"): the animation becomes instant.
+  static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 }
 
 /// Type scale (Inter). Negative tracking ≥16px, positive on micro labels, per spec.

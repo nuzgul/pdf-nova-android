@@ -18,12 +18,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../integration_test/large_pdf_fixture.dart';
 import 'screen_harness.dart';
 
-Future<void> waitFor(WidgetTester t, bool Function() done, {int tries = 200}) async {
-  for (var i = 0; i < tries && !done(); i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pump(const Duration(milliseconds: 50));
-  }
-}
+Future<void> waitFor(WidgetTester t, bool Function() done) => pumpUntil(t, done, step: const Duration(milliseconds: 50));
 
 void main() {
   late Uint8List bytes;
@@ -93,11 +88,11 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await t.enterText(find.byType(TextField).last, '1');
     await t.testTextInput.receiveAction(TextInputAction.done);
-    await waitFor(t, () => find.text('1 / $largePdfPages').evaluate().isNotEmpty, tries: 60);
+    await waitFor(t, () => find.text('1 / $largePdfPages').evaluate().isNotEmpty);
 
     // Thumbnails: a lazy grid; only the cells on screen (plus a small cache) exist, whatever the page count.
     await t.tap(find.text('Pages'));
-    await waitFor(t, () => find.byType(PdfPageView).evaluate().isNotEmpty, tries: 40);
+    await waitFor(t, () => find.byType(PdfPageView).evaluate().isNotEmpty);
     final built = find.byType(PdfPageView).evaluate().length;
     // ignore: avoid_print
     print('large: thumbnails sheet built $built of $largePdfPages page thumbnails');
@@ -118,7 +113,7 @@ void main() {
     await t.ensureVisible(thumb140);
     await t.pump(const Duration(milliseconds: 100));
     await t.tap(thumb140);
-    await waitFor(t, () => find.text('140 / $largePdfPages').evaluate().isNotEmpty, tries: 60);
+    await waitFor(t, () => find.text('140 / $largePdfPages').evaluate().isNotEmpty);
     expect(find.text('140 / $largePdfPages'), findsOneWidget, reason: 'a tapped thumbnail opens its page');
 
     // Page navigator: the "x / n" chip opens Go to page.
@@ -126,7 +121,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     await t.enterText(find.byType(TextField).last, '120');
     await t.testTextInput.receiveAction(TextInputAction.done); // the keyboard's Go
-    await waitFor(t, () => find.text('120 / $largePdfPages').evaluate().isNotEmpty, tries: 60);
+    await waitFor(t, () => find.text('120 / $largePdfPages').evaluate().isNotEmpty);
     expect(find.text('120 / $largePdfPages'), findsOneWidget);
 
     // Search the whole document: one match, on page 140.
@@ -142,7 +137,7 @@ void main() {
     await t.enterText(find.byType(TextField).last, needle);
     await t.testTextInput.receiveAction(TextInputAction.search);
     bool spinning() => find.descendant(of: find.byType(TextField), matching: find.byType(CircularProgressIndicator)).evaluate().isNotEmpty;
-    await waitFor(t, () => find.text('1 / 1').evaluate().isNotEmpty && !spinning(), tries: 600);
+    await waitFor(t, () => find.text('1 / 1').evaluate().isNotEmpty && !spinning());
     debugOnRebuildDirtyWidget = null;
     // ignore: avoid_print
     print('large: search of "$needle" across $largePdfPages pages: ${searchStart.elapsedMilliseconds} ms (test clock), $rebuilt element rebuilds while it ran');
@@ -197,7 +192,7 @@ void main() {
         seed: (db, repo) async => id = (await repo.saveBytes(pdf, 'mixed.pdf', sourceType: SourceType.imported)).id,
       );
       await waitFor(t, () => find.text('1 / ${formats.length}').evaluate().isNotEmpty);
-      await waitFor(t, () => false, tries: 10); // the header settles
+      await pumpUntil(t, () => false, timeout: const Duration(milliseconds: 500)); // the header settles
       final c = t.widget<PdfViewer>(find.byType(PdfViewer)).controller!;
       final view = t.getRect(find.byType(PdfViewer));
       for (final (i, r) in c.layout.pageLayouts.indexed) {

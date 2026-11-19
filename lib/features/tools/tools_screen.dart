@@ -233,7 +233,7 @@ class _ViewSwitch extends StatelessWidget {
             onTap: () => onChanged(isGrid),
             radius: 22,
             child: SizedBox.square(
-              dimension: 44, // touch target; the visible button is 32
+              dimension: 48, // touch target (Android minimum); the visible button is 32
               child: Center(
                 child: AnimatedContainer(
                   duration: PMotion.fast,
@@ -413,7 +413,7 @@ class _SuggestCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.lightbulb_outline_rounded, color: c.brandStrong),
+          Icon(Icons.lightbulb_outline_rounded, color: c.brandInk),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -458,10 +458,8 @@ class _ToolTile extends ConsumerWidget {
         label: showPro ? '$title, PRO' : title,
         excludeSemantics: true,
         onTap: ready ? () => launchTool(context, ref, t) : null,
-        child: Material(
-          color: c.card,
-          borderRadius: BorderRadius.circular(PRadius.card),
-          child: InkWell(
+        // M1: the tile sinks and springs back like every PDF NOVA button.
+        child: Pressable(
             borderRadius: BorderRadius.circular(PRadius.card),
             onTap: ready ? () => launchTool(context, ref, t) : null,
             onLongPress: () => showToolInfo(context, ref, t),
@@ -509,7 +507,6 @@ class _ToolTile extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
         ),
       ),
     );

@@ -39,6 +39,62 @@ PdfPageFormat _format(PaperSize s) => switch (s) {
   PaperSize.fitImage => PdfPageFormat.a4,
 };
 
+/// Most pixels an image may claim to be decoded in Dart: above any phone camera (200 MP). The size a file states in
+/// its header is read before anything is allocated, so a few-KB file claiming 65,000 × 65,000 pixels is refused
+/// instead of taking 6 GB (round 23 fuzz corpus: JPEG / GIF dimension bombs).
+const maxDecodePixels = 210000000;
+
+/// [img.decodeImage] behind a header check (see [maxDecodePixels]); null when the bytes are no image it can read.
+/// Every Dart-side image decode in the app goes through here.
+img.Image? decodeImageChecked(Uint8List bytes) {
+  const tooLarge = PdfNovaFailure(FailureKind.fileTooLarge, detail: 'image dimensions');
+  final size = imageHeaderSize(bytes);
+  if (size != null && size.$1 * size.$2 > maxDecodePixels) throw tooLarge;
+  final decoder = img.findDecoderForData(bytes);
+  if (decoder == null) return null;
+  if (size == null) {
+    // Formats [imageHeaderSize] doesn't read (TIFF, ICO, PSD …): their decoder's own header read.
+    final info = decoder.startDecode(bytes);
+    if (info == null || info.width <= 0 || info.height <= 0) return null;
+    if (info.width * info.height > maxDecodePixels) throw tooLarge;
+  }
+  return decoder.decode(bytes);
+}
+
+/// (width, height) a JPEG, PNG, GIF, BMP or WebP file states in its header, read from the bytes without allocating —
+/// the image package's own header read (`startDecode`) already allocates for the size it finds (a JPEG claiming
+/// 65,000 × 65,000 took gigabytes there). Null for other formats or a header cut short.
+(int, int)? imageHeaderSize(Uint8List b) {
+  int be16(int i) => b[i] << 8 | b[i + 1];
+  int le16(int i) => b[i] | b[i + 1] << 8;
+  int be32(int i) => be16(i) << 16 | be16(i + 2);
+  int le32(int i) => le16(i) | le16(i + 2) << 16;
+  bool at(int i, List<int> sig) => b.length >= i + sig.length && [for (var k = 0; k < sig.length; k++) b[i + k] == sig[k]].every((x) => x);
+  if (at(0, const [0x89, 0x50, 0x4E, 0x47]) && b.length >= 24) return (be32(16), be32(20)); // PNG: IHDR
+  if (at(0, const [0x47, 0x49, 0x46]) && b.length >= 10) return (le16(6), le16(8)); // GIF: logical screen
+  if (at(0, const [0x42, 0x4D]) && b.length >= 26) return (le32(18).toSigned(32).abs(), le32(22).toSigned(32).abs()); // BMP
+  if (at(0, const [0x52, 0x49, 0x46, 0x46]) && at(8, const [0x57, 0x45, 0x42, 0x50]) && b.length >= 30) {
+    if (at(12, const [0x56, 0x50, 0x38, 0x58])) return (1 + (le16(24) | b[26] << 16), 1 + (le16(27) | b[29] << 16)); // VP8X
+    if (at(12, const [0x56, 0x50, 0x38, 0x4C])) return (1 + (le32(21) & 0x3FFF), 1 + (le32(21) >> 14 & 0x3FFF)); // VP8L
+    if (at(12, const [0x56, 0x50, 0x38, 0x20])) return (le16(26) & 0x3FFF, le16(28) & 0x3FFF); // VP8
+    return null;
+  }
+  if (at(0, const [0xFF, 0xD8])) {
+    // JPEG: walk the segments to the first start-of-frame (SOF0–SOF15 except DHT / JPG / DAC).
+    for (var i = 2; i + 9 < b.length;) {
+      if (b[i] != 0xFF) return null;
+      final m = b[i + 1];
+      if (m == 0xFF || m == 0x01 || (m >= 0xD0 && m <= 0xD8)) {
+        i += m == 0xFF ? 1 : 2;
+        continue;
+      }
+      if (m >= 0xC0 && m <= 0xCF && m != 0xC4 && m != 0xC8 && m != 0xCC) return (be16(i + 7), be16(i + 5));
+      i += 2 + be16(i + 2);
+    }
+  }
+  return null;
+}
+
 /// Decodes, orients (EXIF), rotates, crops, downsizes and re-encodes one image to JPEG. Isolate-safe.
 ({Uint8List jpeg, int width, int height}) prepareJpeg(
   Uint8List bytes, {
@@ -47,7 +103,7 @@ PdfPageFormat _format(PaperSize s) => switch (s) {
   int quality = 85,
   int maxLongEdgePx = 3000,
 }) {
-  var im = img.decodeImage(bytes);
+  var im = decodeImageChecked(bytes);
   if (im == null) throw const PdfNovaFailure(FailureKind.unsupportedFile);
   im = img.bakeOrientation(im);
   if (crop != null) {

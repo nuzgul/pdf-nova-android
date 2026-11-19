@@ -264,7 +264,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
                           ),
                           Text(
                             l.formsProgressValue(done, fillable.length, fillable.isEmpty ? 100 : (done * 100 / fillable.length).round()),
-                            style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                            style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -350,7 +350,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-                child: Icon(Icons.description_outlined, size: 22, color: c.brandStrong),
+                child: Icon(Icons.description_outlined, size: 22, color: c.brandInk),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -398,7 +398,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
                 ),
                 Text(
                   l.formsFilledPending(done, total - done),
-                  style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                  style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -451,7 +451,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(PRadius.sm)),
-                    child: Icon(Icons.rule_rounded, size: 18, color: c.brandStrong),
+                    child: Icon(Icons.rule_rounded, size: 18, color: c.brandInk),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -484,14 +484,14 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
           _card([
             Row(
               children: [
-                Icon(Icons.auto_awesome_outlined, size: 20, color: c.brandStrong),
+                Icon(Icons.auto_awesome_outlined, size: 20, color: c.brandInk),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(l.formsAutofill, style: PType.titleSm.copyWith(color: c.textPrimary)),
                 ),
                 Text(
                   l.formsOnDevice,
-                  style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                  style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -559,7 +559,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
           const SizedBox(height: PSpace.md),
           Row(
             children: [
-              Icon(Icons.build_outlined, size: 18, color: c.brandStrong),
+              Icon(Icons.build_outlined, size: 18, color: c.brandInk),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(l.formsToolbox, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -618,7 +618,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
         else if (f.kind == FormFieldKind.text)
           Text(
             l.formsEditable,
-            style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+            style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
           ),
       ],
     );

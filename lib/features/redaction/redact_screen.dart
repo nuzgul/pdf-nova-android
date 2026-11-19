@@ -237,7 +237,7 @@ class _RedactScreenState extends State<RedactScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.visibility_outlined, size: 16, color: c.brandStrong),
+            Icon(Icons.visibility_outlined, size: 16, color: c.brandInk),
             const SizedBox(width: 8),
             Expanded(
               child: Text(l.redactHowTo, style: PType.bodySm.copyWith(color: c.textSecondary)),
@@ -394,11 +394,11 @@ class _RedactScreenState extends State<RedactScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(on ? Icons.check_circle_outline_rounded : icon(k), size: 16, color: n == 0 ? c.textTertiary : (on ? c.brandStrong : c.textSecondary)),
+                              Icon(on ? Icons.check_circle_outline_rounded : icon(k), size: 16, color: n == 0 ? c.textTertiary : (on ? c.brandInk : c.textSecondary)),
                               const SizedBox(width: 6),
                               Text(
                                 marked ? '${_piiLabel(k)} · ${l.redactMarked}' : l.redactPiiCount(_piiLabel(k), n),
-                                style: PType.labelSm.copyWith(color: n == 0 ? c.textTertiary : (on ? c.brandStrong : c.textSecondary), fontWeight: FontWeight.w600),
+                                style: PType.labelSm.copyWith(color: n == 0 ? c.textTertiary : (on ? c.brandInk : c.textSecondary), fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -422,12 +422,12 @@ class _RedactScreenState extends State<RedactScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.checklist_rtl_rounded, size: 18, color: selectedCount == 0 ? c.textTertiary : c.brandStrong),
+                  Icon(Icons.checklist_rtl_rounded, size: 18, color: selectedCount == 0 ? c.textTertiary : c.brandInk),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       l.redactPiiMark(selectedCount),
-                      style: PType.labelMd.copyWith(color: selectedCount == 0 ? c.textTertiary : c.brandStrong, fontWeight: FontWeight.w600),
+                      style: PType.labelMd.copyWith(color: selectedCount == 0 ? c.textTertiary : c.brandInk, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],

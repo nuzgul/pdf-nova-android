@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 import 'buttons.dart';
 import 'surfaces.dart';
@@ -97,18 +100,7 @@ class PdfNovaSuccessState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: .6, end: 1),
-                duration: PMotion.slow,
-                curve: PMotion.spring,
-                builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(color: c.success.withValues(alpha: .14), shape: BoxShape.circle),
-                  child: Icon(Icons.check_circle_rounded, size: 52, color: c.success),
-                ),
-              ),
+              PdfNovaSuccessMark(color: c.success),
               const SizedBox(height: PSpace.lg),
               Semantics(
                 liveRegion: true,
@@ -139,6 +131,146 @@ class PdfNovaSuccessState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Pull to refresh with resistance (M2): past the top, the list follows the finger at 35 % of its travel (the spinner
+/// of [RefreshIndicator] shows in the gap) and glides back on release while the refresh runs. Android's clamping
+/// scroll only — iOS bouncing already resists; reduced motion: the list stays put.
+class PdfNovaRefresh extends StatefulWidget {
+  const PdfNovaRefresh({super.key, required this.onRefresh, required this.child});
+  final RefreshCallback onRefresh;
+  final Widget child;
+
+  static const ratio = .35;
+
+  @override
+  State<PdfNovaRefresh> createState() => _PdfNovaRefreshState();
+}
+
+class _PdfNovaRefreshState extends State<PdfNovaRefresh> with SingleTickerProviderStateMixin {
+  late final _pull = AnimationController.unbounded(vsync: this);
+  double _finger = 0; // finger travel past the top, dp
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical || MediaQuery.disableAnimationsOf(context)) return false;
+    if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0 && n.metrics.extentBefore == 0) {
+      _finger -= n.overscroll;
+    } else if (n is ScrollUpdateNotification && n.dragDetails != null && _finger > 0) {
+      _finger = math.max(0, _finger - (n.scrollDelta ?? 0).abs());
+    } else if (n is ScrollEndNotification || (n is UserScrollNotification && n.direction == ScrollDirection.idle)) {
+      if (_finger > 0) _pull.animateTo(0, duration: PMotion.base, curve: Curves.easeOutCubic);
+      _finger = 0;
+      return false;
+    } else {
+      return false;
+    }
+    _pull.value = _finger * PdfNovaRefresh.ratio;
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _pull.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: widget.onRefresh,
+    child: NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: AnimatedBuilder(
+        animation: _pull,
+        builder: (_, child) => Transform.translate(offset: Offset(0, _pull.value), child: child),
+        child: widget.child,
+      ),
+    ),
+  );
+}
+
+/// Success mark (M6): the circle draws clockwise from 12 o'clock while its tinted disc fades in, then — only once the
+/// circle is closed — the tick draws, short leg then long leg; 470 ms in all, ending with a soft glow. Reduced motion:
+/// drawn at once.
+class PdfNovaSuccessMark extends StatefulWidget {
+  const PdfNovaSuccessMark({super.key, required this.color, this.size = 96});
+  final Color color;
+  final double size;
+
+  @override
+  State<PdfNovaSuccessMark> createState() => _PdfNovaSuccessMarkState();
+}
+
+class _PdfNovaSuccessMarkState extends State<PdfNovaSuccessMark> with SingleTickerProviderStateMixin {
+  late final _draw = AnimationController(vsync: this, duration: PMotion.successDraw);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _draw.value = 1;
+    } else if (_draw.isDismissed) {
+      _draw.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _draw.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(widget.size), painter: SuccessMarkPainter(_draw, widget.color)),
+  );
+}
+
+/// Paints [PdfNovaSuccessMark] at [progress] 0…1 (public for tests).
+class SuccessMarkPainter extends CustomPainter {
+  SuccessMarkPainter(this.progress, this.color) : super(repaint: progress);
+  final Animation<double> progress;
+  final Color color;
+
+  /// The circle owns the first 60 % (≈280 ms of 470), the tick the rest.
+  static const circleShare = .6;
+
+  static double circleAt(double t) => Curves.easeInOut.transform((t / circleShare).clamp(0.0, 1.0));
+  static double tickAt(double t) => Curves.easeOut.transform(((t - circleShare) / (1 - circleShare)).clamp(0.0, 1.0));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final circle = circleAt(progress.value), tick = tickAt(progress.value);
+    final center = size.center(Offset.zero);
+    final r = size.width / 2;
+    canvas.drawCircle(center, r, Paint()..color = color.withValues(alpha: .14 * circle));
+    if (tick > 0) {
+      canvas.drawCircle(
+        center,
+        r * .62,
+        Paint()
+          ..color = color.withValues(alpha: .22 * tick)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+    }
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * .055
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawArc(Rect.fromCircle(center: center, radius: r * .6), -math.pi / 2, 2 * math.pi * circle, false, stroke);
+    if (tick == 0) return;
+    final k = size.width / 96;
+    final path = Path()
+      ..moveTo(center.dx - 13 * k, center.dy + 1 * k)
+      ..lineTo(center.dx - 4 * k, center.dy + 10 * k)
+      ..lineTo(center.dx + 14 * k, center.dy - 9 * k);
+    final metric = path.computeMetrics().first;
+    canvas.drawPath(metric.extractPath(0, metric.length * tick), stroke);
+  }
+
+  @override
+  bool shouldRepaint(SuccessMarkPainter old) => old.color != color || old.progress != progress;
 }
 
 /// Real progress: pass [fraction] only when measurable; otherwise indeterminate. Never invented.

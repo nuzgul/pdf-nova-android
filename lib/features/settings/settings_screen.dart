@@ -389,7 +389,7 @@ class SettingsScreen extends ConsumerWidget {
                   badge: StitchBadge(l.settingsDrivesConnected(drives.length), tone: StitchBadgeTone.neutral),
                   trailing: IconButton(
                     tooltip: l.cloudManage,
-                    icon: Icon(Icons.tune_rounded, color: c.brandStrong, size: 20),
+                    icon: Icon(Icons.tune_rounded, color: c.brandInk, size: 20),
                     onPressed: () => context.push('/cloud'),
                   ),
                   below: Wrap(spacing: 6, runSpacing: 6, children: [for (final d in CloudDrive.mobile) StitchStatusChip(d.label, active: drives.containsKey(d))]),
@@ -894,7 +894,7 @@ class _UsageBar extends StatelessWidget {
               Expanded(
                 child: Text(label, style: PType.labelSm.copyWith(color: c.textSecondary)),
               ),
-              if (percent != null) Text('${(percent! * 100).clamp(0, 100).toStringAsFixed(percent! < .01 ? 1 : 0)}%', style: PType.titleSm.copyWith(color: c.brandStrong)),
+              if (percent != null) Text('${(percent! * 100).clamp(0, 100).toStringAsFixed(percent! < .01 ? 1 : 0)}%', style: PType.titleSm.copyWith(color: c.brandInk)),
             ],
           ),
           const SizedBox(height: 4),

@@ -17,12 +17,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'screen_harness.dart';
 
-Future<void> waitFor(WidgetTester t, bool Function() done, {int tries = 60}) async {
-  for (var i = 0; i < tries && !done(); i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pump(const Duration(milliseconds: 100));
-  }
-}
+Future<void> waitFor(WidgetTester t, bool Function() done) => pumpUntil(t, done, step: const Duration(milliseconds: 100));
 
 void main() {
   late Uint8List a4;

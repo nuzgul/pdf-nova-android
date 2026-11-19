@@ -165,7 +165,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                   child: Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: PType.labelMd.copyWith(color: on ? c.brandStrong : c.textPrimary, fontWeight: on ? FontWeight.w600 : FontWeight.w500),
+                    style: PType.labelMd.copyWith(color: on ? c.brandInk : c.textPrimary, fontWeight: on ? FontWeight.w600 : FontWeight.w500),
                   ),
                 ),
               ),
@@ -387,11 +387,11 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.swap_horiz_rounded, size: 20, color: c.brandStrong),
+                                  Icon(Icons.swap_horiz_rounded, size: 20, color: c.brandInk),
                                   const SizedBox(width: 4),
                                   Text(
                                     l.imgSwap,
-                                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
@@ -408,7 +408,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                         Expanded(
                           child: Text(l.designOpacity, style: PType.titleMd.copyWith(color: c.textPrimary)),
                         ),
-                        Text('${(sel.opacity * 100).round()}%', style: PType.titleSm.copyWith(color: c.brandStrong)),
+                        Text('${(sel.opacity * 100).round()}%', style: PType.titleSm.copyWith(color: c.brandInk)),
                       ],
                     ),
                     SliderTheme(

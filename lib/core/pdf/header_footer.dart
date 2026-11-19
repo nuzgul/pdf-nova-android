@@ -1,4 +1,3 @@
-import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size;
@@ -6,8 +5,7 @@ import 'dart:ui' show Offset, Rect, Size;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 
-import '../errors/pdf_nova_failure.dart';
-import 'sf_ops.dart' show Fonts, displayedSpace;
+import 'sf_ops.dart' show Fonts, displayedSpace, openSf, sfJob;
 
 /// What a header/footer zone shows.
 enum HfContent { blank, text, pageNumber, pageOfTotal, totalPages, date, fileName, image }
@@ -210,15 +208,8 @@ final _latinSubset = RegExp(r'^[\x20-\x7E\xA0-\u017F\u0192\u02C6-\u02DC\u2013\u2
 
 /// Applies the header/footer to the pages in a background isolate. [font] is the chosen family's file in the chosen
 /// weight (null: a standard PDF font), [fallback] Inter for text it can't show (see [loadHfFonts]).
-Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec spec, {String? password, Uint8List? font, Uint8List? fallback}) => Isolate.run(() {
-  final sf.PdfDocument doc;
-  try {
-    doc = sf.PdfDocument(inputBytes: pdf, password: password);
-  } catch (e) {
-    final msg = e.toString().toLowerCase();
-    if (msg.contains('password')) throw PdfNovaFailure(password == null ? FailureKind.encryptedPdf : FailureKind.incorrectPassword);
-    throw PdfNovaFailure(FailureKind.corruptPdf, detail: e.runtimeType.toString());
-  }
+Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec spec, {String? password, Uint8List? font, Uint8List? fallback}) => sfJob(() {
+  final doc = openSf(pdf, password);
   try {
     final total = doc.pages.count;
     final color = sf.PdfColor((spec.color >> 16) & 0xff, (spec.color >> 8) & 0xff, spec.color & 0xff);

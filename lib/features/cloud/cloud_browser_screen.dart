@@ -379,7 +379,7 @@ class _CloudBrowserScreenState extends ConsumerState<CloudBrowserScreen> {
                 ),
               if (_loading && _entries.isNotEmpty) const LinearProgressIndicator(minHeight: 2),
               Expanded(
-                child: RefreshIndicator(onRefresh: () => _load(), child: body),
+                child: PdfNovaRefresh(onRefresh: () => _load(), child: body),
               ),
             ],
           ),

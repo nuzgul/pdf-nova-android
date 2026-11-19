@@ -355,6 +355,9 @@ abstract class CloudClientBase implements CloudDriveClient {
         sink.add(chunk);
         onProgress?.call(got, total);
       }
+      // A connection that drops can end the stream without an error: fewer bytes than announced is a failed
+      // download, never a (truncated) document (round 23: offline during a Drive download).
+      if (res.contentLength != null && got != res.contentLength) throw CloudException(CloudErrorKind.offline, detail: 'got $got of ${res.contentLength} bytes');
       await sink.close();
       return out;
     } catch (err) {

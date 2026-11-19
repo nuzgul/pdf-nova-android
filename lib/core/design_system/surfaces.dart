@@ -9,6 +9,34 @@ import 'buttons.dart';
 import 'fit_text.dart';
 import 'tokens.dart';
 
+/// `proxyDecorator` of every reorderable list (M4): the dragged row lifts — grows to 105 %, gains a deep shadow and a
+/// brand border — and settles back on drop while Flutter slides the other rows out of its way. [inset] is the row's own
+/// outer spacing (the border hugs the card, not its gap); [radius] the card's corners. Reduced motion: no growth.
+ReorderItemProxyDecorator pdfNovaLift({EdgeInsetsGeometry inset = EdgeInsets.zero, double radius = PRadius.card}) =>
+    (child, index, animation) => AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final c = context.pc;
+        final t = Curves.easeOut.transform(animation.value);
+        final shape = BorderRadius.circular(radius);
+        Widget frame(Decoration d) => Positioned.fill(child: IgnorePointer(child: Padding(padding: inset, child: DecoratedBox(decoration: d))));
+        return Transform.scale(
+          scale: MediaQuery.disableAnimationsOf(context) ? 1.0 : 1 + (PMotion.liftScale - 1) * t,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Stack(
+              children: [
+                frame(BoxDecoration(borderRadius: shape, boxShadow: [BoxShadow(color: c.brand.withValues(alpha: .24 * t), blurRadius: 18 * t, offset: Offset(0, 8 * t))])),
+                child!,
+                frame(BoxDecoration(borderRadius: shape, border: Border.all(color: c.brand.withValues(alpha: t), width: 1.5))),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
 /// Level-1 card: the [PdfNovaSurface] (white, 12 px radius, hairline border, soft lift).
 class PdfNovaCard extends StatelessWidget {
   const PdfNovaCard({
@@ -265,7 +293,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                                             decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.pill)),
                                             child: Text(
                                               'PRO',
-                                              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                              style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                                             ),
                                           ),
                                         ],
@@ -391,7 +419,7 @@ class PdfNovaFlowHeader extends StatelessWidget implements PreferredSizeWidget {
                               overline!.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: PType.labelSm.copyWith(color: c.brandStrong, letterSpacing: .8, height: 1.2),
+                              style: PType.labelSm.copyWith(color: c.brandInk, letterSpacing: .8, height: 1.2),
                             ),
                           Row(
                             children: [

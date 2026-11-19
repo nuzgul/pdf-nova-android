@@ -36,8 +36,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Stream<List<Document>>? _files;
   Timer? _timer;
   final _field = TextEditingController();
+  final _focus = FocusNode();
+  Animation<double>? _route;
   late final _store = SearchHistoryStore(ref.read(settingsRepositoryProvider));
   List<RecentSearch> _recent = const [];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // N3: the keyboard opens once Home's search bar has finished morphing into this field, not mid-flight.
+    if (_route != null) return;
+    _route = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
+    if (_route!.isCompleted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _focus.requestFocus() : null);
+    } else {
+      _route!.addStatusListener(_focusWhenShown);
+    }
+  }
+
+  void _focusWhenShown(AnimationStatus s) {
+    if (s != AnimationStatus.completed) return;
+    _route?.removeStatusListener(_focusWhenShown);
+    if (mounted) _focus.requestFocus();
+  }
 
   @override
   void initState() {
@@ -171,7 +192,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _route?.removeStatusListener(_focusWhenShown);
     _field.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -222,14 +245,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 children: [
                   PdfNovaIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, onPressed: () => Navigator.pop(context), color: c.textPrimary),
                   Expanded(
-                    child: PdfNovaSearchField(
-                      hint: l.homeSearchHint,
-                      controller: _field,
-                      autofocus: true,
-                      onChanged: _onChanged,
-                      onSubmitted: (v) {
-                        if (v.trim().isNotEmpty) _setRecent(addRecent(_recent, RecentSearch(RecentKind.query, v.trim())));
-                      },
+                    child: PdfNovaSearchHero(
+                      child: PdfNovaSearchField(
+                        hint: l.homeSearchHint,
+                        controller: _field,
+                        focusNode: _focus,
+                        onChanged: _onChanged,
+                        onSubmitted: (v) {
+                          if (v.trim().isNotEmpty) _setRecent(addRecent(_recent, RecentSearch(RecentKind.query, v.trim())));
+                        },
+                      ),
                     ),
                   ),
                 ],

@@ -427,7 +427,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Row(
                 children: [
-                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandStrong : c.outlineVariant),
+                  Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandInk : c.outlineVariant),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -506,7 +506,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 18, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, size: 18, color: c.brandInk),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -686,7 +686,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                 _card(color: c.container, [
                   Row(
                     children: [
-                      Icon(Icons.touch_app_outlined, size: 18, color: c.brandStrong),
+                      Icon(Icons.touch_app_outlined, size: 18, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.studyStartHint, style: PType.bodySm.copyWith(color: c.textSecondary)),
@@ -708,7 +708,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                     Expanded(
                       child: Text(l.studyKeyTopics, style: PType.titleMd.copyWith(color: c.textPrimary)),
                     ),
-                    Text(l.studyTopicsCount(_topics!.length), style: PType.labelMd.copyWith(color: c.brandStrong)),
+                    Text(l.studyTopicsCount(_topics!.length), style: PType.labelMd.copyWith(color: c.brandInk)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -737,7 +737,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
-                      child: Icon(Icons.assignment_outlined, size: 20, color: c.brandStrong),
+                      child: Icon(Icons.assignment_outlined, size: 20, color: c.brandInk),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -779,11 +779,11 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.bolt_rounded, size: 18, color: c.brandStrong),
+                          Icon(Icons.bolt_rounded, size: 18, color: c.brandInk),
                           const SizedBox(width: 6),
                           Text(
                             _askMe ? l.studyAskMeStart : l.studyMockTest(_count),
-                            style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                            style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -891,7 +891,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
                             width: 32,
                             height: 32,
                             decoration: BoxDecoration(color: [c.brandTint, c.successTint.withValues(alpha: .6), c.warningTint][i % 3], borderRadius: BorderRadius.circular(PRadius.sm)),
-                            child: Icon(icons[i % icons.length], size: 18, color: [c.brandStrong, c.successOn, c.warningOn][i % 3]),
+                            child: Icon(icons[i % icons.length], size: 18, color: [c.brandInk, c.successOn, c.warningOn][i % 3]),
                           ),
                           const Spacer(),
                           StitchPill(l.studyDocLabel(_labels[i])),
@@ -930,7 +930,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
           decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
           child: Row(
             children: [
-              Icon(Icons.lock_outline_rounded, size: 16, color: c.brandStrong),
+              Icon(Icons.lock_outline_rounded, size: 16, color: c.brandInk),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(_corpus == null ? l.studyReading : l.studyBundleReady(_corpus!.passages.length), maxLines: 2, style: PType.labelSm.copyWith(color: c.textSecondary)),
@@ -1144,7 +1144,7 @@ class _StudyResultViewState extends State<StudyResultView> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.touch_app_outlined, size: 16, color: c.brandStrong),
+                          Icon(Icons.touch_app_outlined, size: 16, color: c.brandInk),
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(open ? l.studyFlipBack : l.studyFlip, style: PType.labelSm.copyWith(color: c.textSecondary)),

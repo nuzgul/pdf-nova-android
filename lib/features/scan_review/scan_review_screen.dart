@@ -288,6 +288,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                 height: 70,
                 child: PdfNovaScrollCue(
                   child: ReorderableListView.builder(
+                    proxyDecorator: pdfNovaLift(inset: const EdgeInsetsDirectional.only(end: 8), radius: 6),
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: PSpace.md, vertical: 6),
                     itemCount: pages.length,

@@ -25,6 +25,7 @@ import '../pdf_editor/editor_workspace.dart' show colorSwatches;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
 import '../tools/workspace_ui.dart';
+import '../../core/pdf/image_pdf.dart' show decodeImageChecked;
 
 const _palette = [0xFF171B26, 0xFF6B7280, 0xFF4F46E5, 0xFFDC2626, 0xFF059669];
 
@@ -192,7 +193,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
     if (ext != '.png' && ext != '.jpg' && ext != '.jpeg') {
       final src = bytes; // WEBP → PNG (PDF pictures are JPEG or PNG), off the UI isolate (a 12 MP photo takes seconds)
       final png = await Isolate.run(() {
-        final decoded = img.decodeImage(src);
+        final decoded = decodeImageChecked(src);
         return decoded == null ? null : img.encodePng(decoded);
       });
       if (png == null || !mounted) return;
@@ -339,7 +340,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.sm)),
-            child: Icon(icon, size: 18, color: c.brandStrong),
+            child: Icon(icon, size: 18, color: c.brandInk),
           ),
           const SizedBox(width: 10),
           // A narrow card (small phone, large text) puts [trailing] under the subtitle (round 8 #70).
@@ -578,7 +579,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
           Expanded(
             child: Text(_header ? l.hfTopMargin : l.hfBottomMargin, style: PType.titleSm.copyWith(color: c.textPrimary)),
           ),
-          Text('$mm mm', style: PType.titleSm.copyWith(color: c.brandStrong)),
+          Text('$mm mm', style: PType.titleSm.copyWith(color: c.brandInk)),
         ],
       ),
       Slider(
@@ -602,7 +603,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                       25 => TextAlign.end,
                       _ => TextAlign.center,
                     },
-                    style: PType.labelSm.copyWith(color: (_spec.margin - m * 72 / 25.4).abs() < .5 ? c.brandStrong : c.textSecondary),
+                    style: PType.labelSm.copyWith(color: (_spec.margin - m * 72 / 25.4).abs() < .5 ? c.brandInk : c.textSecondary),
                   ),
                 ),
               ),
@@ -641,7 +642,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                     children: [
                       Text(
                         token,
-                        style: PType.labelMd.copyWith(color: c.brandStrong, fontFamily: 'monospace', fontWeight: FontWeight.w700),
+                        style: PType.labelMd.copyWith(color: c.brandInk, fontFamily: 'monospace', fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -658,7 +659,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
                           ],
                         ),
                       ),
-                      Icon(Icons.add_circle_outline_rounded, size: 18, color: c.brandStrong),
+                      Icon(Icons.add_circle_outline_rounded, size: 18, color: c.brandInk),
                     ],
                   ),
                 ),
@@ -734,7 +735,7 @@ class _HeaderFooterScreenState extends ConsumerState<HeaderFooterScreen> {
         decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.card)),
         child: Row(
           children: [
-            Icon(Icons.auto_stories_outlined, size: 18, color: c.brandStrong),
+            Icon(Icons.auto_stories_outlined, size: 18, color: c.brandInk),
             const SizedBox(width: 8),
             Text(l.hfEffectiveScope, style: PType.labelMd.copyWith(color: c.textSecondary)),
             const SizedBox(width: 8),

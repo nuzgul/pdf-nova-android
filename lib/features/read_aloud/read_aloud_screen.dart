@@ -608,10 +608,10 @@ class _ReaderState extends ConsumerState<_Reader> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.bedtime_outlined, size: 20, color: c.brandStrong),
+                          Icon(Icons.bedtime_outlined, size: 20, color: c.brandInk),
                           const SizedBox(width: 8),
                           Flexible(
-                            child: Text(_sleepAt == null ? l.readSleepTimer : l.readSleepAt(TimeOfDay.fromDateTime(_sleepAt!).format(context)), style: PType.titleSm.copyWith(color: c.brandStrong)),
+                            child: Text(_sleepAt == null ? l.readSleepTimer : l.readSleepAt(TimeOfDay.fromDateTime(_sleepAt!).format(context)), style: PType.titleSm.copyWith(color: c.brandInk)),
                           ),
                         ],
                       ),
@@ -628,7 +628,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(PRadius.card),
                       onTap: () => ref.read(documentRepositoryProvider).toggleBookmark(widget.docId, _page + 1),
-                      child: SizedBox(width: 48, height: 48, child: Icon(marked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined, color: c.brandStrong)),
+                      child: SizedBox(width: 48, height: 48, child: Icon(marked ? Icons.bookmark_rounded : Icons.bookmark_add_outlined, color: c.brandInk)),
                     ),
                   ),
                 ),
@@ -656,7 +656,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                          child: Icon(_playing ? Icons.graphic_eq_rounded : Icons.pause_rounded, size: 18, color: c.brandStrong),
+                          child: Icon(_playing ? Icons.graphic_eq_rounded : Icons.pause_rounded, size: 18, color: c.brandInk),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -681,7 +681,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(l.readRemaining, style: PType.labelSm.copyWith(color: c.textSecondary)),
-                              Text(l.readMinutesShort(left), style: PType.titleSm.copyWith(color: c.brandStrong)),
+                              Text(l.readMinutesShort(left), style: PType.titleSm.copyWith(color: c.brandInk)),
                             ],
                           ),
                       ],
@@ -697,7 +697,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                           )
                         else
                           const Spacer(),
-                        Icon(Icons.headphones_rounded, size: 14, color: c.brandStrong),
+                        Icon(Icons.headphones_rounded, size: 14, color: c.brandInk),
                         const SizedBox(width: 4),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 120),
@@ -705,7 +705,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                             _voice?['name'] ?? l.readVoiceDefault,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                            style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -717,7 +717,7 @@ class _ReaderState extends ConsumerState<_Reader> {
               _card([
                 Row(
                   children: [
-                    Icon(_pageMode ? Icons.description_outlined : Icons.menu_book_outlined, size: 18, color: c.brandStrong),
+                    Icon(_pageMode ? Icons.description_outlined : Icons.menu_book_outlined, size: 18, color: c.brandInk),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text((_pageMode ? l.readPageView : l.readSyncView).toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),
@@ -781,7 +781,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                     children: [
                       Text(
                         l.readSentenceShort(_sentence + 1),
-                        style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
+                        style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w700),
                       ),
                       const Spacer(),
                       Text(l.readMinutesShort(left), style: PType.labelSm.copyWith(color: c.textSecondary)),
@@ -851,7 +851,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                     Expanded(
                       child: Text(l.readVoiceSpeed, style: PType.titleMd.copyWith(color: c.textPrimary)),
                     ),
-                    Icon(Icons.tune_rounded, size: 20, color: c.brandStrong),
+                    Icon(Icons.tune_rounded, size: 20, color: c.brandInk),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -892,7 +892,7 @@ class _ReaderState extends ConsumerState<_Reader> {
                     ),
                     Text(
                       rateLabel,
-                      style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                      style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -958,7 +958,7 @@ class _ReaderState extends ConsumerState<_Reader> {
               _card([
                 Row(
                   children: [
-                    Icon(Icons.smart_toy_outlined, size: 20, color: c.brandStrong),
+                    Icon(Icons.smart_toy_outlined, size: 20, color: c.brandInk),
                     const SizedBox(width: 8),
                     Text(l.readEnhancements, style: PType.titleMd.copyWith(color: c.textPrimary)),
                   ],

@@ -252,7 +252,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     enabled: !_sampling,
                     child: Row(
                       children: [
-                        Icon(Icons.colorize_rounded, size: 18, color: c.brandStrong),
+                        Icon(Icons.colorize_rounded, size: 18, color: c.brandInk),
                         const SizedBox(width: 8),
                         Flexible(child: Text(l.woEyedropper)),
                       ],
@@ -312,7 +312,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                 child: InkWell(
                   onTap: onTap,
                   borderRadius: BorderRadius.circular(PRadius.sm),
-                  child: SizedBox.square(dimension: 44, child: Icon(icon, size: 20, color: on ? c.brandStrong : c.textSecondary)),
+                  child: SizedBox.square(dimension: 44, child: Icon(icon, size: 20, color: on ? c.brandInk : c.textSecondary)),
                 ),
               ),
             ),
@@ -440,7 +440,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                     child: Center(
                       child: _sampling
                           ? const SizedBox.square(dimension: 12, child: CircularProgressIndicator(strokeWidth: 2))
-                          : Icon(Icons.colorize_rounded, size: 12, color: c.brandStrong),
+                          : Icon(Icons.colorize_rounded, size: 12, color: c.brandInk),
                     ),
                   ),
                 ),
@@ -498,7 +498,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                         triggerMode: TooltipTriggerMode.tap,
                         child: Padding(
                           padding: const EdgeInsets.all(10),
-                          child: Icon(Icons.info_outline_rounded, size: 20, color: c.brandStrong, semanticLabel: l.woLayerBody),
+                          child: Icon(Icons.info_outline_rounded, size: 20, color: c.brandInk, semanticLabel: l.woLayerBody),
                         ),
                       ),
                       Expanded(
@@ -509,7 +509,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                               l.woLayerOnly.toUpperCase(),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600, letterSpacing: .5),
+                              style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600, letterSpacing: .5),
                             ),
                             InkWell(
                               onTap: () => context.push('/redact?doc=${doc.id}'),
@@ -589,7 +589,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                         spacing: 8,
                         children: [
                           Text(l.woSurface, style: PType.titleSm.copyWith(color: c.textPrimary)),
-                          Text(_colorName(_cover), style: PType.labelSm.copyWith(color: c.brandStrong)),
+                          Text(_colorName(_cover), style: PType.labelSm.copyWith(color: c.brandInk)),
                         ],
                       ),
                       Row(
@@ -626,7 +626,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                           ),
                           Text(
                             '${featherNow.toStringAsFixed(1)} pt',
-                            style: PType.labelSm.copyWith(color: c.brandStrong, fontFamily: 'monospace', fontWeight: FontWeight.w600),
+                            style: PType.labelSm.copyWith(color: c.brandInk, fontFamily: 'monospace', fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -727,7 +727,7 @@ class _WhiteoutScreenState extends ConsumerState<WhiteoutScreen> {
                                 ),
                                 IconButton(
                                   tooltip: off ? l.woShowMask : l.woHideMask,
-                                  icon: Icon(off ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: off ? c.textTertiary : c.brandStrong),
+                                  icon: Icon(off ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: off ? c.textTertiary : c.brandInk),
                                   onPressed: () => setState(() {
                                     off ? _hidden.remove(m.id) : _hidden.add(m.id);
                                     if (!off && _selected == m.id) _selected = null;

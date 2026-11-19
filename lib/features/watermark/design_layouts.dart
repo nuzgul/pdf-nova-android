@@ -91,12 +91,12 @@ extension _DesignLayouts on _DesignScreenState {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(t, style: PType.titleSm.copyWith(color: _scope == s ? _c.brandStrong : _c.textPrimary)),
-                          Text(sub, style: PType.bodySm.copyWith(color: _scope == s ? _c.brandStrong : _c.textSecondary)),
+                          Text(t, style: PType.titleSm.copyWith(color: _scope == s ? _c.brandInk : _c.textPrimary)),
+                          Text(sub, style: PType.bodySm.copyWith(color: _scope == s ? _c.brandInk : _c.textSecondary)),
                         ],
                       ),
                     ),
-                    Icon(_scope == s ? Icons.check_circle_outline_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: _scope == s ? _c.brandStrong : _c.outlineVariant),
+                    Icon(_scope == s ? Icons.check_circle_outline_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: _scope == s ? _c.brandInk : _c.outlineVariant),
                   ],
                 ),
               ),
@@ -148,7 +148,7 @@ extension _DesignLayouts on _DesignScreenState {
                 ? null
                 : Text(
                     l.designCustom,
-                    style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                    style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                   ),
           ),
           TextField(
@@ -240,9 +240,10 @@ extension _DesignLayouts on _DesignScreenState {
       _card([
         _cardHead(
           l.designApplicationScope,
-          trailing: Text(
+          trailing: PdfNovaRollingText(
             l.translatePagesSelected(selected),
-            style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+            value: selected,
+            style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
           ),
         ),
         ..._scopeRows(count, rangeError),
@@ -391,7 +392,7 @@ extension _DesignLayouts on _DesignScreenState {
                   style: PType.titleSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w500),
                 ),
               ),
-              Text('${mm(_numberMargin)} mm', style: PType.titleSm.copyWith(color: c.brandStrong)),
+              Text('${mm(_numberMargin)} mm', style: PType.titleSm.copyWith(color: c.brandInk)),
             ],
           ),
         ),
@@ -622,12 +623,12 @@ extension _DesignLayouts on _DesignScreenState {
                   CircleAvatar(
                     radius: 18,
                     backgroundColor: c.surfaceContainer,
-                    child: Icon(Icons.add_rounded, color: c.brandStrong),
+                    child: Icon(Icons.add_rounded, color: c.brandInk),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     l.designNewStampTile,
-                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),

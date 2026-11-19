@@ -20,6 +20,7 @@ import '../../core/pdf/arabic_shape.dart';
 import '../../core/pdf/exact_text_edit.dart';
 import '../../core/pdf/pdf_fonts.dart';
 import '../../core/pdf/pdfium_edit.dart';
+import '../../core/pdf/image_pdf.dart' show imageHeaderSize, maxDecodePixels;
 
 /// All geometry is in *view points* of a page: the page as displayed (rotation applied), top-left origin.
 /// Boxed items store their unrotated frame in [bounds] and turn about its centre by [rotation] degrees (clockwise).
@@ -894,6 +895,9 @@ Future<({Uint8List bgra, int w, int h})> decodeBgra(String path, int maxEdge, {R
   final frac = crop == fullCrop ? 1.0 : math.max(.05, math.max(crop.width, crop.height));
   final edge = math.min(8192, (maxEdge / frac).ceil());
   final info = img.findDecoderForData(bytes)?.startDecode(bytes); // header only, no pixels
+  // Dimension bombs refused before any pixel is allocated (the codec may decode some formats full size first).
+  final stated = imageHeaderSize(bytes) ?? (info == null ? null : (info.width, info.height));
+  if (stated != null && stated.$1 * stated.$2 > maxDecodePixels) throw const PdfNovaFailure(FailureKind.fileTooLarge, detail: 'image dimensions');
   final big = info == null || info.width >= info.height;
   final over = info == null || (big ? info.width : info.height) > edge;
   final codec = await instantiateImageCodec(bytes, targetWidth: over && big ? edge : null, targetHeight: over && !big ? edge : null);
