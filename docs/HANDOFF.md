@@ -22,8 +22,9 @@ memory; PDF→Image / Extract Images no longer hold + zip everything on the UI i
 count; redaction now finds and verifies annotation / form text (privacy); exact text saves no longer forced onto
 PDFium by a viewed OCR page; Save to device streams through a new native `saveAs` (device test pending); a lost
 reward-claim answer is replayed by the Worker (**Worker deploy needed**, no migration); scanner camera init race.
-Not shipped yet (no build). **When the owner says proceed:** the double-interstitial item (needs OK to touch the
-monetization coordinator), the Low list; the three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
+F21 (owner OK 2026-11-19): one interstitial per tool action (an OCR ad is never followed by a "Done" ad).
+Not shipped yet (no build). **When the owner says proceed:** the Low list in `docs/audit_2026-11-18/REPORT.md`; the
+three "latent" AI-unlock items must be done before `REQUIRE_AI_UNLOCK` is turned on.
 
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive

@@ -45,13 +45,13 @@ F12 follow-up done: the Vault status card shows `vaultSkipped` ("N synced docume
 | F19 | Rewarded ads (money) | A lost claim answer → the retry got `claimed` and the earned reward was lost. | Worker replays the original grant to the same subject (AI unlock id = the claimed nonce, so step 2 replays exactly); other subjects `rejected`; nothing granted twice. App treats an old Worker's `claimed` as earned for documents. Worker + app tests. **Needs a Worker deploy**, no migration. |
 | F20 | Scanner | Pause while the camera initialised, resume during `starting`, or an init that threw left a controller undisposed / installed while paused. | Generation counter: a stale start disposes its own controller; resume restarts from `starting`; the catch disposes. `scanner_camera_race_test.dart` (fails before). |
 
-## Backlog (confirmed or plausible, not fixed yet), most important first
+### Fourth pass (owner: "Yes, fix it", OK to edit the ad coordinator)
 
-Medium
-- OCR interstitial + "Done" interstitial for one action when OCR takes > 30 s or the count ad is due (contradicts
-  `docs/ADS.md` line 37) (`tool_scaffold.dart` 273/325). Fix needs the coordinator to expose the last interstitial
-  time (`monetization_coordinator.dart`) and the scaffold to skip `tool_done` when one was shown during the run —
-  waiting for the owner's OK.
+| # | Area | Bug | Fix |
+|---|---|---|---|
+| F21 | Ads | An OCR interstitial followed by a second one on "Done" for the same action when the OCR took > 30 s (count ad due) or a count ad was already due (contradicted `docs/ADS.md`). | `lastInterstitialAt` on the coordinator; the tool scaffold notes it on opening and, when an ad was shown while the tool was open, commits the modification as `adShownForIt` (no count ad for it); `beforeOcr` also satisfies a count ad already due. Unit + widget tests (the widget test fails before). |
+
+## Backlog (confirmed or plausible, not fixed yet), most important first
 
 Low
 - Vault pull: one DB write per field, no transaction → O(N²) watcher reloads on first sync (`vault_library.dart`).

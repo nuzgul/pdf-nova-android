@@ -203,6 +203,14 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
   ToolOutput? _output;
   bool _discarded = false;
   Timer? _watchdog; // stops a run that reports nothing for [ToolScaffold.stallLimit]
+  // Last interstitial when this tool opened: a newer one (an OCR ad) means this action already had its ad.
+  DateTime? _adAtOpen;
+
+  @override
+  void initState() {
+    super.initState();
+    _adAtOpen = ref.read(monetizationCoordinatorProvider).lastInterstitialAt;
+  }
 
   @override
   void dispose() {
@@ -270,8 +278,9 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
         // The document is saved and the database committed: only now does this count as a modification.
         final pro = ref.read(isPremiumProvider);
         final snap = await ref.read(creditRepositoryProvider).recordSuccessfulExport(premium: pro);
-        ref.read(monetizationCoordinatorProvider).onModificationCommitted(snap.lifetimeExports);
-        unawaited(maybeAskForReview(ref.read(monetizationCoordinatorProvider), snap.lifetimeExports));
+        final ads = ref.read(monetizationCoordinatorProvider);
+        ads.onModificationCommitted(snap.lifetimeExports, adShownForIt: ads.lastInterstitialAt != _adAtOpen);
+        unawaited(maybeAskForReview(ads, snap.lifetimeExports));
         if (!pro) {
           Analytics.log(AnalyticsEvent.documentCreditUsed);
           // The last free operation is used: load the rewarded ad now, so the offer plays at once next time.

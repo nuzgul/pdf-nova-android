@@ -14601,3 +14601,4 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   app bug free" -> 4 parallel read-only audits, 9 confirmed bugs fixed with tests, backlog in `docs/audit_2026-11-18/REPORT.md`
   (branch `claude/be-ambitious-repo-setup-a26ebf`). "Yes, fix top 3" -> F10 unwritable text edits refused on Save, F11 Extract
   Images encoded per picture, F12 Vault sync per-item quarantine (same branch, not merged). "Yes, add it" -> Vault screen shows the skipped count (6 languages). "Yes, fix Medium" -> F13-F20 (see REPORT.md); double interstitial waits for an OK.
+- 2026-11-19: "Yes, fix it" (OK to edit the ad coordinator) -> F21 one interstitial per tool action (an OCR ad is not followed by a "Done" ad).

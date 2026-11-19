@@ -13,8 +13,10 @@ import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdf_nova/core/ads/ad_provider.dart';
 import 'package:pdf_nova/core/ads/consent_service.dart';
+import 'package:pdf_nova/core/ads/monetization_coordinator.dart';
 import 'package:pdf_nova/core/ads/rewards.dart';
 import 'package:pdf_nova/core/cloud/cloud_client_base.dart' show SecureStore;
+import 'package:pdf_nova/core/config/app_config.dart';
 import 'package:pdf_nova/core/credits/credit_repository.dart';
 import 'package:pdf_nova/core/database/database.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
@@ -50,7 +52,16 @@ class _Harness {
   late final credits = CreditRepository(db);
 }
 
-Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad, bool premium = false, bool failRun = false, RewardsApi? rewardsApi}) async {
+/// [longOcr]: the run shows the OCR interstitial, then takes 60 s (fake clock) as a long OCR would.
+Future<_Harness> _pump(
+  WidgetTester t, {
+  required int credits,
+  RewardOutcome? ad,
+  bool premium = false,
+  bool failRun = false,
+  RewardsApi? rewardsApi,
+  bool longOcr = false,
+}) async {
   final dir = Directory.systemTemp.createTempSync('pdf_nova_widget');
   final db = PdfNovaDatabase(NativeDatabase.memory());
   final h = _Harness(db, TestAdProvider(next: ad ?? const RewardEarned('tok')), dir);
@@ -61,6 +72,8 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
     }
   });
   addTearDown(() => dir.deleteSync(recursive: true));
+  var clock = DateTime(2026, 11, 19, 10);
+  final coordinator = MonetizationCoordinator(ads: h.ads, config: () => const MonetizationConfig(), isPremium: () => premium, now: () => clock);
   await t.pumpWidget(
     ProviderScope(
       overrides: [
@@ -70,6 +83,7 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
         initialSettingsProvider.overrideWithValue(const AppSettings(onboardingDone: true)), // not the first session: ads on
         consentServiceProvider.overrideWithValue(_Consent()),
         isPremiumProvider.overrideWithValue(premium),
+        if (longOcr) monetizationCoordinatorProvider.overrideWithValue(coordinator),
         // A qa / production build: rewards go through the server (SSV), never the SDK callback alone.
         if (rewardsApi != null)
           rewardedFlowProvider.overrideWith((ref) => RewardedFlow(ads: h.ads, api: rewardsApi, credits: () => h.credits, clientGrant: false)),
@@ -86,6 +100,10 @@ Future<_Harness> _pump(WidgetTester t, {required int credits, RewardOutcome? ad,
           run: (p) async {
             h.runs++;
             if (failRun) throw const PdfNovaFailure(FailureKind.processingFailed);
+            if (longOcr) {
+              await coordinator.beforeOcr('ocr');
+              clock = clock.add(const Duration(seconds: 60));
+            }
             return const ToolOutput([
               ToolResultFile(name: 'out.txt', sourceType: SourceType.converted, bytes: [104, 105]),
             ]);
@@ -224,6 +242,18 @@ void main() {
     await t.tap(find.text('Done'));
     await _settle(t);
     expect(h.ads.interstitialShows, 1);
+    await _end(t, h);
+  });
+
+  testWidgets('3rd export after a long OCR with its own ad: no second interstitial on Done', (t) async {
+    final h = await _pump(t, credits: 1, longOcr: true);
+    await t.tap(find.text('Export'));
+    await _settle(t);
+    expect(h.ads.interstitialShows, 1, reason: 'the OCR ad');
+    await t.ensureVisible(find.text('Done'));
+    await t.tap(find.text('Done'));
+    await _settle(t);
+    expect(h.ads.interstitialShows, 1, reason: 'one ad per action');
     await _end(t, h);
   });
 

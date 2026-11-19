@@ -60,10 +60,18 @@ class MonetizationCoordinator {
     }
   }
 
+  /// When the last interstitial was shown (null = none this session). A tool compares it with the value it saw on
+  /// opening to know whether this action already had its ad (e.g. before a long OCR).
+  DateTime? get lastInterstitialAt => _lastInterstitial;
+
   /// A tool saved a new document and the database committed it. [lifetimeCount] = successful modifications so far.
-  void onModificationCommitted(int lifetimeCount) {
+  /// [adShownForIt]: an interstitial was already shown for this action (audit 2026-11-18: one ad per action, so an
+  /// OCR over 30 s is not followed by a second ad on "Done").
+  void onModificationCommitted(int lifetimeCount, {bool adShownForIt = false}) {
     if (isPremium()) return;
-    if (countRuleDue(lifetimeCount, config())) {
+    if (adShownForIt) {
+      adsLog('modification #$lifetimeCount → already had its interstitial');
+    } else if (countRuleDue(lifetimeCount, config())) {
       _countAdDue = true;
       adsLog('modification #$lifetimeCount → interstitial due at the next safe transition');
     } else {
@@ -194,6 +202,7 @@ class MonetizationCoordinator {
         return false;
       }
       _lastInterstitial = _now();
+      _countAdDue = false; // any interstitial satisfies what was due, as at a safe transition
       _sessionAdDone = true;
       adsLog('$where: interstitial shown before OCR');
       return true;

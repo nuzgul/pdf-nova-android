@@ -34,7 +34,8 @@ gap after another interstitial (no back-to-back ads on repeated OCRs): Edit Text
 OCR (`runOcrEdit`), the OCR and Searchable PDF tools (run and "Test page"), scan export with OCR on (just before
 recognition), and the receipt reader when the PDF has no text layer. Skipped for Premium, `interstitialEnabled`
 false, the first session, an ad already on screen, or within 90 s of a rewarded ad; only a preloaded ad is shown, so OCR never waits
-on the network. It counts as the session's interstitial, so the tool's "Done" transition shows no second one.
+on the network. It counts as the session's interstitial and satisfies a count ad already due; the action it belongs to
+counts as having had its ad (no count ad for that save), so the tool's "Done" transition shows no second one.
 Background OCR fallbacks (read aloud, conversions, text extraction) show no ad.
 
 **Never shown:**

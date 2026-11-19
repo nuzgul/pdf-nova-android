@@ -155,6 +155,30 @@ void main() {
     expect(ads.ocrInterstitialShows, 2, reason: 'OCR interstitials use their own unit, so AdMob reports them apart');
   });
 
+  test('one ad per action: an OCR over 30 s is not followed by a second ad on Done', () async {
+    final m = make();
+    final atOpen = m.lastInterstitialAt;
+    expect(await m.beforeOcr('ocr'), isTrue);
+    wait(60); // long OCR: the 30 s gap is over
+    m.onModificationCommitted(3, adShownForIt: m.lastInterstitialAt != atOpen);
+    expect(await m.atSafeTransition('tool_done'), isFalse);
+    expect(ads.interstitialShows, 1);
+    m.onModificationCommitted(5);
+    expect(await m.atSafeTransition('tool_done'), isTrue, reason: 'the next action follows the count rule again');
+  });
+
+  test('an OCR ad satisfies a count ad that was still due', () async {
+    final m = make();
+    wait(30);
+    await m.atSafeTransition('tab'); // session ad
+    m.onModificationCommitted(3);
+    wait(5);
+    expect(await m.atSafeTransition('tool_done'), isFalse, reason: 'too soon');
+    wait(30);
+    expect(await m.beforeOcr('ocr'), isTrue);
+    expect(m.countAdDue, isFalse);
+  });
+
   test('no interstitial in the first session (onboarding shown at this launch); the panel ad is unaffected', () async {
     final m = MonetizationCoordinator(ads: ads, config: () => cfg, isPremium: () => premium, firstSession: true, now: () => now);
     wait(60);
