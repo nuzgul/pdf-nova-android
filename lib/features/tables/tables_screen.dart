@@ -63,7 +63,7 @@ class ExtractionHeader extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.input)),
-                child: Icon(Icons.picture_as_pdf_outlined, size: 22, color: c.brandStrong),
+                child: Icon(Icons.picture_as_pdf_outlined, size: 22, color: c.brandInk),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -103,14 +103,14 @@ class ExtractionHeader extends StatelessWidget {
                 if (busy)
                   SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: c.brandStrong))
                 else
-                  Icon(Icons.auto_awesome_outlined, size: 16, color: c.brandStrong),
+                  Icon(Icons.auto_awesome_outlined, size: 16, color: c.brandInk),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     status,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                    style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                   ),
                 ),
                 if (statusTrailing != null) Text(statusTrailing!, style: PType.labelSm.copyWith(color: c.textSecondary)),
@@ -219,7 +219,7 @@ class ExportFormatTile extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Text(
                             badge,
-                            style: PType.labelMd.copyWith(color: badgeText ?? c.brandStrong, fontWeight: FontWeight.w800, letterSpacing: .5),
+                            style: PType.labelMd.copyWith(color: badgeText ?? c.brandInk, fontWeight: FontWeight.w800, letterSpacing: .5),
                           ),
                         ),
                       ),
@@ -529,7 +529,7 @@ class _TablesBodyState extends State<_TablesBody> {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
                           children: [
-                            Icon(_selected.contains(i) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: _selected.contains(i) ? c.brandStrong : c.textTertiary),
+                            Icon(_selected.contains(i) ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: _selected.contains(i) ? c.brandInk : c.textTertiary),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(l.tablesTableLabel(t.page + 1, t.rows.length, t.rows.first.length).toUpperCase(), style: PType.sectionHeader.copyWith(color: c.textSecondary)),

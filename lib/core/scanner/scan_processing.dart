@@ -10,6 +10,7 @@ import 'package:image/image.dart' as img;
 
 import 'edge_detect.dart';
 import 'scan_profile.dart';
+import '../pdf/image_pdf.dart' show decodeImageChecked;
 
 /// The processing profiles (round 11 #24; scan_colour_test and scanner_planar_test measure them):
 /// original: the photo as taken, warped only · enhanced = AUTO: the profile [classifyScan] picks on the warped page
@@ -106,7 +107,7 @@ class EraseMask {
 
 /// Decodes a photo, applies EXIF orientation and returns an upright image.
 img.Image decodeUpright(Uint8List bytes) {
-  final im = img.decodeImage(bytes);
+  final im = decodeImageChecked(bytes);
   if (im == null) throw const FormatException('unsupported image');
   return _upright(im);
 }
@@ -242,7 +243,7 @@ Uint8List _luma(img.Image im) {
 PreparedPhoto _prepare(Uint8List bytes, DetectOptions options, Quad? hint, double? hintAspect, double hintConfidence, int workEdge, {required bool encode, String? debugDir}) {
   final ms = <String, int>{};
   final lap = _Laps(ms);
-  final raw = img.decodeImage(bytes);
+  final raw = decodeImageChecked(bytes);
   if (raw == null) throw const FormatException('unsupported image');
   lap('decode');
   final exif = raw.exif.imageIfd.orientation ?? 1;

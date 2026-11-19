@@ -59,7 +59,11 @@ class _Launcher extends StatelessWidget {
 
 /// Lets real I/O (files, the in-memory database) and frames progress together.
 Future<void> idle(WidgetTester t, [int rounds = 25, Finder? until]) async {
-  for (var i = 0; i < rounds && (until == null || until.evaluate().isEmpty); i++) {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
+  for (var i = 0; i < rounds; i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -106,6 +110,7 @@ void main() {
       await idle(t, 40, find.text('tool body'));
       expect(find.text('tool body'), findsOneWidget);
       await t.state<NavigatorState>(find.byType(Navigator).first).maybePop();
+      await pumpUntil(t, () => find.text('Unsaved changes').evaluate().isNotEmpty);
       await idle(t, 8);
       expect(find.text('Unsaved changes'), findsOneWidget);
       expect(find.text('Save & Continue'), findsOneWidget);
@@ -118,6 +123,7 @@ void main() {
     expect(find.text('tool body'), findsOneWidget, reason: 'Cancel: still in the tool');
 
     await t.state<NavigatorState>(find.byType(Navigator).first).maybePop();
+    await pumpUntil(t, () => find.text('Unsaved changes').evaluate().isNotEmpty);
     await idle(t, 8);
     expect(find.text('Unsaved changes'), findsOneWidget);
     await t.tap(find.text('Discard Changes'));
@@ -143,6 +149,7 @@ void main() {
     await t.tap(find.text('open tool'));
     await idle(t, 8);
     await t.tap(find.text('Apply'));
+    await pumpUntil(t, () => find.byType(SavedActionsPopup).evaluate().isNotEmpty);
     await idle(t);
     expect(find.byType(SavedActionsPopup), findsOneWidget);
     expect(find.text('Saved successfully'), findsWidgets);
@@ -304,6 +311,7 @@ void main() {
     final store = CertificateStore(tmp, null);
     await t.runAsync(() => store.import(Uint8List.fromList(File('test/fixtures/test_signer_legacy.p12').readAsBytesSync()), 'me.p12', 'nova1234'));
     await pumpScreen(t, const CertificatesScreen(), size: const Size(412, 1600), overrides: [certificateStoreProvider.overrideWithValue(store)]);
+    await pumpUntil(t, () => find.textContaining(RegExp(r'^PDF NOVA\sTest\sSigner$')).evaluate().isNotEmpty);
     await idle(t);
     expect(find.textContaining(RegExp(r'^PDF NOVA\sTest\sSigner$')), findsOneWidget); // the title may break after its 2nd word
     await closeScreen(t);

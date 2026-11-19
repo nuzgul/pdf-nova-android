@@ -14597,3 +14597,8 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   pass on the Redmi through the app's screens; "Merge and push" → round 22 merged to master + pushed. "GitHub is connected on chrome and go ahead do whatever u
   recommand" (twice) → CI read (green), full suite, 1.0.0 (14) built and uploaded to internal + alpha.
 - 2026-11-18: (pasted prompt from the RANDOM workspace: study two Facebook reels on premium mobile motion, install the techniques as global rules "Premium mobile UI standards" in ~/.claude/CLAUDE.md, apply them to the current app) → rules M1–M6 / N1–N3 installed; "app-pdf-nova" → applied on branch `claude/premium-motion-ui` (`docs/premium_ui/REPORT.md`). "use redmi not emulator" → device check on the Redmi Note 13 (waits while another session's run uses it).
+- 2026-11-18: (pasted "make PDF NOVA ready for production launch on Play and keep it healthy after every release …
+  measure first … hunt bugs like experts … hard targets … release gate"; full text in `docs/round23/OWNER_REQUEST.md`)
+  + "redmi is connected" + "use redmi not emulator" + HyperOS install taps "Yes, tap it" / "U have full permission do
+  it urself" → round 23: baseline on the Redmi, fuzz corpus (26 findings fixed), QA / a11y fixes, flaky tests, OCR 6×
+  faster, scroll jank −70 %, cold start −11 %, release gate; report `docs/round23/REPORT.md`.

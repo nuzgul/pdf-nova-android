@@ -7,6 +7,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:uuid/uuid.dart';
 
+import '../pdf/sf_ops.dart' show openSf, sfJob;
+
 /// A signing certificate (.p12 / .pfx) imported into PDF NOVA. The file itself stays password-protected; the
 /// password is never stored and is asked for each signature.
 class StoredCertificate {
@@ -143,9 +145,11 @@ Future<Uint8List> signPdfWithCertificate(
   bool visible = true,
   List<int>? unicodeFont,
   DateTime? at,
-}) async {
+}) => sfJob(() async {
+  // In a worker isolate with a watchdog on the open (was on the UI isolate: a large file froze the screen, a damaged
+  // one could hang it).
   final cert = openCertificate(pfx, password);
-  final doc = PdfDocument(inputBytes: pdf, password: pdfPassword);
+  final doc = openSf(Uint8List.fromList(pdf), pdfPassword);
   try {
     final page = doc.pages[doc.pages.count - 1];
     final size = page.getClientSize();
@@ -188,4 +192,4 @@ Future<Uint8List> signPdfWithCertificate(
   } finally {
     doc.dispose();
   }
-}
+});

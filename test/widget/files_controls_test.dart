@@ -28,10 +28,12 @@ void main() {
     await _idle(t);
     // Filter chips: Scans shows the scanned file only.
     await t.tap(find.widgetWithText(PdfNovaFilterChip, 'Scans').first);
+    await pumpUntil(t, () => find.text('Scanned note.txt').evaluate().isNotEmpty);
     await _idle(t);
     expect(find.text('Scanned note.txt'), findsWidgets);
     expect(find.text('Converted.txt'), findsNothing);
     await t.tap(find.widgetWithText(PdfNovaFilterChip, 'All').first);
+    await pumpUntil(t, () => find.text('Converted.txt').evaluate().isNotEmpty);
     await _idle(t);
     expect(find.text('Converted.txt'), findsWidgets);
 
@@ -48,6 +50,7 @@ void main() {
     // View all: every folder, with counts.
     await t.ensureVisible(find.text('View all'));
     await t.tap(find.text('View all'));
+    await pumpUntil(t, () => find.text('All folders').evaluate().isNotEmpty);
     await _idle(t, 6);
     expect(find.text('All folders'), findsWidgets);
     expect(find.text('Invoices 2026'), findsWidgets);
@@ -56,6 +59,7 @@ void main() {
 
     // Add Document: real sources only.
     await t.tap(find.text('Add Document'));
+    await pumpUntil(t, () => find.text('Import from device').evaluate().isNotEmpty);
     await _idle(t, 6);
     expect(find.text('Import from device'), findsOneWidget);
     expect(find.text('Scan to PDF'), findsWidgets);

@@ -18,6 +18,7 @@ import 'pdf_ops.dart';
 import 'pdfium_edit.dart';
 import 'sf_ops.dart';
 import 'table_extract.dart';
+import 'image_pdf.dart' show decodeImageChecked;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Insert pages
@@ -613,7 +614,7 @@ Future<Uint8List> stripExifImages(String path, {String? password}) => pdfiumEdit
 
 /// [bytes] (PNG or JPEG) as PNG, or as JPEG on white (transparent areas would turn black otherwise).
 Future<Uint8List> reencodeImage(Uint8List bytes, {required bool png}) => Isolate.run(() {
-  final im = img.decodeImage(bytes);
+  final im = decodeImageChecked(bytes);
   if (im == null) throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'image decode');
   if (png) return img.encodePng(im);
   final flat = img.Image(width: im.width, height: im.height)..clear(img.ColorRgb8(255, 255, 255));
@@ -630,7 +631,7 @@ Future<Uint8List> addLetterhead(String path, {Uint8List? letterheadPdf, String? 
   ({Uint8List bgra, int w, int h})? picture;
   if (imageBytes != null) {
     picture = await Isolate.run(() {
-      final im = img.decodeImage(imageBytes);
+      final im = decodeImageChecked(imageBytes);
       if (im == null) throw const PdfNovaFailure(FailureKind.unsupportedFile);
       final rgba = im.convert(numChannels: 4, format: img.Format.uint8);
       return (bgra: Uint8List.fromList(rgba.getBytes(order: img.ChannelOrder.bgra)), w: rgba.width, h: rgba.height);

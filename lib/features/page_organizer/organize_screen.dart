@@ -204,7 +204,7 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(icon, size: 18, color: primary || on ? Colors.white : (danger ? c.error : c.brandStrong)),
+                        Icon(icon, size: 18, color: primary || on ? Colors.white : (danger ? c.error : c.brandInk)),
                         const SizedBox(width: 6),
                         Text(
                           label,
@@ -278,7 +278,7 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                                   const TextSpan(text: '  •  '),
                                   TextSpan(
                                     text: l.commonPages(items.length),
-                                    style: TextStyle(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                    style: TextStyle(color: c.brandInk, fontWeight: FontWeight.w600),
                                   ),
                                 ],
                               ),
@@ -302,7 +302,7 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                             onTap: selectAll,
                             child: Container(
                               constraints: const BoxConstraints(minHeight: 36, minWidth: 36),
-                              child: Icon(_selected.length == items.length ? Icons.deselect_rounded : Icons.select_all_rounded, size: 20, color: c.brandStrong),
+                              child: Icon(_selected.length == items.length ? Icons.deselect_rounded : Icons.select_all_rounded, size: 20, color: c.brandInk),
                             ),
                           ),
                         ),
@@ -360,7 +360,7 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.drag_indicator_rounded, size: 16, color: c.brandStrong),
+                      Icon(Icons.drag_indicator_rounded, size: 16, color: c.brandInk),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(l.organizeHint, style: PType.labelSm.copyWith(color: c.textSecondary)),
@@ -369,7 +369,7 @@ class _OrganizeScreenState extends ConsumerState<OrganizeScreen> {
                       PdfNovaRollingText(
                         l.organizeSelectedOf(_selected.length, items.length),
                         value: _selected.length,
-                        style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                        style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),

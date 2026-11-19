@@ -305,7 +305,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                     Expanded(
                       child: Text(
                         l.splitSuite.toUpperCase(),
-                        style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600, letterSpacing: .6),
+                        style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600, letterSpacing: .6),
                       ),
                     ),
                     StitchStatusChip(groups == null ? l.splitChoose : l.splitReady, active: groups != null),
@@ -322,7 +322,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 26, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, size: 26, color: c.brandInk),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -507,10 +507,10 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.touch_app_outlined, size: 14, color: c.brandStrong),
+                            Icon(Icons.touch_app_outlined, size: 14, color: c.brandInk),
                             const SizedBox(width: 4),
                             Flexible(
-                              child: Text(_mode == SplitMode.ranges ? l.splitTapToCut : l.splitTapPages, style: PType.labelSm.copyWith(color: c.brandStrong)),
+                              child: Text(_mode == SplitMode.ranges ? l.splitTapToCut : l.splitTapPages, style: PType.labelSm.copyWith(color: c.brandInk)),
                             ),
                           ],
                         ),
@@ -631,9 +631,9 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.add_circle_outline_rounded, size: 20, color: c.brandStrong),
+                            Icon(Icons.add_circle_outline_rounded, size: 20, color: c.brandInk),
                             const SizedBox(width: 8),
-                            Text(l.splitAddRange, style: PType.titleSm.copyWith(color: c.brandStrong)),
+                            Text(l.splitAddRange, style: PType.titleSm.copyWith(color: c.brandInk)),
                           ],
                         ),
                       ),
@@ -644,7 +644,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                 card([
                   Row(
                     children: [
-                      Icon(Icons.badge_outlined, size: 20, color: c.brandStrong),
+                      Icon(Icons.badge_outlined, size: 20, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.splitNaming, style: PType.titleSm.copyWith(color: c.textPrimary)),

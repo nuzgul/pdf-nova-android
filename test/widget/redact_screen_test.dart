@@ -20,8 +20,11 @@ import 'package:pdfrx/pdfrx.dart';
 import 'screen_harness.dart';
 
 Future<void> _idle(WidgetTester t, {int rounds = 30, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -80,11 +83,13 @@ void main() {
     // The page canvas: side navigation and "1 / 2", no page row.
     expect(find.descendant(of: pane, matching: find.text('1 / 2')), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('page-nav-next')));
+    await pumpUntil(t, () => find.descendant(of: pane, matching: find.text('2 / 2')).evaluate().isNotEmpty);
     await _idle(t, rounds: 8);
     expect(find.descendant(of: pane, matching: find.text('2 / 2')), findsOneWidget);
 
     // The dot opens the shared colour row; white is picked, the dot shows it; choosing a colour is not a change.
     await t.tap(dot);
+    await pumpUntil(t, () => find.text('Redaction colour').evaluate().isNotEmpty);
     await _idle(t, rounds: 8);
     expect(find.text('Redaction colour'), findsOneWidget);
     final white = find.byWidgetPredicate((w) => w is AnimatedContainer && (w.decoration as BoxDecoration?)?.color == const Color(0xFFFFFFFF) && (w.decoration as BoxDecoration?)?.shape == BoxShape.circle);
@@ -96,6 +101,7 @@ void main() {
 
     // Redact whole page (toolbar) is a real redaction area: Apply slides in.
     await t.tap(find.byKey(const Key('redact-whole-page')));
+    await pumpUntil(t, () => find.text('Apply 1 redaction').evaluate().isNotEmpty);
     await _idle(t, rounds: 10);
     expect(find.text('Apply 1 redaction'), findsOneWidget);
     await _close(t);
@@ -116,6 +122,7 @@ void main() {
     expect(find.text('Apply 1 redaction'), findsOneWidget);
 
     await t.tap(find.text('Apply 1 redaction'));
+    await pumpUntil(t, () => find.text(_message).evaluate().isNotEmpty);
     await _idle(t, rounds: 10);
     expect(find.text(_message), findsOneWidget);
     expect(find.text('Apply Redaction'), findsOneWidget);

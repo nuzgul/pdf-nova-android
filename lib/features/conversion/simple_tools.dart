@@ -248,7 +248,7 @@ class _RepairScreenState extends ConsumerState<RepairScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandStrong : c.outlineVariant),
+                    child: Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 22, color: on ? c.brandInk : c.outlineVariant),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -275,9 +275,9 @@ class _RepairScreenState extends ConsumerState<RepairScreen> {
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(icon, size: 14, color: on ? c.brandStrong : c.textSecondary),
+                                  Icon(icon, size: 14, color: on ? c.brandInk : c.textSecondary),
                                   const SizedBox(width: 4),
-                                  Text(t, style: PType.labelSm.copyWith(color: on ? c.brandStrong : c.textSecondary)),
+                                  Text(t, style: PType.labelSm.copyWith(color: on ? c.brandInk : c.textSecondary)),
                                 ],
                               ),
                           ],
@@ -415,7 +415,7 @@ class _RepairScreenState extends ConsumerState<RepairScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.biotech_outlined, size: 20, color: c.brandStrong),
+                            Icon(Icons.biotech_outlined, size: 20, color: c.brandInk),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Column(
@@ -768,32 +768,122 @@ List<(String, String)> _rows(String a, String b) {
   return [for (var i = 0; i < n; i++) (i < la.length ? la[i] : '', i < lb.length ? lb[i] : '')];
 }
 
-Future<Uint8List> textToPdf(String text, Fonts fonts, {bool letter = false, double fontSize = 12, double margin = 56, int align = 0}) {
-  return Isolate.run(() {
-    final latin = pw.Font.ttf(fonts.latin.buffer.asByteData());
-    final arabic = pw.Font.ttf(fonts.arabic.buffer.asByteData());
-    final doc = pw.Document(compress: true);
-    final paragraphs = text.replaceAll('\r\n', '\n').split('\n');
-    doc.addPage(
-      pw.MultiPage(
-        maxPages: 5000, // the package default (20) made long texts, text-only repairs and translations fail
-        pageFormat: letter ? PdfPageFormat.letter : PdfPageFormat.a4,
-        margin: pw.EdgeInsets.all(margin),
-        theme: pw.ThemeData.withFont(base: latin, fontFallback: [arabic]),
-        build: (_) => [
-          for (final para in paragraphs)
-            pw.Padding(
-              padding: pw.EdgeInsets.only(bottom: fontSize * .5),
-              child: pw.Text(
-                para.isEmpty ? ' ' : bidiPara(para).$1,
-                textDirection: bidiPara(para).$2,
-                textAlign: [pw.TextAlign.left, pw.TextAlign.center, pw.TextAlign.right, pw.TextAlign.justify][align],
-                style: pw.TextStyle(fontSize: fontSize, lineSpacing: fontSize * .35),
-              ),
+/// Estimated text lines laid out per isolate run of [textToPdf] (~70 A4 pages; a paragraph counts one line per 90
+/// characters plus its gap): the pdf package keeps every laid-out page in memory until it saves (~0.4 MB a page), so a
+/// long text is written in parts and the parts are joined by PDFium — peak memory stays flat whatever the length
+/// (round 23: a 10 MB text took > 1 GB, an 800 KB file of short lines 800 MB).
+const textPdfChunkLines = 2500;
+
+/// [text] as a PDF: one paragraph per line, Arabic shaped right to left. Long texts are laid out in parts (see
+/// [textPdfChunkChars]); a paragraph longer than a page continues on the next one.
+Future<Uint8List> textToPdf(String text, Fonts fonts, {bool letter = false, double fontSize = 12, double margin = 56, int align = 0}) async {
+  final chunks = textPdfChunks(text.replaceAll('\r\n', '\n').split('\n'));
+  Future<Uint8List> part(List<String> paragraphs) => Isolate.run(() => _textPdfPart(paragraphs, fonts, letter, fontSize, margin, align));
+  if (chunks.length == 1) return part(chunks.single);
+  final parts = <PdfDocument>[];
+  try {
+    for (final c in chunks) {
+      parts.add(await PdfDocument.openData(await part(c)));
+    }
+    return await assemblePdf(parts, [
+      for (final (i, d) in parts.indexed)
+        for (var k = 0; k < d.pages.length; k++) (source: i, page: k, turns: 0),
+    ]);
+  } finally {
+    for (final d in parts) {
+      await d.dispose();
+    }
+  }
+}
+
+/// [paragraphs] grouped into parts of at most [maxLines] estimated lines; a paragraph longer than a part is cut at a
+/// space (else anywhere).
+List<List<String>> textPdfChunks(List<String> paragraphs, {int maxLines = textPdfChunkLines}) {
+  const perLine = 90;
+  final max = maxLines * perLine;
+  final out = <List<String>>[[]];
+  var lines = 0;
+  void add(String p) {
+    final cost = 2 + p.length ~/ perLine;
+    if (lines + cost > maxLines && out.last.isNotEmpty) {
+      out.add([]);
+      lines = 0;
+    }
+    out.last.add(p);
+    lines += cost;
+  }
+
+  for (var p in paragraphs) {
+    while (p.length > max) {
+      final cut = p.lastIndexOf(' ', max);
+      final at = cut > max ~/ 2 ? cut : _safeCut(p, max);
+      add(p.substring(0, at));
+      p = p.substring(at).trimLeft();
+    }
+    add(p);
+  }
+  return out;
+}
+
+/// [para] cut into pieces of at most [max] characters, at a space when there is one in the second half; runs of more
+/// than 60 characters without a space get a line break every 60 (the pdf package splits such a "word" a character at a
+/// time, ~30 µs a character: a 2 MB run took over a minute). A cut never splits a surrogate pair.
+List<String> textPieces(String para, {int max = 3000}) {
+  final out = <String>[];
+  while (para.length > max) {
+    final cut = para.lastIndexOf(' ', max);
+    final at = cut > max ~/ 2 ? cut : _safeCut(para, max);
+    out.add(_hardWrap(para.substring(0, at)));
+    para = para.substring(at).trimLeft();
+  }
+  return out..add(_hardWrap(para));
+}
+
+final _longRun = RegExp(r'\S{61,}');
+
+String _hardWrap(String s) => s.replaceAllMapped(_longRun, (m) {
+  final run = m[0]!;
+  final lines = <String>[];
+  for (var i = 0; i < run.length;) {
+    final end = i + 60 >= run.length ? run.length : _safeCut(run, i + 60);
+    lines.add(run.substring(i, end));
+    i = end;
+  }
+  return lines.join('\n');
+});
+
+/// [at], or one before it when [at] falls between the two halves of a surrogate pair.
+int _safeCut(String s, int at) => at > 0 && at < s.length && (s.codeUnitAt(at) & 0xFC00) == 0xDC00 ? at - 1 : at;
+
+Future<Uint8List> _textPdfPart(List<String> paragraphs, Fonts fonts, bool letter, double fontSize, double margin, int align) {
+  final latin = pw.Font.ttf(fonts.latin.buffer.asByteData());
+  final arabic = pw.Font.ttf(fonts.arabic.buffer.asByteData());
+  final doc = pw.Document(compress: true);
+  final textAlign = [pw.TextAlign.left, pw.TextAlign.center, pw.TextAlign.right, pw.TextAlign.justify][align];
+  doc.addPage(
+    pw.MultiPage(
+      maxPages: 5000, // the package default (20) made long texts, text-only repairs and translations fail
+      pageFormat: letter ? PdfPageFormat.letter : PdfPageFormat.a4,
+      margin: pw.EdgeInsets.all(margin),
+      theme: pw.ThemeData.withFont(base: latin, fontFallback: [arabic]),
+      build: (_) => [
+        for (final para in paragraphs) ...[
+          // Spanning direct children of the MultiPage, so a paragraph longer than a page continues on the next one
+          // (before: "Widget won't fit into the page" for any paragraph over a page, round 23), in pieces of about a
+          // page: the package lays a spanning text out again from its start on every page (a 200 KB paragraph took
+          // 17 s); a piece starts a new line.
+          for (final piece in textPieces(para))
+            pw.Text(
+              piece.isEmpty ? ' ' : bidiPara(piece).$1,
+              textDirection: bidiPara(piece).$2,
+              textAlign: textAlign,
+              style: pw.TextStyle(fontSize: fontSize, lineSpacing: fontSize * .35),
+              overflow: pw.TextOverflow.span,
             ),
+          pw.SizedBox(height: fontSize * .5),
         ],
-      ),
-    );
-    return doc.save();
-  });
+      ],
+    ),
+  );
+  return doc.save();
 }

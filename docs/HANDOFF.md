@@ -1,13 +1,32 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-11-13. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-11-18. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**Round 23 — production quality pass (2026-11-18; branch `claude/pdf-nova-production-quality-07b85a`, merged to master + pushed 2026-11-19;
+request `docs/round23/OWNER_REQUEST.md`, numbers `docs/round23/BASELINE.md` + `REPORT.md`, resume `PROGRESS.md`).**
+Measured on the Redmi Note 13 against the release commit c7830cd (separate checkout `C:\claude\r23-baseline`). Fuzz
+corpus `test/fuzz/fuzz_inputs_test.dart` (216 hostile / damaged PDF, Office, image, text files): 26 findings → 0. Fixed
+in shared code, each with a regression test: Syncfusion jobs in a killable isolate (`sfJob` / `openSf`: looping page
+tree, self-referencing objects; signing off the UI thread), decompression bombs refused at import (`checkPdfStreams`,
+capped `ooxmlUnzip`, `decodeImageChecked` / `imageHeaderSize` for every Dart image decode), text → PDF in spanning
+parts joined by PDFium (long paragraphs threw; memory per page), truncated cloud downloads (Content-Length), `.part`
+leftovers after a kill. Accessibility: 48 dp targets (theme selector, list/grid toggles), contrast tokens (light
+`textTertiary` darker; `brandInk` = the accent as text, coral in dark). Speed: OCR page JPEG encoded natively
+(`encodeJpegNative`) → OCR 6.2× faster (150 pages 30.5 → 4.9 min); viewer previews at screen resolution, no rebuild on
+last-page saves, tighter shadow → dropped frames over 500 pages ~170 → 30–80; cold start 899 → 800 ms (PDFium not
+awaited, screens mount under the intro). Not met (honest numbers + reasons in REPORT §5): cold start < 700, 0 dropped
+frames, peak memory < 250 MB (~555 MB PSS scrolling 500 pages, 200 MB idle). The 3 load flakes fixed for real (shared
+`pumpUntil` with a real-time deadline; best-of-3 stall test). Release gate: `tool/release_gate.sh` (analyze, suite ×
+RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool/perf/`): host gate PASS 2026-11-18 —
+suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Next (owner decisions, REPORT §5): Firebase init after the first frame (needs an auth-readiness gate), Mobile Ads init
+provider (ads change); vitals crash-free ≥ 99.9 % after the next release; QA / Play build only on the owner's OK.
+
 **Premium motion standards (2026-11-18; branch `claude/premium-motion-ui`, worktree
-`.claude/worktrees/premium-motion-ui`, NOT merged; report `docs/premium_ui/REPORT.md`).** The owner's new global rules
+`.claude/worktrees/premium-motion-ui`, merged to master 2026-11-19 with round 23; report `docs/premium_ui/REPORT.md`).** The owner's new global rules
 ("Premium mobile UI standards" in `~/.claude/CLAUDE.md`, M1–M6 / N1–N3, learned from two reels — analysis in
 `C:\claude\RANDOM\reports\premium-mobile-ui-reels\`) applied through the design system: press sink + spring
 (`Pressable`, now also the Tools tiles), drawn success mark, 105 % drag lift on all reorderable lists, rolling selection
@@ -15,8 +34,7 @@ counts, 35 % pull resistance (cloud browser), 350 ms ease-out card expands, floa
 indicator, Home search bar morphing into the search field. Reduced motion honoured. Tests: analyze clean;
 `test/widget/premium_motion_test.dart` 8/8; widget suite 484 / 33 skipped / 3 load flakes (pass alone). QA APK
 `dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree). Emulator before/after check done (dock, search, press, drag lift, success mark: PASS; evidence `docs/premium_ui/evidence/`); real-phone timing check pending (Redmi busy with round 23).
-**On "proceed":** when the Redmi is free, install `dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` and run the real-speed / 5x checks listed in the report; owner reviews → "merge" → merge to master + push.
-
+**On "proceed":** when the Redmi is free, install `dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` and run the real-speed / 5x checks listed in the report (merged to master 2026-11-19; the real-phone check is still pending).
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive
 `drive.file` scope by default, no back-to-back OCR ads and no full-screen ad in the first session. AAB
@@ -407,6 +425,12 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
+0000000000000. **Round 23 (production quality pass; branch `claude/pdf-nova-production-quality-07b85a`):** done + committed,
+   not merged. Before merging: the owner reads `docs/round23/REPORT.md`; decisions there (§5: Firebase init after the
+   first frame needs an auth-readiness gate; deferring the Mobile Ads init provider is an ads change → owner OK).
+   Then merge + push, build a QA APK, and after the next Play release read Android vitals (crash-free ≥ 99.9 %).
+   The Redmi was left portrait-locked during the runs (restored at the end: accelerometer_rotation 1). Remove the
+   measuring checkout when done: `git worktree remove --force C:/claude/r23-baseline`.
 000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
    `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) DONE 2026-11-13: device test and hands-on pass on the
    Redmi Note 13 (report §11; on HyperOS each USB install needs the "Installer" tap — ask the owner before tapping

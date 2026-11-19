@@ -293,7 +293,7 @@ class PdfNovaTopBar extends StatelessWidget implements PreferredSizeWidget {
                                             decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.pill)),
                                             child: Text(
                                               'PRO',
-                                              style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                              style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                                             ),
                                           ),
                                         ],
@@ -419,7 +419,7 @@ class PdfNovaFlowHeader extends StatelessWidget implements PreferredSizeWidget {
                               overline!.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: PType.labelSm.copyWith(color: c.brandStrong, letterSpacing: .8, height: 1.2),
+                              style: PType.labelSm.copyWith(color: c.brandInk, letterSpacing: .8, height: 1.2),
                             ),
                           Row(
                             children: [

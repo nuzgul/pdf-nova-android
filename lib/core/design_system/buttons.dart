@@ -386,7 +386,7 @@ class PdfNovaFilterChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 16, color: selected ? Colors.white : c.brandStrong), const SizedBox(width: 6)],
+              if (icon != null) ...[Icon(icon, size: 16, color: selected ? Colors.white : c.brandInk), const SizedBox(width: 6)],
               Text(
                 label,
                 style: PType.labelMd.copyWith(color: fg, fontWeight: selected ? FontWeight.w600 : FontWeight.w500),
@@ -453,11 +453,11 @@ class PdfNovaSegmented<T> extends StatelessWidget {
                       builder: (context, box) => Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          if (s.icon != null && box.maxWidth >= 84) ...[Icon(s.icon, size: 18, color: s.value == value ? c.brandStrong : c.textSecondary), const SizedBox(width: 6)],
+                          if (s.icon != null && box.maxWidth >= 84) ...[Icon(s.icon, size: 18, color: s.value == value ? c.brandInk : c.textSecondary), const SizedBox(width: 6)],
                           Flexible(
                             child: PdfNovaFitText(
                               s.label,
-                              style: PType.labelMd.copyWith(color: s.value == value ? c.brandStrong : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
+                              style: PType.labelMd.copyWith(color: s.value == value ? c.brandInk : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
                             ),
                           ),
                         ],

@@ -23,8 +23,11 @@ const _size = Size(360, 780);
 const _bars = EdgeInsets.only(top: 24, bottom: 20); // status bar + gesture bar
 
 Future<void> _idle(WidgetTester t, {int rounds = 30, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -95,6 +98,7 @@ void main() {
     expect(full.bottom, lessThanOrEqualTo(_size.height - _bars.bottom), reason: 'off the navigation bar');
 
     await t.tap(find.byKey(const Key('doc-focus-exit')));
+    await pumpUntil(t, () => find.text('Form builder').evaluate().isNotEmpty);
     await _idle(t, rounds: 8);
     expect(find.text('Form builder'), findsOneWidget);
     expect(t.state(page), same(state));
@@ -119,6 +123,7 @@ void main() {
     expect(find.text('Export'), findsOneWidget, reason: 'the tabs');
 
     await t.tap(find.byKey(const Key('doc-focus')));
+    await pumpUntil(t, () => find.byKey(const Key('doc-focus-exit')).evaluate().isNotEmpty);
     await _idle(t, rounds: 8);
     expect(find.byKey(const Key('doc-focus-exit')), findsOneWidget);
     expect(find.byType(PdfNovaPrimaryButton), findsNothing, reason: 'action bar hidden');
@@ -132,6 +137,7 @@ void main() {
     expect(list.bottom, lessThanOrEqualTo(_size.height - _bars.bottom), reason: 'off the navigation bar');
 
     await t.tap(find.byKey(const Key('doc-focus-exit')));
+    await pumpUntil(t, () => find.textContaining('AcroForm').evaluate().isNotEmpty);
     await _idle(t, rounds: 8);
     expect(find.textContaining('AcroForm'), findsOneWidget);
     expect(find.text('Ada Lovelace', skipOffstage: false), findsOneWidget);

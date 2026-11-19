@@ -61,4 +61,30 @@ object ScanImages {
             bmp.recycle()
         }
     }
+
+    /**
+     * Round 23: PDFium's B, G, R, A page pixels as a JPEG (libjpeg-turbo), for OCR and image exports — the Dart encoder
+     * took seconds a 300 dpi page. Alpha is ignored (set opaque), as the Dart encoder does. [bgra] is this call's copy.
+     */
+    fun encodeJpeg(bgra: ByteArray, width: Int, height: Int, quality: Int): ByteArray {
+        require(width > 0 && height > 0 && bgra.size >= width * height * 4) { "size" }
+        var i = 0
+        val end = width * height * 4
+        while (i < end) { // ARGB_8888 holds R, G, B, A in memory
+            val b = bgra[i]
+            bgra[i] = bgra[i + 2]
+            bgra[i + 2] = b
+            bgra[i + 3] = -1
+            i += 4
+        }
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        try {
+            bmp.copyPixelsFromBuffer(ByteBuffer.wrap(bgra, 0, end))
+            val out = java.io.ByteArrayOutputStream(maxOf(64 * 1024, width * height / 8))
+            check(bmp.compress(Bitmap.CompressFormat.JPEG, quality, out)) { "compress" }
+            return out.toByteArray()
+        } finally {
+            bmp.recycle()
+        }
+    }
 }

@@ -162,7 +162,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                     ],
                   ),
                 ),
-                Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandStrong : c.outlineVariant),
+                Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandInk : c.outlineVariant),
               ],
             ),
           ),
@@ -331,7 +331,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                 _card([
                   Row(
                     children: [
-                      Icon(Icons.tune_rounded, size: 20, color: c.brandStrong),
+                      Icon(Icons.tune_rounded, size: 20, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.ocrProfile, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -469,7 +469,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                 _card([
                   Row(
                     children: [
-                      Icon(Icons.output_rounded, size: 20, color: c.brandStrong),
+                      Icon(Icons.output_rounded, size: 20, color: c.brandInk),
                       const SizedBox(width: 8),
                       Text(l.ocrOutput, style: PType.titleSm.copyWith(color: c.textPrimary)),
                     ],
@@ -508,7 +508,7 @@ class _OcrScreenState extends ConsumerState<OcrScreen> {
                         ),
                         Text(
                           l.commonPages(selected),
-                          style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                          style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),

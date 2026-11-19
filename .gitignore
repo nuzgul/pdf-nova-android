@@ -79,3 +79,6 @@ test/tool/snap_*.png
 
 # Firebase project values for --dart-define-from-file (public identifiers; kept local, see docs/HANDOFF.md)
 config/firebase_*.json
+
+# Kotlin compiler cache written by the Android build (round 23)
+android/.kotlin/

@@ -333,13 +333,13 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: PType.bodySm.copyWith(color: accent ? c.brandStrong : c.textSecondary)),
+                Text(label, style: PType.bodySm.copyWith(color: accent ? c.brandInk : c.textSecondary)),
                 TextField(
                   controller: ctrl,
                   focusNode: focus,
                   keyboardType: keyboard,
                   onChanged: (_) => setState(() => _edited = true),
-                  style: accent ? PType.headlineSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700) : PType.titleMd.copyWith(color: c.textPrimary),
+                  style: accent ? PType.headlineSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w700) : PType.titleMd.copyWith(color: c.textPrimary),
                   decoration: InputDecoration.collapsed(
                     hintText: '—',
                     hintStyle: PType.titleMd.copyWith(color: c.textTertiary),
@@ -382,7 +382,7 @@ class _ReceiptBodyState extends ConsumerState<_ReceiptBody> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_ctrls['vendor']!.text.isNotEmpty) Icon(Icons.check_circle_outline_rounded, size: 18, color: c.brandStrong),
+              if (_ctrls['vendor']!.text.isNotEmpty) Icon(Icons.check_circle_outline_rounded, size: 18, color: c.brandInk),
               IconButton(
                 tooltip: l.receiptEditVendor,
                 onPressed: () => _vendorFocus.requestFocus(),

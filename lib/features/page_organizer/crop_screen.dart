@@ -348,12 +348,12 @@ class _CropScreenState extends State<CropScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Row(
                     children: [
-                      Icon(_scope == s ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: _scope == s ? c.brandStrong : c.textSecondary),
+                      Icon(_scope == s ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 18, color: _scope == s ? c.brandInk : c.textSecondary),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           label,
-                          style: PType.labelMd.copyWith(color: _scope == s ? c.brandStrong : c.textPrimary, fontWeight: _scope == s ? FontWeight.w600 : FontWeight.w500),
+                          style: PType.labelMd.copyWith(color: _scope == s ? c.brandInk : c.textPrimary, fontWeight: _scope == s ? FontWeight.w600 : FontWeight.w500),
                         ),
                       ),
                     ],
@@ -432,7 +432,7 @@ class _CropScreenState extends State<CropScreen> {
                     ),
                     IconButton(
                       tooltip: l.woZoomFit,
-                      icon: Icon(Icons.fit_screen_outlined, size: 16, color: c.brandStrong),
+                      icon: Icon(Icons.fit_screen_outlined, size: 16, color: c.brandInk),
                       onPressed: () => setState(() => _zoom = null),
                     ),
                   ],
@@ -556,7 +556,7 @@ class _CropScreenState extends State<CropScreen> {
                 card([
                   Row(
                     children: [
-                      Icon(Icons.straighten_rounded, size: 18, color: c.brandStrong),
+                      Icon(Icons.straighten_rounded, size: 18, color: c.brandInk),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.cropMargins, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -575,9 +575,9 @@ class _CropScreenState extends State<CropScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(_linked ? Icons.link_rounded : Icons.link_off_rounded, size: 14, color: c.brandStrong),
+                                  Icon(_linked ? Icons.link_rounded : Icons.link_off_rounded, size: 14, color: c.brandInk),
                                   const SizedBox(width: 4),
-                                  Text(_linked ? l.cropLinked : l.cropUnlinked, style: PType.labelSm.copyWith(color: c.brandStrong)),
+                                  Text(_linked ? l.cropLinked : l.cropUnlinked, style: PType.labelSm.copyWith(color: c.brandInk)),
                                 ],
                               ),
                             ),

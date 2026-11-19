@@ -211,7 +211,7 @@ class StitchValue extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
-            style: PType.labelMd.copyWith(color: color ?? c.brandStrong),
+            style: PType.labelMd.copyWith(color: color ?? c.brandInk),
           ),
         ),
         if (icon != null) ...[const SizedBox(width: 4), Icon(icon, size: 18, color: c.textSecondary)],
@@ -272,7 +272,7 @@ class StitchRow extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(color: iconBackground ?? c.surfaceContainer, borderRadius: BorderRadius.circular(PRadius.sm)),
-              child: Icon(icon, size: 20, color: iconColor ?? c.brandStrong),
+              child: Icon(icon, size: 20, color: iconColor ?? c.brandInk),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -336,7 +336,6 @@ class StitchSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pc;
     return Container(
-      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: c.container,
         borderRadius: BorderRadius.circular(PRadius.sm),
@@ -344,8 +343,7 @@ class StitchSegmented<T> extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final (i, s) in segments.indexed) ...[
-            if (i > 0) const SizedBox(width: 6),
+          for (final (i, s) in segments.indexed)
             Expanded(
               child: Semantics(
                 button: true,
@@ -353,31 +351,36 @@ class StitchSegmented<T> extends StatelessWidget {
                 label: s.label,
                 excludeSemantics: true,
                 onTap: () => onChanged(s.value),
+                // The bar's padding belongs to the segments, so each one answers in a 48 dp tall target (round 23
+                // audit: the pill alone was 36 dp, under Android's 48 dp minimum).
                 child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(s.value),
-                  child: AnimatedContainer(
-                    duration: PMotion.fast,
-                    constraints: const BoxConstraints(minHeight: 36),
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                    decoration: BoxDecoration(color: s.value == value ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(6), boxShadow: s.value == value ? PShadow.card(c) : null),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (s.icon != null) ...[Icon(s.icon, size: 16, color: s.value == value ? c.brandStrong : c.textSecondary), const SizedBox(width: 4)],
-                        Flexible(
-                          child: PdfNovaFitText(
-                            s.label,
-                            minScale: .8,
-                            style: PType.bodySm.copyWith(color: s.value == value ? c.brandStrong : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(i == 0 ? 4 : 3, 4, i == segments.length - 1 ? 4 : 3, 4),
+                    child: AnimatedContainer(
+                      duration: PMotion.fast,
+                      constraints: const BoxConstraints(minHeight: 40),
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                      decoration: BoxDecoration(color: s.value == value ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(6), boxShadow: s.value == value ? PShadow.card(c) : null),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (s.icon != null) ...[Icon(s.icon, size: 16, color: s.value == value ? c.brandInk : c.textSecondary), const SizedBox(width: 4)],
+                          Flexible(
+                            child: PdfNovaFitText(
+                              s.label,
+                              minScale: .8,
+                              style: PType.bodySm.copyWith(color: s.value == value ? c.brandInk : c.textSecondary, fontWeight: s.value == value ? FontWeight.w600 : FontWeight.w500),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ],
         ],
       ),
     );
@@ -449,16 +452,16 @@ class StitchSmallButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 15, color: c.brandStrong), const SizedBox(width: 4)],
+              if (icon != null) ...[Icon(icon, size: 15, color: c.brandInk), const SizedBox(width: 4)],
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: PType.labelMd.copyWith(color: c.brandStrong),
+                  style: PType.labelMd.copyWith(color: c.brandInk),
                 ),
               ),
-              if (trailingIcon != null) ...[const SizedBox(width: 2), Icon(trailingIcon, size: 16, color: c.brandStrong)],
+              if (trailingIcon != null) ...[const SizedBox(width: 2), Icon(trailingIcon, size: 16, color: c.brandInk)],
             ],
           ),
         ),
@@ -582,7 +585,7 @@ class StitchDropdown<T> extends StatelessWidget {
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: PType.labelMd.copyWith(color: filled ? c.textPrimary : c.brandStrong, fontWeight: filled ? FontWeight.w500 : FontWeight.w600),
+      style: PType.labelMd.copyWith(color: filled ? c.textPrimary : c.brandInk, fontWeight: filled ? FontWeight.w500 : FontWeight.w600),
     );
     return PopupMenuButton<T>(
       initialValue: value,
@@ -604,7 +607,7 @@ class StitchDropdown<T> extends StatelessWidget {
           children: [
             if (expanded) Expanded(child: text) else Flexible(child: text),
             const SizedBox(width: 4),
-            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: filled ? c.textSecondary : c.brandStrong),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: filled ? c.textSecondary : c.brandInk),
           ],
         ),
       ),
@@ -636,7 +639,7 @@ class StitchTile extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
             child: Row(
               children: [
-                if (icon != null) ...[Icon(icon, size: 20, color: c.brandStrong), const SizedBox(width: 12)],
+                if (icon != null) ...[Icon(icon, size: 20, color: c.brandInk), const SizedBox(width: 12)],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

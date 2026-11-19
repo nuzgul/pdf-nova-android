@@ -14,6 +14,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/database/database.dart';
 import '../../core/providers.dart';
+import '../../core/pdf/image_pdf.dart' show decodeImageChecked;
 
 /// Signatures the user explicitly chose to keep. Images live in app-private storage (never backed up:
 /// allowBackup=false + data-extraction rules), and are deleted with the row.
@@ -121,7 +122,7 @@ Future<Uint8List> prepareSignatureImage(String path, {required bool removeBackgr
 ///   black: they must not turn into a black box).
 /// - Margins are cut to what is visible: transparent, or near-white when the background is kept.
 Uint8List prepareSignatureBytes(Uint8List bytes, {required bool removeBackground}) {
-  final decoded = img.decodeImage(bytes);
+  final decoded = decodeImageChecked(bytes);
   if (decoded == null) throw const FormatException('image');
   var im = img.bakeOrientation(decoded);
   if (im.width > 1600) im = img.copyResize(im, width: 1600);

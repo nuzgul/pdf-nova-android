@@ -24,8 +24,11 @@ import 'screen_harness.dart';
 
 /// Lets async work (PDF loading, settings writes) and frames run; stops early once [until] is found.
 Future<void> _idle(WidgetTester t, {int rounds = 12, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -138,6 +141,7 @@ void main() {
     expect(next.top, greaterThan(canvas.top), reason: 'on the page, not under it');
     expect(next.bottom, lessThan(canvas.bottom));
     await t.tap(find.byKey(const ValueKey('page-nav-next')));
+    await pumpUntil(t, () => find.text('2 / 2').evaluate().isNotEmpty);
     await _idle(t, rounds: 3);
     expect(find.text('2 / 2'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
@@ -206,6 +210,7 @@ void main() {
         ),
       ),
     );
+    await pumpUntil(t, () => find.text('More options below').evaluate().isNotEmpty);
     await _idle(t, rounds: 3);
     expect(find.text('More options below'), findsOneWidget);
     double offset() => t.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
@@ -228,6 +233,7 @@ void main() {
 
     // The same tool shows only the arrow next time; another tool still shows the text.
     rebuild(() => key = 'crop_pages');
+    await pumpUntil(t, () => find.text('More options below').evaluate().isNotEmpty);
     await _idle(t, rounds: 3);
     expect(find.text('More options below'), findsOneWidget);
     rebuild(() => key = 'watermark');
@@ -287,9 +293,11 @@ void main() {
 
     // Copy and the X act on the selected mask.
     await t.tap(find.text('Copy'));
+    await pumpUntil(t, () => find.textContaining('Active masks on page (2)', skipOffstage: false).evaluate().isNotEmpty);
     await _idle(t, rounds: 3);
     expect(find.textContaining('Active masks on page (2)', skipOffstage: false), findsOneWidget); // in the settings under the page
     await t.tap(x);
+    await pumpUntil(t, () => find.textContaining('Active masks on page (1)', skipOffstage: false).evaluate().isNotEmpty);
     await _idle(t, rounds: 3);
     expect(find.textContaining('Active masks on page (1)', skipOffstage: false), findsOneWidget); // in the settings under the page
     expect(bar, findsNothing, reason: 'nothing selected: no contextual controls');
@@ -334,6 +342,7 @@ void main() {
       expect(find.text('PAGE VIEW'), findsOneWidget, reason: 'Page view is the default');
       expect(nudging(t), isTrue);
       await t.tap(find.text('Live text view'));
+      await pumpUntil(t, () => find.text('LIVE TEXT VIEW').evaluate().isNotEmpty);
       await _idle(t, rounds: 3);
       expect(find.text('LIVE TEXT VIEW'), findsOneWidget);
       expect(nudging(t), isFalse);
@@ -358,10 +367,12 @@ void main() {
       ];
       await open(t);
       await t.tap(find.widgetWithText(StitchSmallButton, 'Change').first);
+      await pumpUntil(t, () => find.byKey(const Key('voiceType')).evaluate().isNotEmpty);
       await _idle(t, rounds: 6);
       expect(find.byKey(const Key('voiceType')), findsOneWidget);
       expect(find.text('System (Auto)'), findsOneWidget);
       await t.tap(find.text('Male').first);
+      await pumpUntil(t, () => find.text('en-us-x-bbb').evaluate().isNotEmpty);
       await _idle(t, rounds: 3);
       expect(find.text('en-us-x-bbb'), findsOneWidget);
       expect(find.text('en-us-x-aaa'), findsNothing);
@@ -377,6 +388,7 @@ void main() {
       ];
       await open(t);
       await t.tap(find.widgetWithText(StitchSmallButton, 'Change').first);
+      await pumpUntil(t, () => find.text('en-us-x-ccc').evaluate().isNotEmpty);
       await _idle(t, rounds: 6);
       expect(find.text('en-us-x-ccc'), findsOneWidget);
       expect(find.byKey(const Key('voiceType')), findsNothing);
@@ -408,6 +420,7 @@ void main() {
     expect(find.byKey(const Key('backToReading')), findsOneWidget);
 
     await t.tap(find.byKey(const Key('backToReading')));
+    await pumpUntil(t, () => find.text('Original Page').evaluate().isNotEmpty);
     await _idle(t, rounds: 4);
     expect(find.text('Original Page'), findsOneWidget);
     expect(find.byKey(const Key('backToReading')), findsNothing);
@@ -421,6 +434,7 @@ void main() {
     await t.tap(find.text('Original Page'));
     await _idle(t, rounds: 4);
     await t.state<NavigatorState>(find.byType(Navigator).first).maybePop();
+    await pumpUntil(t, () => find.text('Original Page').evaluate().isNotEmpty);
     await _idle(t, rounds: 4);
     expect(find.text('Original Page'), findsOneWidget);
     expect(find.byType(PdfViewerScreen), findsOneWidget);

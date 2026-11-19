@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
@@ -7,7 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
 import '../errors/pdf_nova_failure.dart';
-import 'office_layout.dart' show ooxmlUnzip;
+import 'office_layout.dart' show binPart, ooxmlUnzip, xmlPart;
 import 'pdf_layout.dart';
 
 /// Minimal, dependency-light Office Open XML support for on-device conversion: read the *content* of
@@ -64,15 +63,7 @@ class Slide {
 
 Archive _unzip(Uint8List bytes) => ooxmlUnzip(bytes); // size-checked (zip bombs)
 
-XmlDocument? _xml(Archive a, String path) {
-  final f = a.findFile(path);
-  if (f == null) return null;
-  try {
-    return XmlDocument.parse(utf8.decode(f.content, allowMalformed: true));
-  } on XmlException {
-    return null;
-  }
-}
+XmlDocument? _xml(Archive a, String path) => xmlPart(a, path);
 
 Iterable<XmlElement> _all(XmlNode n, String local) => n.descendants.whereType<XmlElement>().where((e) => e.name.local == local);
 Iterable<XmlElement> _kids(XmlNode n, String local) => n.children.whereType<XmlElement>().where((e) => e.name.local == local);
@@ -150,8 +141,8 @@ List<Block> readDocx(Uint8List bytes) {
           case 'drawing' || 'pict':
             for (final blip in [..._all(c, 'blip'), ..._all(c, 'imagedata')]) {
               final id = _attr(blip, 'embed') ?? _attr(blip, 'id');
-              final f = id == null ? null : a.findFile(rels[id] ?? '');
-              if (f != null) blocks.add(ImageBlock(f.content));
+              final bytes = id == null ? null : binPart(a, rels[id]);
+              if (bytes != null) blocks.add(ImageBlock(bytes));
             }
         }
       }
@@ -284,7 +275,7 @@ List<Slide> readPptx(Uint8List bytes) {
     }
     final images = <Uint8List>[
       for (final blip in _all(slide, 'blip'))
-        if (a.findFile(srels[_attr(blip, 'embed')] ?? '') case final f?) f.content,
+        ?binPart(a, srels[_attr(blip, 'embed')]),
     ];
     out.add(Slide(title: title, paragraphs: paras, images: images));
   }

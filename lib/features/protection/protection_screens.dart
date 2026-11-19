@@ -520,7 +520,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandStrong : c.textTertiary),
+                              Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: on ? c.brandInk : c.textTertiary),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
@@ -586,10 +586,10 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                                   '→ $spoofed',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: PType.labelMd.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                                  style: PType.labelMd.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                                 )
                               else if (k == 'created' && on)
-                                Text('→ 1970-01-01', style: PType.labelMd.copyWith(color: c.brandStrong)),
+                                Text('→ 1970-01-01', style: PType.labelMd.copyWith(color: c.brandInk)),
                               if (exifRow) Text(l.metaExifStripSub, style: PType.labelSm.copyWith(color: c.textTertiary)),
                             ],
                           ),
@@ -607,7 +607,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                                   child: Text(
                                     l.metaSpoof,
-                                    style: PType.labelSm.copyWith(color: spoofed != null ? c.brandStrong : c.textPrimary, fontWeight: FontWeight.w600),
+                                    style: PType.labelSm.copyWith(color: spoofed != null ? c.brandInk : c.textPrimary, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                               ),
@@ -711,7 +711,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                              child: Icon(Icons.description_outlined, color: c.brandStrong),
+                              child: Icon(Icons.description_outlined, color: c.brandInk),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -791,7 +791,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                             Expanded(
                               child: Text(l.metaLevel, style: PType.titleSm.copyWith(color: c.textPrimary)),
                             ),
-                            Text(l.metaPresetCount(3), style: PType.labelSm.copyWith(color: c.brandStrong)),
+                            Text(l.metaPresetCount(3), style: PType.labelSm.copyWith(color: c.brandInk)),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -825,7 +825,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                                         width: 28,
                                         height: 28,
                                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.sm)),
-                                        child: Icon(icon, size: 18, color: c.brandStrong),
+                                        child: Icon(icon, size: 18, color: c.brandInk),
                                       ),
                                       const SizedBox(width: 8),
                                       Flexible(
@@ -882,8 +882,8 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(_showDiff ? l.metaHideDiff : l.metaShowDiff, style: PType.labelSm.copyWith(color: c.brandStrong)),
-                                  Icon(Icons.unfold_more_rounded, size: 18, color: c.brandStrong),
+                                  Text(_showDiff ? l.metaHideDiff : l.metaShowDiff, style: PType.labelSm.copyWith(color: c.brandInk)),
+                                  Icon(Icons.unfold_more_rounded, size: 18, color: c.brandInk),
                                 ],
                               ),
                             ),

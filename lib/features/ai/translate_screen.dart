@@ -491,7 +491,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: c.brandStrong),
+          Icon(icon, size: 20, color: c.brandInk),
           const SizedBox(width: 8),
           Expanded(
             child: Text(title, style: PType.titleSm.copyWith(color: c.textPrimary)),
@@ -583,7 +583,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(color: c.brandTint, borderRadius: BorderRadius.circular(PRadius.card)),
-                        child: Icon(Icons.picture_as_pdf_outlined, size: 24, color: c.brandStrong),
+                        child: Icon(Icons.picture_as_pdf_outlined, size: 24, color: c.brandInk),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -708,12 +708,12 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Flexible(
-                                      child: PdfNovaFitText(languageName(l, _target), style: PType.titleSm.copyWith(color: c.brandStrong)),
+                                      child: PdfNovaFitText(languageName(l, _target), style: PType.titleSm.copyWith(color: c.brandInk)),
                                     ),
-                                    Icon(Icons.arrow_drop_down_rounded, size: 20, color: c.brandStrong),
+                                    Icon(Icons.arrow_drop_down_rounded, size: 20, color: c.brandInk),
                                   ],
                                 ),
-                                Text(l.translateTargetLanguage, style: PType.labelSm.copyWith(color: c.brandStrong)),
+                                Text(l.translateTargetLanguage, style: PType.labelSm.copyWith(color: c.brandInk)),
                               ],
                             ),
                           ),
@@ -791,7 +791,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                       ? PdfNovaRollingText(
                           l.translatePagesSelected(count),
                           value: count,
-                          style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                          style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                         )
                       : null,
                 ),
@@ -882,7 +882,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                 const SizedBox(height: 4),
                 for (final n in _layoutNotes) Text(n, style: PType.bodySm.copyWith(color: c.textSecondary)),
                 const SizedBox(height: 4),
-                Text(l.aiGeneratedNote, style: PType.labelSm.copyWith(color: c.brandStrong)),
+                Text(l.aiGeneratedNote, style: PType.labelSm.copyWith(color: c.brandInk)),
               ],
             ),
           ),
@@ -961,7 +961,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                   ),
                   Text(
                     '● ${_target.toUpperCase()} • ${l.translateOnly}',
-                    style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w600),
+                    style: PType.labelSm.copyWith(color: c.brandInk, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -1001,7 +1001,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(translated == null ? '' : l.aiGeneratedNote, style: PType.labelSm.copyWith(color: c.brandStrong)),
+                        child: Text(translated == null ? '' : l.aiGeneratedNote, style: PType.labelSm.copyWith(color: c.brandInk)),
                       ),
                       speak(translated ?? '', _target, l.translateListenTranslation),
                     ],
@@ -1127,7 +1127,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
         children: [
           for (final d in docs)
             InputChip(
-              avatar: Icon(Icons.article_outlined, size: 16, color: c.brandStrong),
+              avatar: Icon(Icons.article_outlined, size: 16, color: c.brandInk),
               label: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 160),
                 child: Text(d.displayName, overflow: TextOverflow.ellipsis),
@@ -1151,7 +1151,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.forum_outlined, size: 18, color: c.brandStrong),
+                Icon(Icons.forum_outlined, size: 18, color: c.brandInk),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(

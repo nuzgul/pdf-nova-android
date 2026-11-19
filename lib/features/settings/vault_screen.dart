@@ -267,7 +267,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(icon, size: 20, color: c.brandStrong),
+                      Icon(icon, size: 20, color: c.brandInk),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(t, style: PType.bodySm.copyWith(color: c.textPrimary)),

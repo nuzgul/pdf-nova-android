@@ -338,28 +338,89 @@ Set<OfficeFontKey> officeFontsOf(Iterable<OfficeBlock> blocks) {
 // ------------------------------------------------------------------------------------------------ OOXML helpers
 
 /// Office files are zips. A "zip bomb" (a few KB that inflate to gigabytes) exhausted memory (docs/SECURITY.md
-/// residual 8): parts are inflated when read, so their declared sizes are checked first — at most [maxPart] per part
-/// and [maxTotal] in all (a real 50 MB deck stays far below).
-// ponytail: trusts the zip's declared sizes; one that lies about them is bounded only by the inflater itself.
-Archive ooxmlUnzip(Uint8List bytes, {int maxPart = 256 << 20, int maxTotal = 1 << 30}) {
+/// residual 8). The parts the converters read (XML, relationships, pictures) are inflated here into buffers that refuse
+/// to grow past [maxPart] each / [maxTotal] in all, whatever sizes the zip declares — one that lies (declares 1 KB,
+/// inflates to 600 MB) took 1.1 GB before (round 23 fuzz corpus). Other parts (video, audio, fonts) are never read by
+/// a converter and stay compressed. A real Office file stays far below both limits (a 64 MB document.xml would already
+/// be thousands of pages).
+Archive ooxmlUnzip(Uint8List bytes, {int maxPart = 64 << 20, int maxTotal = 192 << 20}) {
+  const tooLarge = PdfNovaFailure(FailureKind.corruptPdf, detail: 'OOXML part too large');
   final Archive a;
   try {
     a = ZipDecoder().decodeBytes(bytes);
   } catch (_) {
     throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'not an OOXML zip');
   }
+  bool read(ArchiveFile f) => f.isFile && _readParts.hasMatch(f.name);
   var total = 0;
-  for (final f in a) {
+  for (final f in a.where(read)) {
     total += f.size;
-    if (f.size > maxPart || total > maxTotal) throw const PdfNovaFailure(FailureKind.corruptPdf, detail: 'OOXML part too large');
+    if (f.size > maxPart || total > maxTotal) throw tooLarge;
   }
-  return a;
+  final out = Archive();
+  total = 0;
+  for (final f in a) {
+    if (!read(f)) {
+      if (f.isFile) out.addFile(f); // left compressed: no converter reads it
+      continue;
+    }
+    final sink = _CappedOutput(math.min(maxPart, maxTotal - total), tooLarge);
+    try {
+      f.decompress(sink);
+    } on PdfNovaFailure {
+      rethrow;
+    } catch (_) {
+      out.addFile(f); // damaged: left as it was, so reading it fails where it did before (only if a reader needs it)
+      continue;
+    }
+    final data = sink.getBytes();
+    total += data.length;
+    out.addFile(ArchiveFile(f.name, data.length, data));
+  }
+  return out;
+}
+
+final _readParts = RegExp(r'\.(xml|rels|vml|png|jpe?g|gif|bmp|tiff?|emf|wmf|svg|webp)$', caseSensitive: false);
+
+/// An inflate target that throws [error] instead of growing past [limit] bytes.
+class _CappedOutput extends OutputMemoryStream {
+  _CappedOutput(this.limit, this.error);
+  final int limit;
+  final PdfNovaFailure error;
+
+  void _grow(int n) {
+    if (length + n > limit) throw error;
+  }
+
+  @override
+  void writeByte(int value) {
+    _grow(1);
+    super.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, {int? length}) {
+    _grow(length ?? bytes.length);
+    super.writeBytes(bytes, length: length);
+  }
+
+  @override
+  void writeStream(InputStream stream) {
+    _grow(stream.length);
+    super.writeStream(stream);
+  }
+
+  @override
+  void writeBackReference(int distance, int count) {
+    _grow(count);
+    super.writeBackReference(distance, count);
+  }
 }
 
 XmlDocument? xmlPart(Archive a, String? path) {
   if (path == null) return null;
   final f = a.findFile(path);
-  if (f == null) return null;
+  if (f == null || f.isCompressed) return null; // only parts ooxmlUnzip inflated within its limits
   try {
     return XmlDocument.parse(utf8.decode(f.content, allowMalformed: true));
   } on XmlException {
@@ -367,7 +428,12 @@ XmlDocument? xmlPart(Archive a, String? path) {
   }
 }
 
-Uint8List? binPart(Archive a, String? path) => path == null ? null : a.findFile(path)?.content;
+/// A picture's bytes; null when missing or not one of the parts [ooxmlUnzip] inflated within its limits (a part still
+/// compressed would inflate here without a bound).
+Uint8List? binPart(Archive a, String? path) => switch (path == null ? null : a.findFile(path)) {
+  final f? when !f.isCompressed => f.content,
+  _ => null,
+};
 
 Iterable<XmlElement> kids(XmlNode? n, String local) => n == null ? const [] : n.children.whereType<XmlElement>().where((e) => e.name.local == local);
 XmlElement? kid(XmlNode? n, String local) => kids(n, local).firstOrNull;

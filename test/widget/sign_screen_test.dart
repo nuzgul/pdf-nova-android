@@ -19,8 +19,11 @@ import 'package:pdfrx/pdfrx.dart';
 import 'screen_harness.dart';
 
 Future<void> _idle(WidgetTester t, {int rounds = 30, Finder? until}) async {
+  if (until != null) {
+    await pumpUntil(t, () => until.evaluate().isNotEmpty);
+    return;
+  }
   for (var i = 0; i < rounds; i++) {
-    if (until != null && until.evaluate().isNotEmpty) return;
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 60));
   }
@@ -48,6 +51,7 @@ void main() {
     expect(find.textContaining('Apply'), findsNothing, reason: 'no signature placed yet');
 
     await t.tap(find.text('Draw'));
+    await pumpUntil(t, () => find.byKey(const Key('sign-save-vault')).evaluate().isNotEmpty);
     await _idle(t, rounds: 10);
     expect(find.byKey(const Key('sign-save-vault')), findsOneWidget);
     expect(find.byKey(const Key('sign-add-date')), findsOneWidget);

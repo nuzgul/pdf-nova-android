@@ -153,7 +153,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                         const SizedBox(height: 4),
                         Text(
                           '${w.round()}pt',
-                          style: PType.labelSm.copyWith(color: current == w ? c.brandStrong : c.textSecondary, fontWeight: current == w ? FontWeight.w600 : FontWeight.w500),
+                          style: PType.labelSm.copyWith(color: current == w ? c.brandInk : c.textSecondary, fontWeight: current == w ? FontWeight.w600 : FontWeight.w500),
                         ),
                       ],
                     ),
@@ -211,7 +211,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
           children: [
             caps(
               l.annColorOf(name),
-              trailing: Text(annotateColorName(l, col), style: PType.labelSm.copyWith(color: c.brandStrong)),
+              trailing: Text(annotateColorName(l, col), style: PType.labelSm.copyWith(color: c.brandInk)),
             ),
             colors(col, (v) => _update(() => _history.replace(_recolored(sel, v))), pastel: sel is MarkupItem && sel.kind == MarkupKind.highlight),
           ],
@@ -222,7 +222,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
       styleCard = card(
         Row(
           children: [
-            Icon(Icons.cleaning_services_outlined, color: c.brandStrong),
+            Icon(Icons.cleaning_services_outlined, color: c.brandInk),
             const SizedBox(width: 8),
             Expanded(
               child: Text(l.annEraseHint, style: PType.bodySm.copyWith(color: c.textSecondary)),
@@ -268,7 +268,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
             ] else ...[
               caps(
                 l.annColorOf(label),
-                trailing: Text(annotateColorName(l, _style.color), style: PType.labelSm.copyWith(color: c.brandStrong)),
+                trailing: Text(annotateColorName(l, _style.color), style: PType.labelSm.copyWith(color: c.brandInk)),
               ),
               colors(_style.color, (v) => setStyle(_style.copyWith(color: v)), pastel: _pastel(t)),
             ],
@@ -552,7 +552,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
                                         decoration: i == 0 ? BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(6), boxShadow: PShadow.card(c)) : null,
                                         child: Text(
                                           '$name ($n)',
-                                          style: PType.labelSm.copyWith(color: i == 0 ? c.brandStrong : c.textSecondary, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500),
+                                          style: PType.labelSm.copyWith(color: i == 0 ? c.brandInk : c.textSecondary, fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500),
                                         ),
                                       ),
                                     ),

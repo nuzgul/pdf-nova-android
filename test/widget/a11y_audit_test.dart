@@ -13,6 +13,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/files/document_repository.dart';
 import 'package:pdf_nova/core/pdf/sf_ops.dart' show DesignKind;
+import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:pdf_nova/features/files/files_screen.dart';
 import 'package:pdf_nova/features/forms/forms_screen.dart';
 import 'package:pdf_nova/features/home/home_screen.dart';
@@ -154,5 +155,18 @@ void main() {
       semantics.dispose();
       await closeScreen(t);
     });
+    // Round 23 audit: the main tabs in both themes — 48 dp targets and labelled controls (the theme selector and the
+    // list / grid toggles were 36–44 dp). Text contrast is checked on the colour tokens (design_tokens_contrast_test):
+    // `textContrastGuideline` samples pixels and misreads antialiased small text and icon placeholders here.
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets('$name (${mode.name}): 48 dp targets, labelled controls', (t) async {
+        final semantics = t.ensureSemantics();
+        await pumpScreen(t, build(), size: const Size(360, 2400), settings: AppSettings(onboardingDone: true, themeMode: mode));
+        await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+        semantics.dispose();
+        await closeScreen(t);
+      });
+    }
   }
 }

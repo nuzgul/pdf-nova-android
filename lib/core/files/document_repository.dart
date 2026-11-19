@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
@@ -10,6 +11,7 @@ import 'package:uuid/uuid.dart';
 import '../config/app_config.dart';
 import '../database/database.dart';
 import '../errors/pdf_nova_failure.dart';
+import '../pdf/pdf_ops.dart' show checkPdfStreams, pdfStreamCheckMaxFile;
 import '../search/search_text.dart';
 import 'temporary_file_manager.dart';
 
@@ -56,6 +58,23 @@ class DocumentRepository {
     if (_library != null) return _library!;
     final root = _rootOverride ?? await getApplicationDocumentsDirectory();
     return _library = await Directory(p.join(root.path, 'library')).create(recursive: true);
+  }
+
+  /// Deletes the `<name>.part` files an import or save leaves in the library when the app is killed between writing
+  /// and renaming them (no write is in progress when the app starts); returns how many. Documents are never touched.
+  Future<int> removeInterruptedWrites() async {
+    var n = 0;
+    await for (final f in (await libraryDir()).list()) {
+      if (f is File && f.path.endsWith('.part')) {
+        try {
+          await f.delete();
+          n++;
+        } on FileSystemException {
+          // in use or already gone: next start
+        }
+      }
+    }
+    return n;
   }
 
   /// Scratch space for in-progress work; see docs/TEMP_FILE_POLICY.md for when it is purged.
@@ -135,7 +154,7 @@ class DocumentRepository {
     }
     try {
       await tmp.rename(dest);
-      return await _register(File(dest), sourceType: sourceType, category: category, contentHash: hash);
+      return await _register(File(dest), sourceType: sourceType, category: category, contentHash: hash, untrusted: true);
     } catch (e) {
       if (await tmp.exists()) await tmp.delete();
       if (await File(dest).exists()) await File(dest).delete(); // don't keep an unreadable file in the library
@@ -165,9 +184,9 @@ class DocumentRepository {
     }
   }
 
-  Future<Document> _register(File file, {required SourceType sourceType, String? category, String? contentHash}) async {
+  Future<Document> _register(File file, {required SourceType sourceType, String? category, String? contentHash, bool untrusted = false}) async {
     final now = DateTime.now();
-    final info = await probePdf(file.path);
+    final info = await probePdf(file.path, untrusted: untrusted);
     final doc = DocumentsCompanion.insert(
       id: _uuid.v4(),
       path: file.path,
@@ -187,9 +206,14 @@ class DocumentRepository {
     return (await byId(doc.id.value))!;
   }
 
-  /// Page count / encryption without loading pages. Encrypted files report pageCount = null.
-  static Future<({int? pageCount, bool encrypted})> probePdf(String path) async {
+  /// Page count / encryption without loading pages. Encrypted files report pageCount = null. An [untrusted] file (one
+  /// entering the library from outside) is first checked for decompression bombs ([checkPdfStreams]).
+  static Future<({int? pageCount, bool encrypted})> probePdf(String path, {bool untrusted = false}) async {
     if (p.extension(path).toLowerCase() != '.pdf') return (pageCount: null, encrypted: false);
+    if (untrusted && await File(path).length() <= pdfStreamCheckMaxFile) {
+      final bytes = await File(path).readAsBytes();
+      await Isolate.run(() => checkPdfStreams(bytes)); // before PDFium inflates anything (decompression bombs)
+    }
     PdfDocument? d;
     try {
       d = await PdfDocument.openFile(path, passwordProvider: () => null, firstAttemptByEmptyPassword: true);

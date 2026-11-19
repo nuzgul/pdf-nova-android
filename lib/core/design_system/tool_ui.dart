@@ -50,7 +50,7 @@ class PdfNovaDocSummary extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.sm)),
-                child: Icon(icon, size: 24, color: c.brandStrong),
+                child: Icon(icon, size: 24, color: c.brandInk),
               ),
               if (badgeIcon != null)
                 Positioned(
@@ -169,7 +169,7 @@ class PdfNovaSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (icon != null) ...[Icon(icon, size: 20, color: c.brandStrong), const SizedBox(width: 8)],
+              if (icon != null) ...[Icon(icon, size: 20, color: c.brandInk), const SizedBox(width: 8)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +294,7 @@ class PdfNovaChoiceCard extends StatelessWidget {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(title, style: PType.titleSm.copyWith(color: selected ? c.brandStrong : c.textPrimary)),
+                          Text(title, style: PType.titleSm.copyWith(color: selected ? c.brandInk : c.textPrimary)),
                           if (badge != null)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -345,7 +345,7 @@ class PdfNovaSwitchRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
             child: Row(
               children: [
-                if (icon != null) ...[Icon(icon, size: 20, color: c.brandStrong), const SizedBox(width: 12)],
+                if (icon != null) ...[Icon(icon, size: 20, color: c.brandInk), const SizedBox(width: 12)],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,7 +499,7 @@ class PdfNovaViewToggle extends StatelessWidget {
             child: AnimatedContainer(
               duration: PMotion.fast,
               width: 48,
-              height: 44,
+              height: 48, // Android's minimum touch target (round 23 audit: 44)
               decoration: BoxDecoration(color: selected ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(PRadius.input), boxShadow: selected ? PShadow.card(c) : null),
               child: Icon(icon, color: selected ? c.brand : c.textSecondary),
             ),

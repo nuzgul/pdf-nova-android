@@ -88,6 +88,8 @@ Future<PdfNovaDatabase> pumpScreen(
       child: Consumer(
         builder: (context, ref, _) => MaterialApp(
           theme: buildPdfNovaTheme(Brightness.light, accent: ref.watch(settingsProvider.select((s) => s.accent))),
+          darkTheme: buildPdfNovaTheme(Brightness.dark, accent: ref.watch(settingsProvider.select((s) => s.accent))),
+          themeMode: ref.watch(settingsProvider.select((s) => s.themeMode)),
           locale: locale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
@@ -115,6 +117,20 @@ Future<void> loadRealFonts() async {
   }
   await inter.load();
   await (FontLoader('Noto Naskh Arabic')..addFont(rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf'))).load();
+}
+
+/// Pumps frames ([step] of fake time each) and lets real I/O run until [done] is true or [timeout] of REAL time has
+/// passed (then returns false; the test's own expectation reports what is missing). Waits are bounded by time, never by
+/// a count of rounds: under full-suite load real I/O (PDFium, files, the database, isolates) is many times slower, and a
+/// round-count cap was the cause of the suite's load flakes (round 23).
+Future<bool> pumpUntil(WidgetTester t, bool Function() done, {Duration step = const Duration(milliseconds: 60), Duration timeout = const Duration(seconds: 30)}) async {
+  final sw = Stopwatch()..start();
+  while (!done()) {
+    if (sw.elapsed > timeout) return false;
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+    await t.pump(step);
+  }
+  return true;
 }
 
 /// Unmounts the screen and lets the library's stream timers finish, so a test ends without pending timers.

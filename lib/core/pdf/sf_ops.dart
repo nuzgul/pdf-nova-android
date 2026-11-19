@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size;
@@ -54,14 +55,95 @@ class Fonts {
 
 final _arabic = RegExp(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 
-sf.PdfDocument _open(Uint8List bytes, String? password) {
+sf.PdfDocument _open(Uint8List bytes, String? password) => openSf(bytes, password);
+
+/// Opens [bytes] with Syncfusion, page tree included (a damaged file fails here as [FailureKind.corruptPdf], a stack
+/// overflow on a self-referencing object too), and tells the running [sfJob]'s watchdog the open is done.
+sf.PdfDocument openSf(Uint8List bytes, String? password) {
+  final sf.PdfDocument doc;
   try {
-    return sf.PdfDocument(inputBytes: bytes, password: password);
+    doc = sf.PdfDocument(inputBytes: bytes, password: password);
+    // Every page looked up once, inside the open watchdog: a page tree that loops back on itself spun forever at the
+    // first lookup of a page in the loop (round 23 fuzz corpus). ~1 ms a page.
+    for (var i = 0, n = doc.pages.count; i < n; i++) {
+      doc.pages[i];
+    }
   } catch (e) {
     final s = e.toString().toLowerCase();
     if (s.contains('password')) throw PdfNovaFailure(password == null ? FailureKind.encryptedPdf : FailureKind.incorrectPassword);
     throw PdfNovaFailure(FailureKind.corruptPdf, detail: e.runtimeType.toString());
   }
+  _openedPort?.send(_opened);
+  return doc;
+}
+
+const _opened = '__sf_opened';
+
+/// Where the [sfJob] running in this isolate reports "document opened" (null outside one).
+SendPort? _openedPort;
+
+/// [Isolate.run] for Syncfusion work on an existing PDF, with a watchdog on the open: Syncfusion never finishes reading
+/// some damaged files (a page tree looping back on itself spun forever: round 23 fuzz corpus), so [openSf] gets
+/// [openLimit], then the isolate is killed and the job fails as a damaged file. The whole job gets [jobLimit] (a loop in
+/// a damaged file after the open must not drain the battery; 150 pages of page numbers take ~8 s on a mid-range phone).
+/// Errors thrown by [job] reach the caller as themselves (a [PdfNovaFailure] keeps its kind).
+Future<T> sfJob<T>(FutureOr<T> Function() job, {Duration openLimit = const Duration(seconds: 15), Duration jobLimit = const Duration(minutes: 10)}) async {
+  final port = RawReceivePort();
+  final done = Completer<T>();
+  void finish(void Function() f) {
+    if (!done.isCompleted) f();
+  }
+
+  Timer? watchdog;
+  port.handler = (Object? m) {
+    switch (m) {
+      case _opened:
+        watchdog?.cancel();
+      case (true, final r):
+        finish(() => done.complete(r as T));
+      case (false, final Object e, final String trace):
+        finish(() => done.completeError(e, StackTrace.fromString(trace)));
+      default: // null: the isolate ended without a result (killed, out of memory)
+        finish(() => done.completeError(const PdfNovaFailure(FailureKind.processingFailed, detail: 'worker ended')));
+    }
+  };
+  final isolate = await Isolate.spawn(_sfJobEntry, (job, port.sendPort), onExit: port.sendPort);
+  watchdog = Timer(openLimit, () {
+    isolate.kill(priority: Isolate.immediate);
+    finish(() => done.completeError(const PdfNovaFailure(FailureKind.corruptPdf, detail: 'open did not finish')));
+  });
+  final cap = Timer(jobLimit, () {
+    isolate.kill(priority: Isolate.immediate);
+    finish(() => done.completeError(const PdfNovaFailure(FailureKind.processingFailed, detail: 'job did not finish')));
+  });
+  try {
+    return await done.future;
+  } finally {
+    watchdog.cancel();
+    cap.cancel();
+    port.close();
+  }
+}
+
+Future<void> _sfJobEntry((FutureOr<Object?> Function(), SendPort) m) async {
+  final (job, port) = m;
+  _openedPort = port;
+  Object? result;
+  try {
+    result = await job();
+  } on StackOverflowError catch (_, s) {
+    // Syncfusion recursing on a self-referencing object (a stream /Length pointing at itself): a damaged file.
+    port.send((false, const PdfNovaFailure(FailureKind.corruptPdf, detail: 'StackOverflowError'), s.toString()));
+    return;
+  } catch (e, s) {
+    try {
+      port.send((false, e, s.toString()));
+    } catch (_) {
+      port.send((false, PdfNovaFailure(FailureKind.processingFailed, detail: e.runtimeType.toString()), s.toString()));
+    }
+    return;
+  }
+  Isolate.exit(port, (true, result));
 }
 
 /// Turns [g] so it draws on the page as displayed (its /Rotate applied) and returns that displayed size. Syncfusion
@@ -224,7 +306,7 @@ List<TextDraw> marksFor(DesignSpec s, int page, int total) {
 
 /// Applies [spec] to every page in a background isolate.
 Future<Uint8List> applyDesign(Uint8List pdf, Fonts fonts, DesignSpec spec, {String? password}) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     final total = doc.pages.count;
     final logo = spec.image == null ? null : sf.PdfBitmap(spec.image!);
@@ -325,7 +407,7 @@ Future<Uint8List> protectPdf(
   bool allowAssembly = false,
   bool allowEdit = false,
 }) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, currentPassword);
     final s = doc.security;
     // AES-256 as ISO 32000-2 writes it (revision 6). Revision 5 (Syncfusion's plain aesx256Bit) is the deprecated
@@ -354,7 +436,7 @@ class PdfMetadata {
 }
 
 Future<PdfMetadata> readMetadata(Uint8List pdf, {String? password}) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     try {
       final i = doc.documentInformation;
@@ -398,7 +480,7 @@ Future<PdfMetadata> readMetadata(Uint8List pdf, {String? password}) {
 Future<Uint8List> removeMetadata(Uint8List pdf, {Set<String>? fields, Map<String, String> replace = const {}, String? password}) {
   final all = fields == null;
   final f = fields ?? const <String>{};
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     // A full rewrite: an incremental save appends the new properties and keeps the old ones in the file (the removed
     // author was still readable in the earlier revision).
@@ -434,7 +516,7 @@ Future<Uint8List> removeMetadata(Uint8List pdf, {Set<String>? fields, Map<String
 
 /// Flattens form fields and annotations into page content (non-editable appearance).
 Future<Uint8List> flattenPdf(Uint8List pdf, {String? password}) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     try {
       doc.form.flattenAllFields();
@@ -450,7 +532,7 @@ Future<Uint8List> flattenPdf(Uint8List pdf, {String? password}) {
 
 /// Lossless re-save with maximum stream compression (Compress → Light).
 Future<Uint8List> recompressPdf(Uint8List pdf, {String? password, bool stripMetadata = false}) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     doc.fileStructure.incrementalUpdate = false;
     doc.compressionLevel = sf.PdfCompressionLevel.best;
@@ -496,7 +578,7 @@ class FormFieldInfo {
 
 /// Lists fillable fields (signature and push-button fields are skipped).
 Future<List<FormFieldInfo>> readFormFields(Uint8List pdf, {String? password}) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     try {
       final out = <FormFieldInfo>[];
@@ -562,7 +644,7 @@ Future<List<FormFieldInfo>> readFormFields(Uint8List pdf, {String? password}) {
 
 /// Writes values keyed by field index: String (text), bool (checkbox), int (radio/combo), `List<int>` (list).
 Future<Uint8List> fillFormFields(Uint8List pdf, Map<int, Object> values, {String? password, bool flatten = false}) {
-  return Isolate.run(() {
+  return sfJob(() {
     final doc = _open(pdf, password);
     doc.form.setDefaultAppearance(false); // generate appearance streams so every viewer shows the values
     final fields = doc.form.fields;
@@ -624,7 +706,7 @@ Future<({List<TocEntry> entries, int pageCount})> readToc(Uint8List pdf, {String
 }
 
 /// Replaces the outline with [entries] (levels nest under the nearest previous entry one level up).
-Future<Uint8List> writeToc(Uint8List pdf, List<TocEntry> entries, {String? password}) => Isolate.run(() {
+Future<Uint8List> writeToc(Uint8List pdf, List<TocEntry> entries, {String? password}) => sfJob(() {
   final doc = _open(pdf, password);
   doc.bookmarks.clear();
   final parents = <sf.PdfBookmarkBase>[doc.bookmarks];
@@ -654,7 +736,7 @@ class NewField {
 }
 
 /// Adds fillable fields (AcroForm) to the pages; the result can be filled in PDF NOVA or any PDF reader.
-Future<Uint8List> addFormFields(Uint8List pdf, List<NewField> fields, {String? password}) => Isolate.run(() {
+Future<Uint8List> addFormFields(Uint8List pdf, List<NewField> fields, {String? password}) => sfJob(() {
   final doc = _open(pdf, password);
   for (final f in fields) {
     final page = doc.pages[f.page];
@@ -692,7 +774,7 @@ class NewLink {
 /// Comments (annotation texts: notes, pop-ups, free text) matching [pattern]: counted, or replaced when [replace] is
 /// given (Find & Replace → Include comments). [pages] limits the pages (0-based).
 Future<({Uint8List? bytes, int count})> commentMatches(Uint8List pdf, String pattern, {bool caseSensitive = true, String Function(String match)? replace, Set<int>? pages, String? password}) =>
-    Isolate.run(() {
+    sfJob(() {
       final doc = _open(pdf, password);
       final re = RegExp(pattern, caseSensitive: caseSensitive);
       var count = 0;
@@ -729,7 +811,7 @@ Future<Uint8List> editLinks(
   LinkLook look = LinkLook.invisible,
   bool pushOnTouch = false,
   String? password,
-}) => Isolate.run(() {
+}) => sfJob(() {
   final doc = _open(pdf, password);
   for (final (pageIndex, rect) in remove) {
     final annots = doc.pages[pageIndex].annotations;
