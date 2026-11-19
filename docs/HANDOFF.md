@@ -31,10 +31,12 @@ action (10-min window); Worker AI calls time out. The review backlog is empty. M
 premium motion; `decodeBgra` keeps round 23's dimension-bomb check) and fast-forwarded to master 2026-11-19, not
 pushed. Full suite on the merge: analyze clean, Worker 76/76, app suite 2 OCR load flakes only (`ocr_cache_test`,
 `ocr_visual_edit_round16_test`, both pass alone). **Worker DEPLOYED 2026-11-19** (owner OK): version 5cc6d3b0,
-/healthz ok. QA APK from master built (`dist/PDF-NOVA-1.0.0-qa-arm64-review.apk`, review worktree); phone tests
-skipped by the owner (the Redmi was unauthorized for adb). Not shipped to Play.
-**When the owner says proceed:** device-test Save to device (F18) and an EXIF-rotated photo insert (F28) on a QA build
-(a sideways test JPEG with EXIF orientation 6 must land upright), push master when the owner asks.
+/healthz ok. QA APK from master (`dist/PDF-NOVA-1.0.0-qa-arm64-review.apk`, review worktree) on the Redmi Note 13:
+**Save to device PASS** (system "Save as" → Downloads, 862 B = the library file, whole PDF); **EXIF-rotated photo
+insert PASS** (stored 1200×800 + orientation 6 → embedded 800×1200 upright in the saved PDF, same as the preview). Not
+shipped to Play. Device note: on HyperOS a fast `adb input tap` on some cards (Home "Modifier", a file row) did
+nothing while list menus and tabs worked; open files through the row's ⋯ menu when driving the phone.
+**When the owner says proceed:** push master when the owner asks; nothing else is pending from this review.
 
 **Round 23 — production quality pass (2026-11-18; branch `claude/pdf-nova-production-quality-07b85a`, merged to master + pushed 2026-11-19;
 request `docs/round23/OWNER_REQUEST.md`, numbers `docs/round23/BASELINE.md` + `REPORT.md`, resume `PROGRESS.md`).**
