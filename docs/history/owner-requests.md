@@ -14602,6 +14602,10 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   + "redmi is connected" + "use redmi not emulator" + HyperOS install taps "Yes, tap it" / "U have full permission do
   it urself" → round 23: baseline on the Redmi, fuzz corpus (26 findings fixed), QA / a11y fixes, flaky tests, OCR 6×
   faster, scroll jank −70 %, cold start −11 %, release gate; report `docs/round23/REPORT.md`.
+- 2026-11-19: "Merge it" (premium motion branch) → fast-forwarded to master and pushed. "finish evrything and redmi is
+  connected" + "Yes, start now" + "Done, retry" (owner switched on HyperOS "Install via USB") → Redmi Note 13 check of
+  the premium motion rules: 8 PASS, M2 not run, N3 search morph not visible because page pushes on that phone show no
+  in-between frames (the same before this work); `docs/premium_ui/REPORT.md` "Real phone".
 - 2026-11-18: "git clone https://github.com/robonuggets/be-ambitious .claude/skills/be-ambitious" / "add it" (vendored, committed).
   "/be-ambitious review the app code and analyse its funcions and tell me what should be fix and optimise , plus i want this
   app bug free" -> 4 parallel read-only audits, 9 confirmed bugs fixed with tests, backlog in `docs/audit_2026-11-18/REPORT.md`
@@ -14609,3 +14613,4 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   Images encoded per picture, F12 Vault sync per-item quarantine (same branch, not merged). "Yes, add it" -> Vault screen shows the skipped count (6 languages). "Yes, fix Medium" -> F13-F20 (see REPORT.md); double interstitial waits for an OK.
 - 2026-11-19: "Yes, fix it" (OK to edit the ad coordinator) -> F21 one interstitial per tool action (an OCR ad is not followed by a "Done" ad).
   "Yes, fix Low" -> F22-F29, the 8 Low backlog items (see REPORT.md). "Yes, fix them" -> F30-F32, the latent AI-unlock items.
+  "Yes, full suite + merge" -> master merged into the branch (round 23 + premium motion), full suite, branch merged to master (not pushed).

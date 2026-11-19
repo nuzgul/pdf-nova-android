@@ -3,7 +3,7 @@
 Owner request (2026-11-18): learn the techniques of two Facebook reels, install them as global rules
 ("Premium mobile UI standards" in `~/.claude/CLAUDE.md`, rules M1–M6 / N1–N3) and make PDF NOVA the first
 implementation. Reel analysis with timestamps: `C:\claude\RANDOM\reports\premium-mobile-ui-reels\analysis.md`.
-Branch `claude/premium-motion-ui` (worktree `.claude/worktrees/premium-motion-ui`), not merged.
+Branch `claude/premium-motion-ui` (worktree `.claude/worktrees/premium-motion-ui`), merged to master 2026-11-19.
 
 ## What changed (shared components first)
 
@@ -55,5 +55,38 @@ Developer options → Animator duration scale 5x. Reduced motion was checked by 
 Redmi note: on 2026-11-18 19:41 an install of this build on the Redmi succeeded once (HyperOS refused earlier tries),
 4 s before the round-23 session's next run, which reinstalled its own build; that session confirmed its numbers are fine.
 
-Pending on a real phone (Redmi, when round 23 releases it): real-speed + 5x checks of all rows above, plus M2 (Cloud
-browser pull), M3 (Organize count roll), M5 (Help FAQ expand) and "Remove animations" on.
+## Real phone — Redmi Note 13 (2026-11-19)
+Merged to master 2026-11-19 (owner: "Merge it"). Phone check on the Redmi Note 13 (HyperOS, 1080x2400, 60 Hz, 3-button
+navigation) with `dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree), scripted by adb. Slow motion: the phone
+records at 60 fps (`screenrecord --size 540x1200`) and each frame was stepped through; frame rates come from the
+compositor's own present times (`dumpsys SurfaceFlinger --latency`). **Developer options → Animator duration scale 5x
+does not slow this app down** (dock slide 183–200 ms at 5x, same as 1x): Flutter only reads that setting to turn
+animations off when it is 0. Evidence: `docs/premium_ui/evidence/redmi/`.
+
+| Rule | What the phone shows at real speed | Evidence | Result |
+|---|---|---|---|
+| N1 floating capsule | capsule clear of the 3-button navigation bar and the screen edges | `n1_home_dock.jpg` | PASS |
+| N2 sliding indicator | one indicator slides Home → Files with a mid-way frame; 167–183 ms per neighbour, 217 ms across the bar. Choppy: the first frame after a tap takes ~65 ms | `n2_dock_slide_frames.jpg` | PASS (timing in spec) |
+| N3 search morph | **no visible flight**: the first frame after the tap is the finished search screen | `n3_search_push_frames.jpg` | **FAIL on this phone** (see below) |
+| M1 press | Tools tile darkens and shrinks while held, then the document sheet slides up | `m1_press_frames.jpg` | PASS |
+| M3 rolling count | Organize "0 sur 4" → 1 → 2 → 3: the old digit rolls up and out, the new one rolls in with a small overshoot; "sur 4" never moves | `m3_count_roll_frames.jpg` | PASS |
+| M4 drag lift | Organize page 4 lifts with a shadow, an insertion bar follows, drop re-flows the grid (`input draganddrop`; `input motionevent` drags are ignored on HyperOS, so Merge's row drag was not exercised) | `m4_organize_drag_frames.jpg` | PASS |
+| M5 FAQ expand | panel grows over ~10 frames at 60 fps, the rows below slide down in step, chevron turns to up | `m5_faq_expand_frames.jpg` | PASS |
+| M6 success | ring draws clockwise from 12 o'clock and closes (~200 ms), then the tick (~170 ms, short leg then long leg) | `m6_success_frames.jpg` | PASS (order; ~0.4 s total) |
+| Remove animations | all three animation scales 0: a tab change is 2 frames, indicator and colours jump | `reduced_motion_dock_frames.jpg` | PASS |
+| M2 pull | — | — | not run: needs a signed-in cloud drive |
+
+**N3 finding (older than this change).** On the Redmi every page push shows no in-between frames: Search, Help and the
+tool screens appear finished on their first frame. The search Hero rides on that page transition, so it can't show
+either. The page-transition setup (`PredictiveBackPageTransitionsBuilder` in `theme.dart`) is untouched by this branch.
+Frame rates measured the same way on the round 22 build (same screens as master before the merge) and this build:
+
+| Transition | Round 22 (before) | This build (2 runs) |
+|---|---|---|
+| Search open (with keyboard) | 32 frames / 802 ms, worst gap 167 ms | 39 / 785 ms (134 ms), 38 / 702 ms (67 ms) |
+| Search close | 17 / 484 ms, worst 67 ms | 17 / 551 ms (50), 16 / 518 ms (67) |
+| Tab switch | 22–24 / 568 ms (~30–40 fps) | 21–23 / 568–601 ms (same) |
+
+No regression from the motion work; page transitions on this phone are a performance issue of their own (next step:
+profile the first frame of a route push — page build + zoom-transition snapshot — and decide whether to use a lighter
+transition on Android).

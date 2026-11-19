@@ -27,9 +27,12 @@ Fifth pass ("Yes, fix Low", F22-F29): Vault pull one write per item; Storage Cle
 hour; cloud downloads capped at 512 MiB; DB indexes added in `beforeOpen` (no schema bump); Remove Blank / organizer
 robustness; retaken scan photos deleted; inserted photos decoded at target size; EXIF strip keeps transparency;
 `renderView` pixel cap. Sixth pass (F30-F32): Free AI calls carry the rewards identity; one AI unlock covers one
-action (10-min window); Worker AI calls time out. The review backlog is empty. Not shipped yet (no build).
+action (10-min window); Worker AI calls time out. The review backlog is empty. Merged with master (round 23 +
+premium motion; `decodeBgra` keeps round 23's dimension-bomb check) and fast-forwarded to master 2026-11-19, not
+pushed. Full suite on the merge: analyze clean, Worker 76/76, app suite 2 OCR load flakes only (`ocr_cache_test`,
+`ocr_visual_edit_round16_test`, both pass alone). Not shipped yet (no build).
 **When the owner says proceed:** deploy the Worker (F19, F31, F32; no migration), device-test Save to
-device (F18) and an EXIF-rotated photo insert (F28), full suite before a release.
+device (F18) and an EXIF-rotated photo insert (F28), push master when the owner asks.
 
 **Round 23 — production quality pass (2026-11-18; branch `claude/pdf-nova-production-quality-07b85a`, merged to master + pushed 2026-11-19;
 request `docs/round23/OWNER_REQUEST.md`, numbers `docs/round23/BASELINE.md` + `REPORT.md`, resume `PROGRESS.md`).**
@@ -58,8 +61,8 @@ provider (ads change); vitals crash-free ≥ 99.9 % after the next release; QA /
 counts, 35 % pull resistance (cloud browser), 350 ms ease-out card expands, floating capsule dock with one sliding
 indicator, Home search bar morphing into the search field. Reduced motion honoured. Tests: analyze clean;
 `test/widget/premium_motion_test.dart` 8/8; widget suite 484 / 33 skipped / 3 load flakes (pass alone). QA APK
-`dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree). Emulator before/after check done (dock, search, press, drag lift, success mark: PASS; evidence `docs/premium_ui/evidence/`); real-phone timing check pending (Redmi busy with round 23).
-**On "proceed":** when the Redmi is free, install `dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` and run the real-speed / 5x checks listed in the report (merged to master 2026-11-19; the real-phone check is still pending).
+`dist/PDF-NOVA-1.0.0-qa-arm64-premium-motion.apk` (worktree). Emulator before/after done (evidence `docs/premium_ui/evidence/`). Redmi Note 13 check 2026-11-19 (report "Real phone", evidence `docs/premium_ui/evidence/redmi/`): N1, N2 (167–217 ms), M1, M3, M4 (Organize), M5, M6 and "Remove animations" PASS; M2 not run (needs a signed-in cloud drive). Merge-list drag was not exercised (HyperOS ignores `input motionevent` drags). The Animator 5x setting does not slow Flutter; slow motion was taken from 60 fps recordings. **N3 search morph FAILS on the Redmi:** every page push there (Search, Help, tools) shows no in-between frames, the same on the round 22 build. That page transition is older than this work and unchanged by it; transitions run at ~30–40 fps on that phone.
+**On "proceed":** premium motion is done and on master; it ships with the next Play build. Open follow-up (performance, not motion): profile the first frame of a route push on the Redmi (page build + zoom-transition snapshot) and decide on a lighter Android page transition, which will also make the N3 search morph visible.
 **1.0.0 (14) UPLOADED 2026-11-13 (owner: "go ahead / do whatever u recommand"): internal + alpha (closed) = versionCode 14** (alpha in
 Google review; production empty). Contents vs 13: round 22 exact text edits in Edit Text (entry below), Google Drive
 `drive.file` scope by default, no back-to-back OCR ads and no full-screen ad in the first session. AAB
