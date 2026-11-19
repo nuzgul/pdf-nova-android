@@ -14614,3 +14614,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-11-19: "Yes, fix it" (OK to edit the ad coordinator) -> F21 one interstitial per tool action (an OCR ad is not followed by a "Done" ad).
   "Yes, fix Low" -> F22-F29, the 8 Low backlog items (see REPORT.md). "Yes, fix them" -> F30-F32, the latent AI-unlock items.
   "Yes, full suite + merge" -> master merged into the branch (round 23 + premium motion), full suite, branch merged to master (not pushed). "proceed" + "Yes, deploy it" -> Worker deployed (5cc6d3b0); "Skip phone tests"; "proeed" -> Redmi phone tests: Save to device PASS, EXIF-rotated photo insert PASS.
+- 2026-11-19: "Yes, fix it here" (the Redmi page-transition slowness) + "proeed" → root cause: go_router 18 detects
+  `material_ui`'s MaterialApp, so every screen was a NoTransitionPage (0 ms); fixed on branch
+  `claude/page-transition-fix` (`_flow` builds MaterialPage), verified on the Redmi; `docs/premium_ui/REPORT.md`. "Merge it" → merged and pushed.

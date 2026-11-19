@@ -67,7 +67,7 @@ animations off when it is 0. Evidence: `docs/premium_ui/evidence/redmi/`.
 |---|---|---|---|
 | N1 floating capsule | capsule clear of the 3-button navigation bar and the screen edges | `n1_home_dock.jpg` | PASS |
 | N2 sliding indicator | one indicator slides Home → Files with a mid-way frame; 167–183 ms per neighbour, 217 ms across the bar. Choppy: the first frame after a tap takes ~65 ms | `n2_dock_slide_frames.jpg` | PASS (timing in spec) |
-| N3 search morph | **no visible flight**: the first frame after the tap is the finished search screen | `n3_search_push_frames.jpg` | **FAIL on this phone** (see below) |
+| N3 search morph | before the fix: no flight, the first frame after the tap is the finished screen. After the fix (2026-11-19, below): the bar rises into the field over ~7 frames while Home fades | `n3_search_push_frames.jpg` → `n3_search_morph_fixed_frames.jpg` | **PASS after the fix** |
 | M1 press | Tools tile darkens and shrinks while held, then the document sheet slides up | `m1_press_frames.jpg` | PASS |
 | M3 rolling count | Organize "0 sur 4" → 1 → 2 → 3: the old digit rolls up and out, the new one rolls in with a small overshoot; "sur 4" never moves | `m3_count_roll_frames.jpg` | PASS |
 | M4 drag lift | Organize page 4 lifts with a shadow, an insertion bar follows, drop re-flows the grid (`input draganddrop`; `input motionevent` drags are ignored on HyperOS, so Merge's row drag was not exercised) | `m4_organize_drag_frames.jpg` | PASS |
@@ -76,17 +76,15 @@ animations off when it is 0. Evidence: `docs/premium_ui/evidence/redmi/`.
 | Remove animations | all three animation scales 0: a tab change is 2 frames, indicator and colours jump | `reduced_motion_dock_frames.jpg` | PASS |
 | M2 pull | — | — | not run: needs a signed-in cloud drive |
 
-**N3 finding (older than this change).** On the Redmi every page push shows no in-between frames: Search, Help and the
-tool screens appear finished on their first frame. The search Hero rides on that page transition, so it can't show
-either. The page-transition setup (`PredictiveBackPageTransitionsBuilder` in `theme.dart`) is untouched by this branch.
-Frame rates measured the same way on the round 22 build (same screens as master before the merge) and this build:
-
-| Transition | Round 22 (before) | This build (2 runs) |
-|---|---|---|
-| Search open (with keyboard) | 32 frames / 802 ms, worst gap 167 ms | 39 / 785 ms (134 ms), 38 / 702 ms (67 ms) |
-| Search close | 17 / 484 ms, worst 67 ms | 17 / 551 ms (50), 16 / 518 ms (67) |
-| Tab switch | 22–24 / 568 ms (~30–40 fps) | 21–23 / 568–601 ms (same) |
-
-No regression from the motion work; page transitions on this phone are a performance issue of their own (next step:
-profile the first frame of a route push — page build + zoom-transition snapshot — and decide whether to use a lighter
-transition on Android).
+**N3 finding, root cause and fix (2026-11-19).** Every pushed screen in the app had **no page transition at all**
+(Search, Help, tools, viewer: finished on the first frame; the same on the round 22 build). Cause: go_router 18 decides
+the page type once by looking for `material_ui`'s `MaterialApp` (the new standalone Material package it imports); PDF
+NOVA's `MaterialApp` comes from `package:flutter/material.dart`, a different class, so go_router treated the app as a
+plain widgets app and wrapped every `builder:` route in a `NoTransitionPage` (0 ms). Found with an on-device trace
+(`dur=0`, `NoTransitionPage`, `MaterialApp` present) and reproduced with a 10-line `MaterialApp.router` test; go_router
+18.1.4 behaves the same. Fix (branch `claude/page-transition-fix`): every root-navigator route goes through `_flow`,
+which now builds Flutter's `MaterialPage` itself (`lib/app/router.dart`); test `test/widget/page_transitions_test.dart`
+(real app: Help and Search are `MaterialPage` with the 450 ms Android transition, mid-transition one frame after the
+push; fails on master with `NoTransitionPage`). On the Redmi after the fix: the Help push draws 17 frames over ~450 ms
+(fade-forward visible, `page_push_help_fixed_frames.jpg`) and the search bar flies into the field. Frame pacing during
+transitions is still ~30–40 fps on that phone (gaps 17–33 ms); that is a separate performance item.

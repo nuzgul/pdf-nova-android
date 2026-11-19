@@ -73,7 +73,15 @@ List<String> _docs(GoRouterState s) => [
 String _q(GoRouterState s, String k) => s.uri.queryParameters[k] ?? '';
 
 /// Root-navigator route (full screen, tab state preserved underneath).
-GoRoute _flow(String path, Widget Function(GoRouterState s) build) => GoRoute(path: path, parentNavigatorKey: rootNavigatorKey, builder: (_, s) => build(s));
+///
+/// Builds Flutter's own [MaterialPage]: go_router 18 looks for `material_ui`'s `MaterialApp`, not the
+/// `flutter/material` one this app uses, so with a plain `builder` every screen became a `NoTransitionPage`
+/// (0 ms, no page transition and no Hero flight).
+GoRoute _flow(String path, Widget Function(GoRouterState s) build) => GoRoute(
+  path: path,
+  parentNavigatorKey: rootNavigatorKey,
+  pageBuilder: (_, s) => MaterialPage<void>(key: s.pageKey, name: s.name ?? s.path, restorationId: s.pageKey.value, child: build(s)),
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -85,7 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+      _flow('/onboarding', (_) => const OnboardingScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => PdfNovaShell(navigationShell: shell),
         branches: [
@@ -104,31 +112,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/settings',
                 builder: (_, _) => const SettingsScreen(),
                 routes: [
-                  GoRoute(path: 'help', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const HelpScreen()),
-                  GoRoute(path: 'about', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const AboutScreen()),
-                  GoRoute(path: 'privacy', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const PrivacyScreen()),
+                  _flow('help', (_) => const HelpScreen()),
+                  _flow('about', (_) => const AboutScreen()),
+                  _flow('privacy', (_) => const PrivacyScreen()),
                 ],
               ),
             ],
           ),
         ],
       ),
-      GoRoute(path: '/search', parentNavigatorKey: rootNavigatorKey, builder: (_, _) => const SearchScreen()),
+      _flow('/search', (_) => const SearchScreen()),
       GoRoute(
         path: '/premium',
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (_, s) => MaterialPage(fullscreenDialog: true, key: s.pageKey, child: const PremiumScreen()),
       ),
-      GoRoute(
-        path: '/viewer',
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => PdfViewerScreen(docId: _doc(s) ?? '', readingMode: s.uri.queryParameters['reading'] == '1', initialPage: int.tryParse(s.uri.queryParameters['page'] ?? ''), find: s.uri.queryParameters['find']),
+      _flow(
+        '/viewer',
+        (s) => PdfViewerScreen(docId: _doc(s) ?? '', readingMode: s.uri.queryParameters['reading'] == '1', initialPage: int.tryParse(s.uri.queryParameters['page'] ?? ''), find: s.uri.queryParameters['find']),
       ),
-      GoRoute(
-        path: '/image',
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (_, s) => _ImageViewer(docId: _doc(s) ?? ''),
-      ),
+      _flow('/image', (s) => _ImageViewer(docId: _doc(s) ?? '')),
       _flow('/merge', (s) => MergeScreen(initialDocId: _doc(s))),
       _flow(
         '/scanner',

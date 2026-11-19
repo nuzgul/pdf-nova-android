@@ -135,3 +135,4 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
   committing (whole-file diffs otherwise). Bash heredocs drop backslashes and choke on quotes: write patch scripts
   with the Write tool, then run them.
 - Xiaomi HyperOS: `adb install` answers `INSTALL_FAILED_USER_RESTRICTED` until someone taps "Install" on the phone.
+- go_router 18 + Flutter 3.47 (2026-11-19): go_router imports `MaterialApp` from the standalone `material_ui` package, so it never recognises this app's `flutter/material` `MaterialApp` and turns every `GoRoute(builder:)` into a `NoTransitionPage` (0 ms, no page transition, no Hero flight). Root-navigator screens go through `_flow` (builds `MaterialPage`); never add a pushed route with a plain `builder:`. Guard: `test/widget/page_transitions_test.dart`.
