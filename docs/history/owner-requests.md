@@ -14602,3 +14602,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   + "redmi is connected" + "use redmi not emulator" + HyperOS install taps "Yes, tap it" / "U have full permission do
   it urself" → round 23: baseline on the Redmi, fuzz corpus (26 findings fixed), QA / a11y fixes, flaky tests, OCR 6×
   faster, scroll jank −70 %, cold start −11 %, release gate; report `docs/round23/REPORT.md`.
+- 2026-11-19: "Merge it" (premium motion branch) → fast-forwarded to master and pushed. "finish evrything and redmi is
+  connected" + "Yes, start now" + "Done, retry" (owner switched on HyperOS "Install via USB") → Redmi Note 13 check of
+  the premium motion rules: 8 PASS, M2 not run, N3 search morph not visible because page pushes on that phone show no
+  in-between frames (the same before this work); `docs/premium_ui/REPORT.md` "Real phone".
