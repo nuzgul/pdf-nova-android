@@ -2,7 +2,7 @@
 
 Branch `claude/pdf-nova-production-quality-07b85a` (worktree `.claude/worktrees/facebook-reels-mobile-techniques-3205f4`).
 Baseline checkout (release commit c7830cd + only `integration_test/baseline_test.dart`): `C:\claude\r23-baseline`
-(git worktree, detached; remove with `git worktree remove C:/claude/r23-baseline` when the round is done).
+(git worktree, detached; removed 2026-11-19).
 Phone: Redmi Note 13 `9dabaeae`, portrait locked for the runs (original: accelerometer_rotation=1, user_rotation=0 —
 restore at the end: `adb -s 9dabaeae shell settings put system accelerometer_rotation 1`).
 
@@ -36,4 +36,4 @@ device part (`DEVICE=9dabaeae`) fails by design on cold start / dropped frames /
 - Owner reads `REPORT.md` §5–6 and decides: Firebase init after the first frame (needs an auth-readiness gate), the
   Mobile Ads init provider (ads change), then merge + push and a QA / Play build (owner OK for any upload).
 - After the next Play release: Android vitals crash-free rate (target ≥ 99.9 %).
-- Clean up: `git worktree remove --force C:/claude/r23-baseline`.
+- Clean up: done 2026-11-19 (baseline checkout removed).

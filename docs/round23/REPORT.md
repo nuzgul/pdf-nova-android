@@ -98,6 +98,13 @@ back to the baseline's level.
   gate first (else a Pro user could briefly be treated as Free); (2) the Mobile Ads SDK's init content provider runs
   before any app code — removing / deferring it is an **ads change: owner's OK required**; (3) settings mirrored in a
   file so the first frame doesn't wait for the database.
+  **Tried 2026-11-19 (owner: "do whatever u think is best"): Firebase / App Check after the first frame** (account state
+  rebuilt when Firebase becomes ready, the Pro check before consent / ads waiting for it). Measured on the Redmi, release
+  QA build: 883 → 878 ms median (10–15 launches) — no gain: once Firebase is off the path the first frame waits on the
+  database (settings + credits ≈ 195 ms, first frame ≈ 205 ms after `main()`), and Firebase itself then finishes later
+  (≈ 480–590 ms) competing with the first frame. Reverted (no code kept). The Mobile Ads init provider was not removed:
+  unsupported by Google, a revenue risk for a few tens of ms. What is left between 878 and 700 ms is mostly before Dart
+  starts (≈ 385 ms) and the database open; Play vitals flags a cold start only above 5 s.
 - **Dropped frames 30–80 (target 0).** What remained after the fixes is page images arriving (PDFium render → texture
   upload) during fast flings; 0 would need pdfrx changes (dependency) or pre-rendering further ahead (memory).
 - **Memory ~555 MB while scrolling 500 pages (target 250 MB).** dumpsys split: Dart VM heap ~165 MB, native heap

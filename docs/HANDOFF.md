@@ -57,8 +57,8 @@ RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool
 suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Post-merge full suite on master (2026-11-19, machine shared with other sessions): 1,439 passed / 66 skipped / 2 failed
 → 5 more load-race tests fixed with deadline waits (tool_done_restart, tool_monetization incl. the review-prompt ad hold,
 cloud_processing_mode); `edge_detect_robust` fps budget is wall-clock (101 vs 100 ms only while the CPU was ~75 % busy).
-Next (owner decisions, REPORT §5): Firebase init after the first frame (needs an auth-readiness gate), Mobile Ads init
-provider (ads change); vitals crash-free ≥ 99.9 % after the next release; QA / Play build only on the owner's OK.
+Cold start follow-up 2026-11-19: Firebase after the first frame measured 883 → 878 ms (no gain, reverted; REPORT §5).
+Next: vitals crash-free ≥ 99.9 % after the next release; QA / Play build only on the owner's OK.
 
 **Premium motion standards (2026-11-18; branch `claude/premium-motion-ui`, worktree
 `.claude/worktrees/premium-motion-ui`, merged to master 2026-11-19 with round 23; report `docs/premium_ui/REPORT.md`).** The owner's new global rules
@@ -464,8 +464,8 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
    not merged. Before merging: the owner reads `docs/round23/REPORT.md`; decisions there (§5: Firebase init after the
    first frame needs an auth-readiness gate; deferring the Mobile Ads init provider is an ads change → owner OK).
    Then merge + push, build a QA APK, and after the next Play release read Android vitals (crash-free ≥ 99.9 %).
-   The Redmi was left portrait-locked during the runs (restored at the end: accelerometer_rotation 1). Remove the
-   measuring checkout when done: `git worktree remove --force C:/claude/r23-baseline`.
+   The Redmi was left portrait-locked during the runs (restored at the end: accelerometer_rotation 1). The
+   measuring checkout was removed 2026-11-19.
 000000000000. **Round 22 (exact text edits; branch `claude/pdf-nova-android-editing-93433b`, worktree
    `.claude/worktrees/pdf-nova-android-editing-93433b`):** (1) DONE 2026-11-13: device test and hands-on pass on the
    Redmi Note 13 (report §11; on HyperOS each USB install needs the "Installer" tap — ask the owner before tapping
