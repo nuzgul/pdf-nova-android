@@ -54,7 +54,10 @@ awaited, screens mount under the intro). Not met (honest numbers + reasons in RE
 frames, peak memory < 250 MB (~555 MB PSS scrolling 500 pages, 200 MB idle). The 3 load flakes fixed for real (shared
 `pumpUntil` with a real-time deadline; best-of-3 stall test). Release gate: `tool/release_gate.sh` (analyze, suite ×
 RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool/perf/`): host gate PASS 2026-11-18 —
-suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Next (owner decisions, REPORT §5): Firebase init after the first frame (needs an auth-readiness gate), Mobile Ads init
+suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Post-merge full suite on master (2026-11-19, machine shared with other sessions): 1,439 passed / 66 skipped / 2 failed
+→ 5 more load-race tests fixed with deadline waits (tool_done_restart, tool_monetization incl. the review-prompt ad hold,
+cloud_processing_mode); `edge_detect_robust` fps budget is wall-clock (101 vs 100 ms only while the CPU was ~75 % busy).
+Next (owner decisions, REPORT §5): Firebase init after the first frame (needs an auth-readiness gate), Mobile Ads init
 provider (ads change); vitals crash-free ≥ 99.9 % after the next release; QA / Play build only on the owner's OK.
 
 **Premium motion standards (2026-11-18; branch `claude/premium-motion-ui`, worktree

@@ -256,6 +256,10 @@ void main() {
     expect(find.text('Done!'), findsOneWidget);
     expect(h.ads.interstitialShows, 0, reason: 'never during processing or saving');
     expect(Directory(p.join(h.dir.path, 'library')).listSync(), isNotEmpty, reason: 'saved before any ad');
+    // #3 is also a review milestone: Play's review check holds ads for a moment (a due interstitial then waits for
+    // the next transition, by design). Tap Done once the hold is over, as a user would after the review sheet.
+    final ads = ProviderScope.containerOf(t.element(find.byType(ToolScaffold))).read(monetizationCoordinatorProvider);
+    await pumpUntil(t, () => ads.blockedReason() == null);
     await t.ensureVisible(find.text('Done'));
     await t.tap(find.text('Done'));
     await _settle(t);
