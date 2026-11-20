@@ -6,7 +6,7 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
-**Premium UI skill round (2026-11-20; branch `claude/premium-ui-mobile`, NOT merged; `docs/ui-premium/` AUDIT, PLAN,
+**Premium UI skill round (2026-11-20; branch `claude/premium-ui-mobile`, merged to master 2026-11-20 on the owner's "Yes, full suite + merge"; `docs/ui-premium/` AUDIT, PLAN,
 PROGRESS, before / after renders).** The global `premium-ui` skill (v2.3.0) applied to the mobile app; the design was
 already strong, so only measured defects were fixed, in the design system: `PdfNovaColors.barFill` (98 %, the owner's dock
 value) now also fills the viewer dock and page scrubber (page text ghosted through the 85 % glass); the pressed layer is
@@ -16,7 +16,10 @@ the spinner flash on Home / Files. `r5_snap_test` can render the viewer (`R5SNAP
 analyze clean; `premium_ui_mobile_test` 8/8 + 22 related widget files pass (54 + 183). Open for the owner: the viewer
 "1 / 2" pill is a 24 dp target (PLAN S3, three options); later batches B3–B6 (reading-view lavender accent, 9–10 px
 badges, bloom glows, other screens). Pending device check: viewer dock over real pages, pressed layer on dark, skeleton
-on a slow first open. **On "proceed":** owner's OK on S3 / B3–B6, then merge to master on his OK (full suite first).
+on a slow first open. Full suite before the merge (gate style): 1,338 passed / 98 skipped / 38 failed — all 38 in 8 files
+that need git-ignored data a worktree lacks (`test_assets/`, `test/fixtures/test_signer*.p12`; linked / copied from the
+main checkout, then those 8 files 236 passed / 1 skipped / 0 failed); perf budgets 6/7, the 7th (tool search 265 vs
+250 ms wall-clock, PC shared with another session) passes alone 2/2. **On "proceed":** owner's OK on S3 / B3–B6.
 
 **Code review 2026-11-18 (owner: "/be-ambitious review the app code … I want this app bug free"; branch
 `claude/be-ambitious-repo-setup-a26ebf`, merged to master 2026-11-19; report + backlog `docs/audit_2026-11-18/REPORT.md`).** Four
