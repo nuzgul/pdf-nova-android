@@ -14617,3 +14617,6 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-11-19: "Yes, fix it here" (the Redmi page-transition slowness) + "proeed" → root cause: go_router 18 detects
   `material_ui`'s MaterialApp, so every screen was a NoTransitionPage (0 ms); fixed on branch
   `claude/page-transition-fix` (`_flow` builds MaterialPage), verified on the Redmi; `docs/premium_ui/REPORT.md`. "Merge it" → merged and pushed.
+- 2026-11-20: "Proceed" (the open item: transitions ~30–40 fps on the Redmi) → measured per frame on the phone: the
+  dock's live blur cost ~15 ms of raster whenever Home moved; Android dock now 94 % opaque (iOS keeps the blur);
+  back-to-Home frames 22.7 → ~7.3 ms. Branch `claude/transition-perf`; `docs/premium_ui/REPORT.md`.

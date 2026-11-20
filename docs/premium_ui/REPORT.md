@@ -88,3 +88,21 @@ which now builds Flutter's `MaterialPage` itself (`lib/app/router.dart`); test `
 push; fails on master with `NoTransitionPage`). On the Redmi after the fix: the Help push draws 17 frames over ~450 ms
 (fade-forward visible, `page_push_help_fixed_frames.jpg`) and the search bar flies into the field. Frame pacing during
 transitions is still ~30–40 fps on that phone (gaps 17–33 ms); that is a separate performance item.
+
+**Transition frame rate (2026-11-20).** Measured with `integration_test/transitions_test.dart` (profile build,
+`tool/perf/drive.sh 9dabaeae <log> integration_test/transitions_test.dart`; Flutter's own build / raster time per frame).
+Build was ~1 ms a frame everywhere; **raster** was the cost: ~22–23 ms on every frame where Home moved (pops back to
+Home, tab switches), 10 ms for a still Home. Switching pieces off one by one: the ambient background and the dock's
+shadow changed nothing; **the dock's live blur (`BackdropFilter`, sigma 20) cost ~15 ms a moving frame** (an opacity
+fade over a page with a backdrop blur forces an offscreen pass every frame). Fix: on Android the dock is a 94 % opaque
+fill (rule V11's fallback); iOS keeps the frosted glass (`lib/app/shell.dart`, guarded in
+`test/widget/page_transitions_test.dart`).
+
+| Frames while Home moves (Redmi Note 13) | Before | After |
+|---|---|---|
+| Back to Home from Search / Help / Merge / viewer: raster p50, frames over 16.7 ms | 22.7–23.3 ms, ~95 % | 7.2–8.2 ms, ~10 % (one run 16.6 ms, 37 %) |
+| Tab switch to Home / Files | 21.7 ms, 97 % | 7.4–8.4 ms, ~10 % (first run 16.6 ms, 40 %) |
+| Opening a screen (p50 / p90) | 4–6 / ~31 ms | 6–7 / ~25 ms (the new screen's first frames) |
+
+The round 23 session's release-gate phone step was also on the Redmi that morning, so single runs may overlap; the
+blur-on vs blur-off comparison was made inside one run, and "before" repeated in three runs (22.6–23.3 ms).

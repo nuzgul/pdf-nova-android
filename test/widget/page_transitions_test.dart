@@ -54,6 +54,9 @@ void main() {
       container.read(routerProvider).pop();
       await settle(800);
     }
+    // The dock: no live blur on Android (it cost ~15 ms of raster per moving frame), a near-opaque fill instead.
+    final dock = t.widget<BackdropFilter>(find.byType(BackdropFilter).last);
+    expect(dock.enabled, isFalse, reason: 'Android dock: no live blur');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 10)); // the start's own timers run out
   });
