@@ -31,7 +31,7 @@ import 'screen_harness.dart';
 
 final _env = Platform.environment;
 
-const _screens = {'home': '/home', 'files': '/files', 'tools': '/tools', 'watermark': '/design?type=watermark&doc={doc}', 'read_aloud': '/read-aloud?doc={doc}', 'settings': '/settings'};
+const _screens = {'home': '/home', 'files': '/files', 'tools': '/tools', 'watermark': '/design?type=watermark&doc={doc}', 'read_aloud': '/read-aloud?doc={doc}', 'settings': '/settings', 'viewer': '/viewer?doc={doc}'};
 
 Future<Uint8List> _pdf() async {
   final doc = pw.Document();
@@ -82,6 +82,8 @@ void main() {
         await t.binding.setSurfaceSize(Size(390, h));
         t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('flutter.baseflow.com/permissions/methods'), (_) => Completer<Object?>().future);
         t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (_) async => 1);
+        final cache = Directory.systemTemp.createTempSync('pdf_nova_r5cache');
+        t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), (_) async => cache.path);
         final key = GlobalKey();
         GoRouter? router;
         await t.pumpWidget(
