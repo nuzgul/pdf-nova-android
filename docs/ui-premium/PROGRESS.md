@@ -12,3 +12,4 @@
   - Main dock (98 %, owner's earlier choice) re-measured: 2-3 grey levels of ghost.
   - Not checked on a device: the 11 px badges in tool screens (host renders + tests only), skeleton timing (local lists load < 300 ms, never visible), the Redmi itself.
   - After the fixes (QA build of 566fb39): dark AI Copilot badge 11.2:1 (`14_badge_zoom.jpg`). One ANR ("isn't responding", focus event) on the first launch right after a cold emulator boot (load average 20, low-memory killer active); not reproduced on relaunch (cold start 6.5 s, no ANR). Emulator settings left as found (theme System; the app's paper choice restored by the snapshot).
+- 2026-11-20 final full suite (worktree, test data linked): 1,450 passed / 68 skipped / 0 failed. Merged to master and pushed.
