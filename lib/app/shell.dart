@@ -116,7 +116,7 @@ class _GlassDock extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
                 height: height,
-                decoration: BoxDecoration(color: frosted ? c.glass : c.glass.withValues(alpha: .98), borderRadius: shape, border: Border.all(color: c.border)),
+                decoration: BoxDecoration(color: frosted ? c.glass : c.barFill, borderRadius: shape, border: Border.all(color: c.border)),
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final slot = box.maxWidth / items.length;

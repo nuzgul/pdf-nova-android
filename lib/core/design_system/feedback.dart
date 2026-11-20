@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -56,6 +57,79 @@ class _StateView extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A list that is still loading (UI-PERF-007 / P2): nothing for the first 300 ms — most local lists are ready sooner,
+/// so nothing flashes — then [rows] still placeholders in the document row's shape (thumbnail + two lines). No shimmer:
+/// no ticker on a utility screen, and nothing to slow down for reduced motion.
+class PdfNovaListSkeleton extends StatefulWidget {
+  const PdfNovaListSkeleton({super.key, this.rows = 3, this.padding = const EdgeInsets.symmetric(horizontal: PSpace.margin)});
+  final int rows;
+  final EdgeInsetsGeometry padding;
+  static const delay = Duration(milliseconds: 300);
+
+  @override
+  State<PdfNovaListSkeleton> createState() => _PdfNovaListSkeletonState();
+}
+
+class _PdfNovaListSkeletonState extends State<PdfNovaListSkeleton> {
+  late final Timer _timer;
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(PdfNovaListSkeleton.delay, () => setState(() => _shown = true));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_shown) return const SizedBox.shrink();
+    final c = context.pc;
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: c.containerHigh, borderRadius: BorderRadius.circular(PRadius.badge)),
+    );
+    return ExcludeSemantics(
+      key: const Key('listSkeleton'),
+      child: Padding(
+        padding: widget.padding,
+        child: Column(
+          children: [
+            for (var i = 0; i < widget.rows; i++)
+              Container(
+                margin: const EdgeInsets.only(bottom: PSpace.sm + 2),
+                padding: const EdgeInsets.all(14),
+                decoration: PdfNovaSurface.of(c),
+                child: Row(
+                  children: [
+                    bar(56, 64),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FractionallySizedBox(widthFactor: i.isEven ? .7 : .55, child: bar(double.infinity, 16)),
+                          const SizedBox(height: 10),
+                          FractionallySizedBox(widthFactor: .45, child: bar(double.infinity, 12)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
       ),
     );

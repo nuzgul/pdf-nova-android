@@ -191,6 +191,10 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
 
   /// The far end of the primary gradients (Upgrade, the Explore banner, the Scan card): the primary deepened
   /// towards plum, so white text stays readable along the whole gradient in both themes.
+  /// Fill of any floating bar that content scrolls under without a blur (the main dock on Android, the viewer dock
+  /// and page scrubber): 98 %, the owner's measured value — at 94 % or less text under it ghosts through (2026-11-20).
+  Color get barFill => glass.withValues(alpha: .98);
+
   Color get brandDeep => Color.lerp(brandStrong, const Color(0xFF3B1E5E), .5)!;
 
   /// The same palette with another accent (Settings → Appearance → Accent tint). Only the interface accent

@@ -563,7 +563,7 @@ class PdfNovaDocumentRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   meta,
-                  maxLines: 1,
+                  maxLines: 2, // pages • size • date: the date is the useful part and was cut on phones
                   overflow: TextOverflow.ellipsis,
                   style: PType.bodySm.copyWith(color: c.textSecondary, fontSize: 14),
                 ),
@@ -575,7 +575,7 @@ class PdfNovaDocumentRow extends StatelessWidget {
             PdfNovaIconButton(
               icon: favorite ? Icons.star_rounded : Icons.star_outline_rounded,
               tooltip: favoriteTooltip,
-              color: favorite ? c.warning : c.textTertiary,
+              color: favorite ? c.premium : c.textTertiary, // premium amber: 3.2:1 on the white card (warning was 2.2:1)
               onPressed: onFavorite,
               size: 40,
             ),
@@ -628,7 +628,7 @@ class PdfNovaDocumentCard extends StatelessWidget {
                 Positioned.fill(
                   child: ClipRRect(borderRadius: BorderRadius.circular(PRadius.sm), child: thumbnail),
                 ),
-                if (favorite) Positioned(top: 6, right: 6, child: Icon(Icons.star_rounded, color: c.warning, size: 20)),
+                if (favorite) Positioned(top: 6, right: 6, child: Icon(Icons.star_rounded, color: c.premium, size: 20)),
               ],
             ),
           ),

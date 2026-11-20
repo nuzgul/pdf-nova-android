@@ -61,10 +61,14 @@ class _PressableState extends State<Pressable> with SingleTickerProviderStateMix
                   },
             onLongPress: widget.onLongPress,
             onHighlightChanged: _press,
-            // The fill darkens ~8 % while pressed (an opaque child hides the InkWell's own highlight).
+            // An 8 % layer of the text colour while pressed (an opaque child hides the InkWell's own highlight): it
+            // darkens on light and lifts on dark, where a black layer was invisible on the dark cards.
             child: DecoratedBox(
               position: DecorationPosition.foreground,
-              decoration: BoxDecoration(color: _down ? const Color(0x14000000) : null, borderRadius: widget.borderRadius),
+              decoration: BoxDecoration(
+                color: _down ? (Theme.of(context).extension<PdfNovaColors>()?.textPrimary ?? const Color(0xFF000000)).withValues(alpha: .08) : null,
+                borderRadius: widget.borderRadius,
+              ),
               child: widget.child,
             ),
           ),
@@ -373,7 +377,20 @@ class PdfNovaFilterChip extends StatelessWidget {
       label: count == null ? label : '$label, $count',
       excludeSemantics: true,
       onTap: onTap,
-      child: Pressable(
+      // The pill is drawn 40 dp tall but answers in a 48 dp box (the band around it is tappable, without a ripple).
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        excludeFromSemantics: true,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(widthFactor: 1, heightFactor: 1, child: _pill(c, fg)),
+        ),
+      ),
+    );
+  }
+
+  Widget _pill(PdfNovaColors c, Color fg) => Pressable(
         onTap: onTap,
         borderRadius: BorderRadius.circular(PRadius.pill),
         child: AnimatedContainer(
@@ -405,9 +422,7 @@ class PdfNovaFilterChip extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 }
 
 /// Segmented control used for theme picker / list-grid toggle.
