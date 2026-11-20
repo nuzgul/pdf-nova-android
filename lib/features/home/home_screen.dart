@@ -91,9 +91,7 @@ class HomeScreen extends ConsumerWidget {
                 builder: (context, ref, _) => ref
                     .watch(recentDocsProvider)
                     .when(
-                      loading: () => const SliverToBoxAdapter(
-                        child: SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
-                      ),
+                      loading: () => const SliverToBoxAdapter(child: PdfNovaListSkeleton()),
                       error: (e, _) => SliverToBoxAdapter(
                         child: PdfNovaErrorState(title: l.errTitle, message: failureMessage(l, e)),
                       ),

@@ -429,12 +429,7 @@ class _FilesScreenState extends ConsumerState<FilesScreen> {
               ),
             ),
             files.when(
-              loading: () => const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
+              loading: () => const SliverToBoxAdapter(child: PdfNovaListSkeleton()),
               error: (e, _) => SliverToBoxAdapter(
                 child: PdfNovaErrorState(title: l.errTitle, message: failureMessage(l, e)),
               ),

@@ -1104,7 +1104,7 @@ class _PageScrubber extends StatelessWidget {
     return Container(
       width: 44,
       padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(color: c.glass, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)),
+      decoration: BoxDecoration(color: c.barFill, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)), // pages scroll under it, no blur
       child: Column(
         children: [
           Icon(Icons.unfold_more_rounded, size: 18, color: c.textSecondary),
@@ -1171,7 +1171,7 @@ class _ActionDock extends StatelessWidget {
           height: 72,
           padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
-            color: c.glass,
+            color: c.barFill, // opaque: page text ghosted through the 85 % glass (Redmi, round 19 screenshot)
             borderRadius: BorderRadius.circular(PRadius.pill),
             border: Border.all(color: c.border),
             boxShadow: PShadow.modal(c),
