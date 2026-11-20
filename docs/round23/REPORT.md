@@ -26,6 +26,12 @@ Phone: Redmi Note 13 (`9dabaeae`, HyperOS / Android 15, 6 GB), portrait, profile
 Runs: `logs/baseline_run3`, `baseline_run4`, `baseline_scroll5`, `mem_base` / `after_full`, `ab_no_rb`, `mem_after`,
 `cold_start_*.txt` (logs are git-ignored; the numbers are copied here).
 
+**Final phone run 2026-11-20** (Redmi, master 2e38f5b = round 23 + premium motion + code-review fixes, release gate's phone
+steps): cold start median **796 ms** (768–1,129; target 700: not met); 500-page scroll **17 dropped** of 5,732 frames (build p90
+3.6 ms, raster p90 5.4 ms; target 0: not met, −90 % vs the baseline's 133–184); open 150 pages 106 ms; one exact edit saved
+0.97 s; page numbers on 150 pages 5.95 s; OCR "make searchable" 29.4 s (16 scanned pages); peak PSS in-process 660 MB
+(target 250: not met). Exact text edit fidelity: in the suite, pass. Same day on the S24 FE: cold start median 246 ms.
+
 ## 2. Fuzz corpus (security)
 
 `test/fuzz/fuzz_inputs_test.dart`: 216 generated cases (PDF 69, Word / Excel / PowerPoint 78, images 57, text 12):

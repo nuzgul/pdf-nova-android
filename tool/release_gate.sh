@@ -4,6 +4,7 @@
 #   tool/release_gate.sh                       host: analyze, full suite (RUNS times, 0 flakes allowed), wall-clock budgets alone, fuzz corpus
 #   DEVICE=9dabaeae tool/release_gate.sh       + phone budgets: cold start, 0 dropped frames over 500 pages, peak memory,
 #                                                APK size (builds a release QA APK and a profile test app)
+# DEVICE_USER=0 installs for the main user only (S24: Dual App / Secure Folder users).
 # Budgets (override by env): COLD_START_MS=700  PEAK_MB=250 (in integration_test/baseline_test.dart)  APK_MB=95.
 # On HyperOS each USB install waits for a tap on "Installer" (docs/HANDOFF.md: the owner allows tapping it).
 set -uo pipefail
@@ -57,7 +58,7 @@ if [ -n "${DEVICE:-}" ]; then
   step "5/5 phone budgets: 500-page scroll (0 dropped frames), 150-page open / save / OCR, peak memory"
   # drive.sh confirms HyperOS's install dialog while it has focus (as tool/perf/install_apk.sh does). After a signing-key
   # switch (the release APK above) the first install is a fresh one, whose dialog sometimes ignores automatic taps.
-  if tool/perf/drive.sh "$DEVICE" "$LOG/device.log" integration_test/baseline_test.dart --dart-define=PDFNOVA_BUDGETS=true \
+  if tool/perf/drive.sh "$DEVICE" "$LOG/device.log" integration_test/baseline_test.dart --dart-define=PDFNOVA_BUDGETS=true ${DEVICE_USER:+--device-user="$DEVICE_USER"} \
       && grep -q "All tests passed" "$LOG/device.log"; then
     grep "BASELINE" "$LOG/device.log" | sed 's/.*BASELINE/BASELINE/' | cut -c1-220
   else

@@ -57,6 +57,8 @@ RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool
 suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Post-merge full suite on master (2026-11-19, machine shared with other sessions): 1,439 passed / 66 skipped / 2 failed
 → 5 more load-race tests fixed with deadline waits (tool_done_restart, tool_monetization incl. the review-prompt ad hold,
 cloud_processing_mode); `edge_detect_robust` fps budget is wall-clock (101 vs 100 ms only while the CPU was ~75 % busy).
+Phone budgets 2026-11-20 (Redmi, master): cold start 796 ms, 500-page scroll 17 dropped frames, save edit 0.97 s, OCR
+searchable 29 s, peak PSS 660 MB (REPORT §1; S24 cold start 246 ms). `DEVICE_USER=0` for the S24 (Dual App / Secure Folder).
 Release gate PASS 2026-11-20 on a quiet PC (`RUNS=3 tool/release_gate.sh`, master d93e4ec + this change): analyze clean,
 suite 3 runs in a row 1,435 passed / 66 skipped / 0 failed, wall-clock budgets alone 7/7, fuzz corpus pass. Timing tests
 (UI freeze during conversions, edge-detection fps, AI index / tool search, scanner frame) are tagged `perf`: the gate
