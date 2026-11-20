@@ -139,6 +139,6 @@ Related: [[feedback-no-visual-changes]] does not apply here (different project).
 
 - Worktrees (2026-11-20): `test_assets/` and `test/fixtures/test_signer*.p12` are git-ignored, so a full suite in a
   `.claude/worktrees/*` checkout fails ~38 tests (office_to_pdf, edit_text_round11, r11_text_audit, certificates,
-  security_e2e, …) with PathNotFound. Link them first: PowerShell `New-Item -ItemType Junction -Path <wt>	est_assets
-  -Target C:\claudepp-pdf-nova	est_assets` and copy the two .p12 files. flutter_test draws Material elevation
+  security_e2e, …) with PathNotFound. Link them first: PowerShell `New-Item -ItemType Junction -Path <wt>\test_assets
+  -Target C:\claude\app-pdf-nova\test_assets` and copy the two .p12 files. flutter_test draws Material elevation
   shadows as a black ring in snapshot PNGs (`debugDisableShadows`): not a UI defect.
