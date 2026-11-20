@@ -3,3 +3,5 @@
 tags:
   goal:
     skip: "quality goal not met yet (flutter test --run-skipped --tags goal)"
+  # Wall-clock budgets: excluded from the parallel suite by tool/release_gate.sh, then run alone (--concurrency=1).
+  perf:

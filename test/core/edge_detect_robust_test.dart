@@ -129,7 +129,7 @@ void main() {
       if (sw.elapsedMilliseconds < best) best = sw.elapsedMilliseconds;
     }
     expect(best, lessThan(100), reason: 'host JIT; devices run AOT in an isolate');
-  });
+  }, tags: 'perf'); // wall-clock budget: run alone by tool/release_gate.sh
 
   test('tracker glides on jitter, holds through a short gap, snaps to a new page instead of sliding', () {
     final t = PageTracker(alpha: .5);

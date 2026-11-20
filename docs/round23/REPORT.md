@@ -77,7 +77,9 @@ or memory blow-up (> 300 MB), and the input file byte-for-byte unchanged.
   scrolled slower than every earlier one: 315 pages in 160 flings, 121 dropped frames — a hot phone; the comparable
   numbers are §1's). Two gate bugs found and fixed on the way: the suite's `RUNS` was read by the cold-start script
   (0 launches), and plain `flutter drive` could not confirm HyperOS's install dialog (now `tool/perf/drive.sh`).
-- `tool/release_gate.sh`: analyze, full suite × RUNS (0 failures), fuzz corpus; with `DEVICE=<serial>` also a release
+- **Gate result 2026-11-20 (host, `RUNS=3`, quiet PC, merged master): PASS** — 3 × 1,435 passed / 66 skipped / 0 failed;
+  wall-clock budgets (tag `perf`) run alone afterwards 7 / 7 (they were noise inside the parallel suite); fuzz pass.
+- `tool/release_gate.sh`: analyze, full suite × RUNS (0 failures), `perf`-tagged timing budgets alone, fuzz corpus; with `DEVICE=<serial>` also a release
   APK (size budget), cold start (budget 700 ms) and the phone budgets (0 dropped frames, peak PSS < 250 MB) — it fails
   today on those three budgets, by design, until they are met. Helpers: `tool/perf/install_apk.sh` (HyperOS install
   dialog), `cold_start.sh`, `drive.sh`.

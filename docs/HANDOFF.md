@@ -57,9 +57,10 @@ RUNS, fuzz; `DEVICE=` adds APK size, cold start, phone budgets; helpers in `tool
 suite 3 runs in a row 1,406 passed / 66 skipped / 0 failed, fuzz 216/216, analyze clean. Post-merge full suite on master (2026-11-19, machine shared with other sessions): 1,439 passed / 66 skipped / 2 failed
 → 5 more load-race tests fixed with deadline waits (tool_done_restart, tool_monetization incl. the review-prompt ad hold,
 cloud_processing_mode); `edge_detect_robust` fps budget is wall-clock (101 vs 100 ms only while the CPU was ~75 % busy).
-Final host gate 2026-11-19 (`RUNS=3`, PC shared with 2 emulators): run 3 green (1,441 / 0), runs 1–2 one load failure each —
-a Windows-only rename refusal (antivirus; now retried on Windows only) and the `edge_detect_robust` wall-clock budget
-(105 vs 100 ms; passes on a quiet PC). Re-run `RUNS=3 tool/release_gate.sh` on a quiet PC to confirm 3 green in a row.
+Release gate PASS 2026-11-20 on a quiet PC (`RUNS=3 tool/release_gate.sh`, master d93e4ec + this change): analyze clean,
+suite 3 runs in a row 1,435 passed / 66 skipped / 0 failed, wall-clock budgets alone 7/7, fuzz corpus pass. Timing tests
+(UI freeze during conversions, edge-detection fps, AI index / tool search, scanner frame) are tagged `perf`: the gate
+runs them alone (`--concurrency=1`) — inside the parallel suite they failed even on an idle PC (304 vs 150 ms).
 Cold start follow-up 2026-11-19: Firebase after the first frame measured 883 → 878 ms (no gain, reverted; REPORT §5).
 Next: vitals crash-free ≥ 99.9 % after the next release; QA / Play build only on the owner's OK.
 

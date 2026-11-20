@@ -1,3 +1,7 @@
+// Wall-clock budgets: tagged `perf`, run alone by tool/release_gate.sh (a stopwatch inside the parallel suite is noise).
+@Tags(['perf'])
+library;
+
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';

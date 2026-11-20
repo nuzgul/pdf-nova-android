@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Release gate (round 23): one command before every release. Exit 0 = ship-able; exit 1 = a check or a budget broke.
 # Git Bash, from the project root:
-#   tool/release_gate.sh                       host: analyze, full suite (RUNS times, 0 flakes allowed), fuzz corpus
+#   tool/release_gate.sh                       host: analyze, full suite (RUNS times, 0 flakes allowed), wall-clock budgets alone, fuzz corpus
 #   DEVICE=9dabaeae tool/release_gate.sh       + phone budgets: cold start, 0 dropped frames over 500 pages, peak memory,
 #                                                APK size (builds a release QA APK and a profile test app)
 # Budgets (override by env): COLD_START_MS=700  PEAK_MB=250 (in integration_test/baseline_test.dart)  APK_MB=95.
@@ -24,12 +24,15 @@ if flutter analyze >"$LOG/analyze.log" 2>&1 && grep -q "No issues found" "$LOG/a
 step "2/5 full host suite x$RUNS (fuzz corpus runs in step 3)"
 [ -f build/native_assets/windows/pdfium.dll ] || fail "host PDFium missing (build/native_assets/windows/pdfium.dll): PDF tests would be skipped"
 for i in $(seq 1 "$RUNS"); do
-  if flutter test --exclude-tags fuzz -r compact >"$LOG/suite_$i.log" 2>&1; then
+  if flutter test --exclude-tags "fuzz || perf" -r compact >"$LOG/suite_$i.log" 2>&1; then
     echo "run $i: $(tr '\r' '\n' < "$LOG/suite_$i.log" | grep -oE '[0-9:]+ \+[0-9]+ ~[0-9]+: All (other )?tests passed' | tail -1)"
   else
     fail "suite run $i: $(grep -o '+[0-9]* ~[0-9]* -[0-9]*' "$LOG/suite_$i.log" | tail -1) (see $LOG/suite_$i.log)"
   fi
 done
+
+step "2b/5 wall-clock budgets alone (perf tag: UI freeze during conversions, edge detection fps, AI index / tool search)"
+if flutter test --tags perf --concurrency=1 -r compact >"$LOG/perf.log" 2>&1; then echo "perf budgets: $(tr '\r' '\n' < "$LOG/perf.log" | grep -oE '\+[0-9]+: All tests passed' | tail -1)"; else fail "perf budgets (see $LOG/perf.log)"; fi
 
 step "3/5 fuzz corpus (PDF, images, Office, txt: truncated / mutated / malicious)"
 if flutter test test/fuzz -r expanded >"$LOG/fuzz.log" 2>&1; then grep "fuzz:" "$LOG/fuzz.log" | cut -c1-160; else fail "fuzz corpus (see $LOG/fuzz.log)"; fi

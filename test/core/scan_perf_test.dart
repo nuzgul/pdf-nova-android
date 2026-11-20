@@ -2,6 +2,10 @@
 // isolate vs in the analysis isolate) and the capture/export path (prepare at ≤2000 px, process at full size).
 // Prints a table; asserts only the budgets that keep the UI responsive. Host numbers are relative (a phone's AOT build
 // is faster per op, the emulator's debug build slower).
+// Wall-clock budgets: tagged `perf`, run alone by tool/release_gate.sh (a stopwatch inside the parallel suite is noise).
+@Tags(['perf'])
+library;
+
 import 'dart:isolate';
 import 'dart:typed_data';
 

@@ -2,6 +2,10 @@
 // running while a long document converts. Measured with a 4 ms timer on the isolate that runs the conversion (the
 // UI isolate in the app): the longest gap between its ticks is the longest freeze. Host (JIT) numbers; phones are
 // slower, so a 650 ms freeze here was seconds there. The exports are reopened (zip + XML) to check nothing was lost.
+// Wall-clock budgets: tagged `perf`, run alone by tool/release_gate.sh (a stopwatch inside the parallel suite is noise).
+@Tags(['perf'])
+library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
