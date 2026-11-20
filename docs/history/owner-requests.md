@@ -14620,3 +14620,7 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
 - 2026-11-20: "Proceed" (the open item: transitions ~30–40 fps on the Redmi) → measured per frame on the phone: the
   dock's live blur cost ~15 ms of raster whenever Home moved; Android dock now 94 % opaque (iOS keeps the blur);
   back-to-Home frames 22.7 → ~7.3 ms. Branch `claude/transition-perf`; `docs/premium_ui/REPORT.md`.
+- 2026-11-20: (via the PDF NOVA web session) apply the rebuilt global `premium-ui` skill (v2.3.0) to the mobile app:
+  audit, plan, small reversible batches on a branch, brand / fonts / DESIGN_SYSTEM fixed, outcome records + selector
+  feedback (first real mobile use) → branch `claude/premium-ui-mobile`, `docs/ui-premium/` (AUDIT, PLAN, PROGRESS,
+  before / after renders); B1 foundation + B2 Home / Files / viewer done, not merged.

@@ -4,7 +4,7 @@ Audit and direction: `AUDIT.md`. Progress per batch: `PROGRESS.md`. Branch `clau
 Each treatment once, in a token or shared widget. After each batch: `flutter analyze`, the tests below, commit, a line
 in `PROGRESS.md`. No business logic, data, billing, ads, analytics, permissions or navigation changes.
 
-## B1 — Foundation (shared widgets / tokens) — user impact: every screen
+## B1 — Foundation (shared widgets / tokens) — user impact: every screen — DONE `fade11c`
 | Item | Pattern | Change | Files |
 |---|---|---|---|
 | F1 | UI-COLOR-009 | Token `PdfNovaColors.barFill` = `glass` at 98 % (the owner's measured dock value); the main dock uses it instead of its inline `.98` | `tokens.dart`, `app/shell.dart` |
@@ -17,12 +17,12 @@ Verify: new `test/widget/premium_ui_mobile_test.dart` (chip hit box ≥ 48, star
 layer light vs dark, skeleton hidden at 100 ms / shown at 400 ms, barFill alpha); `premium_motion_test`, `r5_ui_test`,
 `r6_ui_verify_test`, `perf_budget_test`; re-render `R5SNAP=docs/ui-premium/after`.
 
-## B2 — Screens: Home / Files / Viewer — user impact: the three most used screens
+## B2 — Screens: Home / Files / Viewer — user impact: the three most used screens — DONE `19a0f73` (S3 open)
 | Item | Pattern | Change | Files |
 |---|---|---|---|
 | S1 | UI-PERF-007 | Home recent list and Files list loading use `PdfNovaListSkeleton` | `home_screen.dart`, `files_screen.dart` |
 | S2 | UI-COLOR-009 | Viewer dock and page scrubber use `barFill` (no ghosting of page text) | `pdf_viewer_screen.dart` |
-| S3 | UI-BUTTON-003 | "1 / 2" go-to-page pill answers in a 48 dp box | `pdf_viewer_screen.dart` |
+| S3 | UI-BUTTON-003 | "1 / 2" go-to-page pill answers in a 48 dp box — **NOT DONE, owner decision**: the 72 dp title bar holds title (27) + pill (24); a 48 dp box needs either (a) the title block to open Go to page too, or (b) the bar to grow ~8 dp, or (c) the block to sit ~8 dp above the icons' centre. The scrubber (44 dp wide) is the other way to change page | `pdf_viewer_screen.dart` |
 Verify: viewer tests `round19_test`, `round3_test`, `large_pdf_viewer_test`; home / files tests that touch loading;
 viewer render before / after (`R5SNAP_ONLY=viewer R5SNAP_H=844`). Device: ghosting on a real phone → pending list.
 

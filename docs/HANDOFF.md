@@ -1,10 +1,22 @@
 # PDF NOVA — handoff (current state; principal changes only)
 
-Updated: 2026-11-18. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
+Updated: 2026-11-20. Code on GitHub since 2026-10-22: PRIVATE repo `nuzgul/pdf-nova-android` (remote `origin`,
 branch `master`; push after each merge). Rule (CLAUDE.md "Docs"): this file keeps architecture, features, status, blockers, exact external
 configuration and test/build status — no micro UI changes. History: `docs/HISTORY.md` (timeline), round folders
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
+
+**Premium UI skill round (2026-11-20; branch `claude/premium-ui-mobile`, NOT merged; `docs/ui-premium/` AUDIT, PLAN,
+PROGRESS, before / after renders).** The global `premium-ui` skill (v2.3.0) applied to the mobile app; the design was
+already strong, so only measured defects were fixed, in the design system: `PdfNovaColors.barFill` (98 %, the owner's dock
+value) now also fills the viewer dock and page scrubber (page text ghosted through the 85 % glass); the pressed layer is
+the text colour at 8 % (visible on dark); filter chips answer in 48 dp; favourite star 3.19:1 (was 2.15:1); document rows
+show the date (meta on 2 lines, rows ~20 dp taller on phones); `PdfNovaListSkeleton` (300 ms delay, static rows) replaces
+the spinner flash on Home / Files. `r5_snap_test` can render the viewer (`R5SNAP_ONLY=viewer R5SNAP_H=844`). Tests:
+analyze clean; `premium_ui_mobile_test` 8/8 + 22 related widget files pass (54 + 183). Open for the owner: the viewer
+"1 / 2" pill is a 24 dp target (PLAN S3, three options); later batches B3–B6 (reading-view lavender accent, 9–10 px
+badges, bloom glows, other screens). Pending device check: viewer dock over real pages, pressed layer on dark, skeleton
+on a slow first open. **On "proceed":** owner's OK on S3 / B3–B6, then merge to master on his OK (full suite first).
 
 **Code review 2026-11-18 (owner: "/be-ambitious review the app code … I want this app bug free"; branch
 `claude/be-ambitious-repo-setup-a26ebf`, merged to master 2026-11-19; report + backlog `docs/audit_2026-11-18/REPORT.md`).** Four
