@@ -95,7 +95,7 @@ class _GlassDock extends StatelessWidget {
     // by the brand colour. N2: one translucent rounded square (with a dot under the label) slides to the active tab.
     // V11 fallback on Android: a live blur under the dock cost ~15 ms of raster on every frame where Home moves
     // (Redmi Note 13, 2026-11-20: back to Home 22.7 -> 8.3 ms, 34 of 36 frames over budget -> 5 of 51), so Android
-    // gets a 94 % opaque fill; iOS keeps the frosted glass.
+    // gets a 98 % opaque fill (94 % let text scrolled under it ghost behind the labels); iOS keeps the frosted glass.
     final frosted = Theme.of(context).platform == TargetPlatform.iOS;
     return SafeArea(
       top: false,
@@ -116,7 +116,7 @@ class _GlassDock extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: Container(
                 height: height,
-                decoration: BoxDecoration(color: frosted ? c.glass : c.glass.withValues(alpha: .94), borderRadius: shape, border: Border.all(color: c.border)),
+                decoration: BoxDecoration(color: frosted ? c.glass : c.glass.withValues(alpha: .98), borderRadius: shape, border: Border.all(color: c.border)),
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final slot = box.maxWidth / items.length;

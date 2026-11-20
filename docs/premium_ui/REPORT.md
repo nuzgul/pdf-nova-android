@@ -94,7 +94,7 @@ transitions is still ~30–40 fps on that phone (gaps 17–33 ms); that is a sep
 Build was ~1 ms a frame everywhere; **raster** was the cost: ~22–23 ms on every frame where Home moved (pops back to
 Home, tab switches), 10 ms for a still Home. Switching pieces off one by one: the ambient background and the dock's
 shadow changed nothing; **the dock's live blur (`BackdropFilter`, sigma 20) cost ~15 ms a moving frame** (an opacity
-fade over a page with a backdrop blur forces an offscreen pass every frame). Fix: on Android the dock is a 94 % opaque
+fade over a page with a backdrop blur forces an offscreen pass every frame). Fix: on Android the dock is a 98 % opaque
 fill (rule V11's fallback); iOS keeps the frosted glass (`lib/app/shell.dart`, guarded in
 `test/widget/page_transitions_test.dart`).
 
@@ -109,4 +109,4 @@ blur-on vs blur-off comparison was made inside one run, and "before" repeated in
 
 On the phone (2026-11-20, `dock_opaque_rest_and_scrolled.jpg`, `dock_opaque_zoom.jpg`): the opaque dock reads cleanly at
 rest; with text scrolled under it the 94 % fill lets that text ghost faintly behind the labels (labels stay readable).
-Open choice: 98 % would hide the ghosting at no cost.
+Owner chose 98 % (2026-11-20), checked on the Redmi: the text behind the dock is now 2 grey levels below the dock's own fill (was 9 at 94 %), invisible at normal size (`dock_98_rest_and_scrolled.jpg`, `dock_94_vs_98_zoom.jpg`).
