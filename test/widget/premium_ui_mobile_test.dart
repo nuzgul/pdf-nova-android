@@ -113,6 +113,18 @@ void main() {
     });
   }
 
+  for (final b in Brightness.values) {
+    testWidgets('solid tags keep a readable label in every tone ($b)', (t) async {
+      await t.pumpWidget(_app(Column(children: [for (final tone in TagTone.values) PdfNovaTag(tone.name, tone: tone, solid: true)]), b: b));
+      for (final tone in TagTone.values) {
+        final box = t.widget<Container>(find.ancestor(of: find.text(tone.name), matching: find.byType(Container)).first);
+        final fill = (box.decoration! as BoxDecoration).color!;
+        final label = t.widget<Text>(find.text(tone.name)).style!.color!;
+        expect(_ratio(label, fill), greaterThanOrEqualTo(4.5), reason: '${tone.name} on $b');
+      }
+    });
+  }
+
   testWidgets('list skeleton removed before 300 ms leaves no timer behind', (t) async {
     await t.pumpWidget(_app(const PdfNovaListSkeleton()));
     await t.pump(const Duration(milliseconds: 100));

@@ -99,7 +99,9 @@ class PdfNovaTag extends StatelessWidget {
       TagTone.premium => (c.premiumTint, c.premium),
     };
     final background = solid ? fg : bg;
-    final foreground = solid ? Colors.white : fg;
+    // Solid: the tone's ink becomes the fill. On dark those inks are light (lavender, coral, mint), so the label turns
+    // dark on any fill lighter than the white/black crossover (white on the dark AI Copilot badge read at 1.6:1).
+    final foreground = solid ? (background.computeLuminance() > .18 ? PdfNovaColors.dark.canvas : Colors.white) : fg;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(PRadius.badge)),

@@ -599,7 +599,7 @@ extension _AnnotateLayout on _EditorWorkspaceState {
             child: Container(
               constraints: const BoxConstraints(minHeight: 32),
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(color: c.card.withValues(alpha: .9), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
+              decoration: BoxDecoration(color: c.card.withValues(alpha: .98), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

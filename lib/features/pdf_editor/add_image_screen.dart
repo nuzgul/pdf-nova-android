@@ -229,7 +229,7 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
                 child: Container(
                   key: const ValueKey('img-zoom'),
                   padding: const EdgeInsetsDirectional.only(start: 10),
-                  decoration: BoxDecoration(color: c.card.withValues(alpha: .92), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
+                  decoration: BoxDecoration(color: c.card.withValues(alpha: .98), borderRadius: BorderRadius.circular(PRadius.pill), border: Border.all(color: c.border), boxShadow: PShadow.raised(c)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
