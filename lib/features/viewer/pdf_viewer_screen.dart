@@ -961,8 +961,17 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       children: [
         const SizedBox(width: 4),
         PdfNovaIconButton(icon: Icons.arrow_back_rounded, tooltip: MaterialLocalizations.of(context).backButtonTooltip, color: c.textPrimary, onPressed: () => Navigator.of(context).maybePop()),
+        // The whole name + page block is the Go to page button: the "x / n" pill alone was a 24 dp target and the 72 dp
+        // bar has no room for a 48 dp box around it (premium-ui S3).
         Expanded(
-          child: Column(
+          child: Semantics(
+            button: true,
+            label: context.l10n.viewerGoToPage,
+            child: InkWell(
+              key: const Key('viewerGoToPage'),
+              onTap: _jumpToPageDialog,
+              borderRadius: BorderRadius.circular(PRadius.card),
+              child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -983,26 +992,20 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Semantics(
-                    button: true,
-                    label: context.l10n.viewerGoToPage,
-                    child: InkWell(
-                      onTap: _jumpToPageDialog,
-                      borderRadius: BorderRadius.circular(PRadius.pill),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                        decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
-                        child: Text(
-                          '$_page / ${_pageCount == 0 ? '–' : _pageCount}',
-                          style: PType.labelLg.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
-                        ),
-                      ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(PRadius.pill)),
+                    child: Text(
+                      '$_page / ${_pageCount == 0 ? '–' : _pageCount}',
+                      style: PType.labelLg.copyWith(color: c.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),
                   if (d.encrypted) ...[const SizedBox(width: 8), PdfNovaTag(context.l10n.tagEncrypted, icon: Icons.lock_outline_rounded, tone: TagTone.success)],
                 ],
               ),
             ],
+          ),
+            ),
           ),
         ),
         if (_reading) PdfNovaIconButton(icon: Icons.text_fields_rounded, tooltip: context.l10n.readingPrefs, onPressed: _readingPrefs),
@@ -1394,7 +1397,8 @@ class _ReflowViewState extends State<_ReflowView> {
     final high = dark ? const Color(0xFF353B48) : c.containerHigh; // surface-container-high
     final onCard = dark ? const Color(0xFFE6EDF3) : c.textPrimary;
     final onCardMuted = dark ? const Color(0xFFA5ADBB) : c.textSecondary;
-    final primary = dark ? const Color(0xFFA9A3FF) : c.brandStrong;
+    // The user's accent on every paper (was a fixed lavender on dark paper), lightened until it reads at 4.5:1 there.
+    final primary = dark ? PdfNovaColors.readable(c.brand, [card, low, mid, high]) : c.brandStrong;
     final progress = widget.count <= 1 ? 1.0 : (widget.page - 1) / (widget.count - 1);
     final shadowSm = [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 3, offset: const Offset(0, 1))];
 
@@ -1600,7 +1604,6 @@ class _ReflowViewState extends State<_ReflowView> {
                                                 name,
                                                 textAlign: TextAlign.center,
                                                 style: PType.labelSm.copyWith(
-                                                  fontSize: 10,
                                                   color: widget.paper == key ? primary : onCardMuted,
                                                   fontWeight: widget.paper == key ? FontWeight.w700 : FontWeight.w500,
                                                 ),
@@ -1860,7 +1863,7 @@ class _ReflowViewState extends State<_ReflowView> {
                                             decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(8)),
                                             child: Text(
                                               '${widget.notes}',
-                                              style: PType.labelSm.copyWith(fontSize: 9, color: dark ? Colors.black : Colors.white, fontWeight: FontWeight.w700),
+                                              style: PType.labelSm.copyWith(color: dark ? Colors.black : Colors.white, fontWeight: FontWeight.w700),
                                             ),
                                           ),
                                         ],

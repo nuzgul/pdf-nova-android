@@ -399,7 +399,8 @@ class PdfNovaFilterChip extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           // One surface with the cards (white, hairline, soft lift); the chosen one filled with the primary.
-          decoration: selected ? BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.bloom(c)) : PdfNovaSurface.of(c, radius: PRadius.pill),
+          // Selected: red fill with the normal surface lift, no red glow (restrained depth, premium-ui B5).
+          decoration: selected ? BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill), boxShadow: PShadow.card(c)) : PdfNovaSurface.of(c, radius: PRadius.pill),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

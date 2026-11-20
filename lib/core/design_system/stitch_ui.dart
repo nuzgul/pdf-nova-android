@@ -140,7 +140,8 @@ class StitchBadge extends StatelessWidget {
   }
 }
 
-/// The Stitch switch: a 48 × 28 track (primary when on) with a 20 px white knob.
+/// The Stitch switch: a 48 × 28 track (primary when on) with a 20 px white knob. Off, the track carries a 2 px
+/// [PdfNovaColors.outline] edge (≥ 3:1 on the card; the bare track was 1.7:1); it answers in a 48 dp tall box.
 class StitchToggle extends StatelessWidget {
   const StitchToggle({super.key, required this.value, required this.onChanged, this.semanticLabel});
   final bool value;
@@ -160,15 +161,19 @@ class StitchToggle extends StatelessWidget {
         onTap: enabled ? () => onChanged!(!value) : null,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8), // 44 px touch height
+          padding: const EdgeInsets.symmetric(vertical: 10), // 48 dp touch height
           child: Opacity(
             opacity: enabled ? 1 : .45,
             child: AnimatedContainer(
               duration: PMotion.fast,
               width: 48,
               height: 28,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: value ? c.brandStrong : c.outlineVariant, borderRadius: BorderRadius.circular(PRadius.pill)),
+              padding: EdgeInsets.all(value ? 4 : 2), // + the 2 px edge when off: the knob keeps its place and size
+              decoration: BoxDecoration(
+                color: value ? c.brandStrong : c.outlineVariant,
+                borderRadius: BorderRadius.circular(PRadius.pill),
+                border: value ? null : Border.all(color: c.outline, width: 2),
+              ),
               child: AnimatedAlign(
                 duration: PMotion.fast,
                 curve: PMotion.curve,

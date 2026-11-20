@@ -455,7 +455,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                                           Expanded(
                                             child: Text(
                                               'p.$n',
-                                              style: PType.labelSm.copyWith(fontSize: 10, color: part == null ? c.textSecondary : color, fontWeight: FontWeight.w700),
+                                              style: PType.labelSm.copyWith(color: part == null ? c.textSecondary : color, fontWeight: FontWeight.w700),
                                             ),
                                           ),
                                           Container(

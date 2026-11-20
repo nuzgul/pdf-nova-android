@@ -301,7 +301,7 @@ class PdfNovaChoiceCard extends StatelessWidget {
                               decoration: BoxDecoration(color: selected ? c.brandStrong : c.brandTint, borderRadius: BorderRadius.circular(PRadius.pill)),
                               child: Text(
                                 badge!.toUpperCase(),
-                                style: PType.labelSm.copyWith(fontSize: 10, color: selected ? Colors.white : c.brandStrong, fontWeight: FontWeight.w700, letterSpacing: .4),
+                                style: PType.labelSm.copyWith(color: selected ? Colors.white : c.brandStrong, fontWeight: FontWeight.w700, letterSpacing: .4),
                               ),
                             ),
                         ],
@@ -534,7 +534,7 @@ class PdfNovaTierPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: PType.labelSm.copyWith(fontSize: 9.5, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: .6, color: pro ? Colors.white : c.successOn),
+        style: PType.labelSm.copyWith(height: 1.2, fontWeight: FontWeight.w800, letterSpacing: .6, color: pro ? Colors.white : c.successOn),
       ),
     );
   }

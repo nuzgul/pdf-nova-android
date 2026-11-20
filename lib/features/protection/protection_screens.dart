@@ -538,7 +538,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                                             decoration: BoxDecoration(color: badgeColor ?? c.surfaceContainer, borderRadius: BorderRadius.circular(4)),
                                             child: Text(
                                               badge.toUpperCase(),
-                                              style: PType.labelSm.copyWith(fontSize: 10, color: c.textPrimary, fontWeight: FontWeight.w700),
+                                              style: PType.labelSm.copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
                                             ),
                                           ),
                                       ],

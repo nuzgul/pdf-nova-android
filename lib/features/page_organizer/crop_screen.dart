@@ -716,7 +716,7 @@ class _CropCanvasState extends State<_CropCanvas> {
             decoration: BoxDecoration(color: color ?? c.brandStrong, borderRadius: BorderRadius.circular(4), boxShadow: PShadow.card(c)),
             child: Text(
               text,
-              style: PType.labelSm.copyWith(color: fg ?? Colors.white, fontWeight: FontWeight.w600, fontSize: 10),
+              style: PType.labelSm.copyWith(color: fg ?? Colors.white, fontWeight: FontWeight.w600),
             ),
           );
           return PinchZoomArea(

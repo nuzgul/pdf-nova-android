@@ -917,7 +917,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                               decoration: BoxDecoration(color: c.warningTint, borderRadius: BorderRadius.circular(4)),
                               child: Text(
                                 l.blankTag,
-                                style: PType.labelSm.copyWith(fontSize: 10, color: c.warningOn, fontWeight: FontWeight.w700),
+                                style: PType.labelSm.copyWith(color: c.warningOn, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),
@@ -1020,7 +1020,7 @@ class _RemoveBlankPagesScreenState extends ConsumerState<RemoveBlankPagesScreen>
                                       decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill)),
                                       child: Text(
                                         badge.toUpperCase(),
-                                        style: PType.labelSm.copyWith(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w700),
+                                        style: PType.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                                       ),
                                     ),
                                 ],
@@ -2167,7 +2167,7 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
                                         decoration: BoxDecoration(color: const Color(0xFF85F8C4).withValues(alpha: .7), borderRadius: BorderRadius.circular(4)),
                                         child: Text(
                                           badge,
-                                          style: PType.labelSm.copyWith(fontSize: 10, color: const Color(0xFF002114), fontWeight: FontWeight.w700),
+                                          style: PType.labelSm.copyWith(color: const Color(0xFF002114), fontWeight: FontWeight.w700),
                                         ),
                                       ),
                                   ],
@@ -4402,7 +4402,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                                       decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill)),
                                       child: Text(
                                         badge.toUpperCase(),
-                                        style: PType.labelSm.copyWith(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: .6),
+                                        style: PType.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: .6),
                                       ),
                                     ),
                                 ],

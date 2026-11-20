@@ -1239,7 +1239,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
-        child: Text(text, style: PType.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+        child: Text(text, style: PType.labelSm.copyWith(color: Colors.white)),
       ),
     ),
   );

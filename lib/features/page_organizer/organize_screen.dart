@@ -630,7 +630,7 @@ class _ReorderGrid extends StatelessWidget {
                               decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill)),
                               child: Text(
                                 l.organizeInsertPosition.toUpperCase(),
-                                style: PType.labelSm.copyWith(fontSize: 9, color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: .5),
+                                style: PType.labelSm.copyWith(color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: .5),
                               ),
                             ),
                           ],

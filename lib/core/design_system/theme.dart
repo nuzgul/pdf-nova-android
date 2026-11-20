@@ -141,7 +141,8 @@ ThemeData buildPdfNovaTheme(
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : c.card),
       trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? c.brandStrong : c.containerHigh),
-      trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      // Off: a 2 px outline edge so the track reads at 3:1+ on the card (the bare containerHigh track was 1.2:1).
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.transparent : c.outline),
     ),
     sliderTheme: SliderThemeData(activeTrackColor: c.brand, thumbColor: c.brand, inactiveTrackColor: c.containerHigh),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brand, linearTrackColor: c.containerHigh),

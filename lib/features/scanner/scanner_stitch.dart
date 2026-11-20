@@ -599,7 +599,7 @@ extension _StitchScanner on _ScannerScreenState {
                                                     child: Text(
                                                       t.toUpperCase(),
                                                       textAlign: TextAlign.center,
-                                                      style: PType.labelSm.copyWith(fontSize: 9, color: c.brandStrong, fontWeight: FontWeight.w700),
+                                                      style: PType.labelSm.copyWith(color: c.brandStrong, fontWeight: FontWeight.w700),
                                                     ),
                                                   ),
                                               ],
@@ -614,7 +614,7 @@ extension _StitchScanner on _ScannerScreenState {
                                                     margin: const EdgeInsets.symmetric(horizontal: 4),
                                                     alignment: Alignment.center,
                                                     decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(3)),
-                                                    child: Text(t, style: PType.labelSm.copyWith(fontSize: 9, color: c.textPrimary)),
+                                                    child: Text(t, style: PType.labelSm.copyWith(color: c.textPrimary)),
                                                   ),
                                               ],
                                             ),
@@ -839,7 +839,7 @@ extension _StitchScanner on _ScannerScreenState {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                 decoration: BoxDecoration(color: c.brandStrong, borderRadius: BorderRadius.circular(PRadius.pill)),
-                                child: Text(badge, style: PType.labelSm.copyWith(color: Colors.white, fontSize: 10)),
+                                child: Text(badge, style: PType.labelSm.copyWith(color: Colors.white)),
                               ),
                           ],
                         ),

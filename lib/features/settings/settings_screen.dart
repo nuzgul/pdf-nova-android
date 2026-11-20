@@ -770,7 +770,7 @@ class _MembershipCard extends StatelessWidget {
               maxLines: 2,
               minScale: .8,
               textAlign: TextAlign.center,
-              style: PType.labelSm.copyWith(fontSize: 10, letterSpacing: .5, color: c.textSecondary),
+              style: PType.labelSm.copyWith(letterSpacing: .5, color: c.textSecondary),
             ),
           ],
         ),

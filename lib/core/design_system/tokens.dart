@@ -89,11 +89,12 @@ class PdfNovaColors extends ThemeExtension<PdfNovaColors> {
   /// The accent as a text / icon colour: [brandStrong] in light, [brand] in dark (the dark [brandStrong] is a fill for
   /// white labels and read at 2.6–4:1 as text on the dark surfaces), its lightness moved just enough to reach 4.5:1 on
   /// every surface of the palette (some optional accents did not: round 23 audit). Computed once per palette.
-  Color get brandInk => _ink[this] ??= _readable(card.computeLuminance() < .2 ? brand : brandStrong, [canvas, card, container, containerHigh, surfaceContainer, pageBackdrop]);
+  Color get brandInk => _ink[this] ??= readable(card.computeLuminance() < .2 ? brand : brandStrong, [canvas, card, container, containerHigh, surfaceContainer, pageBackdrop]);
 
   static final _ink = Expando<Color>();
 
-  static Color _readable(Color color, List<Color> surfaces) {
+  /// [color] with its lightness moved just enough to reach 4.5:1 on every one of [surfaces] (lighter on dark ones).
+  static Color readable(Color color, List<Color> surfaces) {
     double ratio(Color a, Color b) {
       final la = a.computeLuminance(), lb = b.computeLuminance();
       return (math.max(la, lb) + .05) / (math.min(la, lb) + .05);
@@ -467,7 +468,8 @@ abstract final class PType {
   static const labelMd = TextStyle(fontFamily: family, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500, letterSpacing: 0.13);
   static const labelSm = TextStyle(fontFamily: family, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w500, letterSpacing: 0.22);
   static const sectionHeader = TextStyle(fontFamily: family, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w600, letterSpacing: 0.55);
-  static const micro = TextStyle(fontFamily: family, fontSize: 10, height: 12 / 10, fontWeight: FontWeight.w600, letterSpacing: 0.4);
+  // Floor: no interface text under 11 px (premium-ui B4).
+  static const micro = TextStyle(fontFamily: family, fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w600, letterSpacing: 0.4);
   static const metric = TextStyle(fontFamily: family, fontWeight: FontWeight.w700, fontFeatures: _tnum);
 }
 

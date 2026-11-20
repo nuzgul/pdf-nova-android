@@ -496,7 +496,7 @@ class PdfNovaThumbPlaceholder extends StatelessWidget {
           Positioned(
             right: 0,
             bottom: 0,
-            child: Text(label, style: PType.micro.copyWith(color: c.brand, fontSize: 9)),
+            child: Text(label, style: PType.micro.copyWith(color: c.brand)),
           ),
         ],
       ),

@@ -500,7 +500,7 @@ class _ToolTile extends ConsumerWidget {
                         decoration: BoxDecoration(color: c.successTint, borderRadius: BorderRadius.circular(PRadius.pill)),
                         child: Text(
                           l.badgeNew.toUpperCase(),
-                          style: PType.labelSm.copyWith(fontSize: 10, height: 1.1, fontWeight: FontWeight.w700, color: c.successOn),
+                          style: PType.labelSm.copyWith(height: 1.1, fontWeight: FontWeight.w700, color: c.successOn),
                         ),
                       ),
                     ),
