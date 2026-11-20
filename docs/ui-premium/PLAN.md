@@ -26,7 +26,7 @@ layer light vs dark, skeleton hidden at 100 ms / shown at 400 ms, barFill alpha)
 Verify: viewer tests `round19_test`, `round3_test`, `large_pdf_viewer_test`; home / files tests that touch loading;
 viewer render before / after (`R5SNAP_ONLY=viewer R5SNAP_H=844`). Device: ghosting on a real phone → pending list.
 
-## Later batches (need the owner's OK before starting)
+## Later batches — done 2026-11-20 (owner: "finish everything"), see PROGRESS
 - **B3 Reading view brand** (A8): dark-paper reading view takes its accent from the user's accent (dark palette, made
   readable on the paper) instead of fixed lavender. Touches a Stitch-approved look → owner's OK.
 - **B4 Minimum text 11 px** (A9): 29 badge / micro labels at 9–10 px raised to `PType.labelSm` (11 px) where they fit;

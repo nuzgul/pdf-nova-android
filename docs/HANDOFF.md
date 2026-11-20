@@ -6,20 +6,18 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
-**Premium UI round 2 (2026-11-20, owner: "finish everything", device checks on the Redmi, not the S24; branch
-`claude/premium-ui-mobile` commit c690b42, NOT merged — paused at the usage limit).** S3: the viewer name + "x / n" block is
+**Premium UI round 2 (2026-11-20, owner: "finish everything"; merged to master and pushed; device check done on the
+emulator on the owner's "Use emulator" — the Redmi was not connected; results `docs/ui-premium/PROGRESS.md`).** The emulator
+run found and fixed four more defects: a 95 % reading-view bottom bar, red fill used as text on dark panels, 90-92 % editor
+pills over the page, and solid tags with white labels on light fills in dark (AI Copilot 1.6:1). S3: the viewer name + "x / n" block is
 the Go to page button (72 dp target, no visual change). B3: reading view on dark paper uses the user accent made
 readable (`PdfNovaColors.readable`, was fixed lavender). B4: no interface text under 11 px (`PType.micro` 11 px, 18
 overrides removed; PDF template output untouched). B5: no red glow on selected filter chips. B6: off switches
 (StitchToggle + themed Switch) get a 2 px `outline` edge (1.7:1 → 4.5:1) and a 48 dp touch box. Tests: analyze clean;
 full suite 1,448 passed / 68 skipped / 0 failed (worktree with `test_assets` linked); perf 7/7; `premium_ui_mobile_test` 13/13.
 QA APK build was started in the worktree (`build/app/outputs/flutter-apk/app-qa-release.apk`; log in the session scratchpad).
-**When the owner says proceed:** (1) if the APK is missing, rebuild with the QA command below in the worktree (ignored
-build files were copied there: config/, android/key.properties, gradle wrapper); (2) install on the Redmi `9dabaeae`
-with `tool/perf/install_apk.sh <apk> 9dabaeae` (no PDF NOVA app is on it now; QA flavor only); (3) check: viewer dock +
-scrubber opaque over pages (light/dark), tapping the name block opens Go to page, Settings off switches show their edge,
-dark-mode press layer, 11 px badges (tools list NEW, Pro pill); (4) record results in `docs/ui-premium/PROGRESS.md`;
-(5) merge to master (ff after rebasing on origin/master) and push — the owner already asked for both.
+Open: a Redmi / S24 pass of the same checks (the emulator stands in for now); the 11 px badges in tool screens were only
+checked in host renders. QA APK `dist/PDF-NOVA-1.0.0-qa-arm64-premium-ui.apk` in the worktree (not on any phone).
 
 **Premium UI skill round (2026-11-20; branch `claude/premium-ui-mobile`, merged to master 2026-11-20 on the owner's "Yes, full suite + merge"; `docs/ui-premium/` AUDIT, PLAN,
 PROGRESS, before / after renders).** The global `premium-ui` skill (v2.3.0) applied to the mobile app; the design was
