@@ -6,6 +6,16 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**"Make it expensive" run (2026-11-20; branch `claude/premium-ui-expensive`, NOT merged or pushed — the owner sees the
+screenshots first; audit `docs/ui-premium/AUDIT-expensive-2026-11-20.md`).** Fixed: haptics only on switch flips and real
+successes (not every tap); programmatic scrolls jump under reduced motion (`PMotion.scroll`). B6 (1.3 % press overshoot vs
+"no overshoot") left for the owner. **When the owner says proceed:** start the emulator `Paperly_API35` and leave it
+running; install `dist/PDF-NOVA-1.0.0-qa-arm64-expensive.apk` from the worktree (QA id only); run
+`tool/ui/capture_expensive.sh docs/ui-premium/expensive/after` and `tool/ui/record_expensive.sh docs/ui-premium/expensive/after`
+(fresh boot = same data as "before"); copy both folders to `C:\claude\RANDOM\premium-ui-tests\pdfnova-mobile-expensive\`;
+run the full suite (link `test_assets` first, remove the link after: engineering notes); record outcomes with `library.py
+record`; report to the skill-maintenance session (local_f144735f…).
+
 **Premium UI round 2 (2026-11-20, owner: "finish everything"; merged to master and pushed; device check done on the
 emulator on the owner's "Use emulator" — the Redmi was not connected; results `docs/ui-premium/PROGRESS.md`).** The emulator
 run found and fixed four more defects: a 95 % reading-view bottom bar, red fill used as text on dark panels, 90-92 % editor
