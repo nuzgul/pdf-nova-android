@@ -106,3 +106,7 @@ fill (rule V11's fallback); iOS keeps the frosted glass (`lib/app/shell.dart`, g
 
 The round 23 session's release-gate phone step was also on the Redmi that morning, so single runs may overlap; the
 blur-on vs blur-off comparison was made inside one run, and "before" repeated in three runs (22.6–23.3 ms).
+
+On the phone (2026-11-20, `dock_opaque_rest_and_scrolled.jpg`, `dock_opaque_zoom.jpg`): the opaque dock reads cleanly at
+rest; with text scrolled under it the 94 % fill lets that text ghost faintly behind the labels (labels stay readable).
+Open choice: 98 % would hide the ghosting at no cost.
