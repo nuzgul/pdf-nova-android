@@ -446,6 +446,14 @@ abstract final class PMotion {
 
   /// Reduced motion (Android "Remove animations"): the animation becomes instant.
   static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
+
+  /// A programmatic scroll (jump to a match, a section, a page): glides, or jumps under reduced motion — scrolling is
+  /// motion too. [ScrollPosition.animateTo] refuses a zero duration, hence the jump.
+  static Future<void> scroll(BuildContext context, ScrollPosition p, double to, {Duration duration = base, Curve curve = Curves.easeOutCubic}) {
+    if (!MediaQuery.disableAnimationsOf(context)) return p.animateTo(to, duration: duration, curve: curve);
+    p.jumpTo(to);
+    return Future.value();
+  }
 }
 
 /// Type scale (Inter). Negative tracking ≥16px, positive on micro labels, per spec.

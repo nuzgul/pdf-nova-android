@@ -186,7 +186,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 
   Future<void> _goTo(int page) async {
     if (!_controller.isReady) return;
-    await _controller.goToPage(pageNumber: page.clamp(1, _pageCount), anchor: PdfPageAnchor.top);
+    await _controller.goToPage(pageNumber: page.clamp(1, _pageCount), anchor: PdfPageAnchor.top, duration: PMotion.of(context, const Duration(milliseconds: 200)));
   }
 
   Future<void> _jumpToPageDialog() async {

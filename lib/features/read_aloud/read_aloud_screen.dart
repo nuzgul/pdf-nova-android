@@ -576,7 +576,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     if (_autoScroll && _playing) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _currentKey.currentContext;
-        if (ctx != null && mounted) Scrollable.ensureVisible(ctx, duration: PMotion.base, alignment: .3);
+        if (ctx != null && mounted) Scrollable.ensureVisible(ctx, duration: PMotion.of(ctx, PMotion.base), alignment: .3);
       });
     }
     final rateLabel = '${'$rate'.replaceAll('.0', '')}×';

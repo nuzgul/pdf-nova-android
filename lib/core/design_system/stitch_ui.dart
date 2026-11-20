@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'clamped_description.dart';
 import 'fit_text.dart';
@@ -158,7 +159,12 @@ class StitchToggle extends StatelessWidget {
       label: semanticLabel,
       button: true,
       child: GestureDetector(
-        onTap: enabled ? () => onChanged!(!value) : null,
+        onTap: enabled
+            ? () {
+                HapticFeedback.selectionClick(); // a state change: felt in the same frame the knob starts to move
+                onChanged!(!value);
+              }
+            : null,
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10), // 48 dp touch height

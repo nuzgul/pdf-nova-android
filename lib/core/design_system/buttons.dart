@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
 
 import 'fit_text.dart';
 import 'tokens.dart';
@@ -53,12 +52,9 @@ class _PressableState extends State<Pressable> with SingleTickerProviderStateMix
           type: MaterialType.transparency,
           child: InkWell(
             borderRadius: widget.borderRadius,
-            onTap: widget.onTap == null
-                ? null
-                : () {
-                    HapticFeedback.selectionClick();
-                    widget.onTap!();
-                  },
+            // No haptic on an ordinary tap: the platform click and the press motion answer it. Haptics are kept for the few
+            // moments that matter (a switch flips, a job really finished: StitchToggle, PdfNovaSuccessMark).
+            onTap: widget.onTap,
             onLongPress: widget.onLongPress,
             onHighlightChanged: _press,
             // An 8 % layer of the text colour while pressed (an opaque child hides the InkWell's own highlight): it

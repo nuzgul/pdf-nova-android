@@ -4485,7 +4485,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
                       // Step through the matches one by one: current-match scope, preview in view.
                       setState(() => _scope = _ReplaceScope.current);
                       final ctx = _previewKey.currentContext;
-                      if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.base);
+                      if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.of(ctx, PMotion.base));
                     },
             ),
             confirm: _scope == _ReplaceScope.current

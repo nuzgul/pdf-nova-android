@@ -299,7 +299,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
                     },
                     itemBuilder: (_, n) => GestureDetector(
                       key: ValueKey(pages[n].id),
-                      onTap: () => _pager.animateToPage(n, duration: PMotion.base, curve: PMotion.curve),
+                      onTap: () => MediaQuery.disableAnimationsOf(context) ? _pager.jumpToPage(n) : _pager.animateToPage(n, duration: PMotion.base, curve: PMotion.curve),
                       child: Container(
                         width: 44,
                         margin: const EdgeInsetsDirectional.only(end: 8),

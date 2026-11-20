@@ -215,7 +215,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     if (_view != _View.list) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _pageKeys[page]?.currentContext;
-      if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.base, alignment: .05);
+      if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.of(ctx, PMotion.base), alignment: .05);
     });
   }
 
@@ -228,7 +228,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     });
     _goTo(flat[next].page);
     final ctx = _viewerKey.currentContext;
-    if (ctx != null && _view != _View.list) Scrollable.ensureVisible(ctx, duration: PMotion.base, alignment: .02);
+    if (ctx != null && _view != _View.list) Scrollable.ensureVisible(ctx, duration: PMotion.of(ctx, PMotion.base), alignment: .02);
   }
 
   String _report(List<_PageDiff> result) {

@@ -462,7 +462,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
     if (p == null || !p.hasContentDimensions) return;
     final next = _nextSection(p);
     final to = next != null && next > p.pixels + 24 ? next : p.pixels + p.viewportDimension * .7;
-    p.animateTo(math.min(to, p.maxScrollExtent), duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
+    PMotion.scroll(context, p, math.min(to, p.maxScrollExtent), duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
   }
 
   /// The scroll offset that brings the next section to the top of the view (8 dp of the one before stay visible):

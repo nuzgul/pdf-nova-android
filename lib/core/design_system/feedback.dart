@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/services.dart';
 
 import 'buttons.dart';
 import 'surfaces.dart';
@@ -280,6 +281,8 @@ class _PdfNovaSuccessMarkState extends State<PdfNovaSuccessMark> with SingleTick
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // The mark only appears once the job is really done: one haptic, in the frame the mark starts (or appears).
+    if (_draw.isDismissed) HapticFeedback.mediumImpact();
     if (MediaQuery.disableAnimationsOf(context)) {
       _draw.value = 1;
     } else if (_draw.isDismissed) {

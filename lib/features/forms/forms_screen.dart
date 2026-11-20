@@ -83,7 +83,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
   void _jumpToEmpty(List<FormFieldInfo> fields) {
     final next = fields.where((f) => !f.readOnly && !_filled(f)).firstOrNull;
     final ctx = next == null ? null : _keys[next.index]?.currentContext;
-    if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.base, alignment: .2);
+    if (ctx != null) Scrollable.ensureVisible(ctx, duration: PMotion.of(ctx, PMotion.base), alignment: .2);
   }
 
   /// Empty text fields whose name asks for a profile entry (or a date) get it; nothing else is touched.
