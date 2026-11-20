@@ -1398,7 +1398,9 @@ class _ReflowViewState extends State<_ReflowView> {
     final onCard = dark ? const Color(0xFFE6EDF3) : c.textPrimary;
     final onCardMuted = dark ? const Color(0xFFA5ADBB) : c.textSecondary;
     // The user's accent on every paper (was a fixed lavender on dark paper), lightened until it reads at 4.5:1 there.
-    final primary = dark ? PdfNovaColors.readable(c.brand, [card, low, mid, high]) : c.brandStrong;
+    final primary = dark ? PdfNovaColors.readable(c.brand, [card, low, mid, high]) : c.brandInk; // brandInk: brandStrong is a fill (3:1 as text on the dark theme's panels)
+    // Text on the paper itself (chapter header, drop cap): the accent made readable on the paper colour.
+    final paperAccent = PdfNovaColors.readable(primary, [paper.bg]);
     final progress = widget.count <= 1 ? 1.0 : (widget.page - 1) / (widget.count - 1);
     final shadowSm = [BoxShadow(color: Colors.black.withValues(alpha: .06), blurRadius: 3, offset: const Offset(0, 1))];
 
@@ -1715,7 +1717,7 @@ class _ReflowViewState extends State<_ReflowView> {
                                         widget.chapter!.toUpperCase(),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: PType.sectionHeader.copyWith(color: primary, letterSpacing: 1),
+                                        style: PType.sectionHeader.copyWith(color: paperAccent, letterSpacing: 1),
                                       ),
                                     ),
                                     if (_norm(widget.docName) != _norm(widget.chapter!)) ...[
@@ -1754,7 +1756,7 @@ class _ReflowViewState extends State<_ReflowView> {
                                         Padding(
                                           padding: const EdgeInsets.only(bottom: 24),
                                           child: dropCap && i == firstBody && para.length > 1 && RegExp(r'^\p{L}', unicode: true).hasMatch(para) && !RegExp('[؀-ۿ]').hasMatch(para)
-                                              ? _DropCapParagraph(text: para.trim(), style: body, capColor: primary)
+                                              ? _DropCapParagraph(text: para.trim(), style: body, capColor: paperAccent)
                                               : Text(para.trim(), style: body, textAlign: TextAlign.justify),
                                         ),
                                   ],
@@ -1777,7 +1779,7 @@ class _ReflowViewState extends State<_ReflowView> {
                           key: const Key('readingDock'),
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: card.withValues(alpha: .95),
+                            color: card.withValues(alpha: .98), // the text scrolls under it: 98 % like PdfNovaColors.barFill (95 % ghosted)
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .14), blurRadius: 24, offset: const Offset(0, 8))],
                           ),
