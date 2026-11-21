@@ -196,6 +196,18 @@ void main() {
     expect(inkIn(at, page.lines[2].box).length, greaterThan(40), reason: 'untouched recognised lines are left as scanned');
   });
 
+  test('a recognised line retyped with characters no face can write: Save refuses instead of dropping the edit', () async {
+    // Audit 2026-11-21: only native lines were refused (F10); for a recognised line Save reported success, wrote
+    // nothing and the line left the search layer.
+    final path = await scan('unwritable', paper: 0xFFF1E7CF);
+    final page = (await recognise(path, FakeOcrEngine(boxes), EditableOcrCache()))[0]!;
+    final l = page.lines[1];
+    TextObjectEdit edit(String? text) => TextObjectEdit(page: 0, index: -(l.order + 1), original: l.box, originalText: l.text, style: const SourceTextStyle(), ocr: l, text: text);
+    await expectLater(applyEdits(path, [edit('\u{13000}\u{13001}')]), throwsA(isA<PdfNovaFailure>()), reason: 'Egyptian hieroglyphs are in no bundled face');
+    // An inspector closed without a change is not a failed edit.
+    await applyEdits(path, [edit(null)]);
+  });
+
   test('an edited Arabic line reads back whole from its search layer (phone, 2026-10-29: و and م were lost)', () async {
     const lines = <SourceLine>[(text: 'فاتورة رقم 4821', size: 18, bold: false, serif: false, argb: 0xFF111111, arabic: true)];
     final pdf = await sourcePdf(lines: lines);

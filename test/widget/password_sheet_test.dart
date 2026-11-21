@@ -38,6 +38,11 @@ void main() {
       ),
     );
     await t.tap(find.text('open'));
+    // The sheet opens once PDFium has refused the empty password (a real open on its worker).
+    for (var i = 0; i < 50 && find.byType(TextField).evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump();
+    }
     await t.pumpAndSettle();
 
     Future<void> submit(String text) async {
@@ -58,5 +63,33 @@ void main() {
     await submit('right');
     await t.pumpAndSettle();
     expect(result, 'right');
+  }, skip: !File('build/native_assets/windows/pdfium.dll').existsSync());
+
+  testWidgets('only an owner password (restrictions, no open password): nothing is asked', (t) async {
+    // Audit 2026-11-21: the library marks such a file as encrypted, and the sheet refuses an empty password, so the
+    // viewer and every tool were closed to it.
+    final ownerOnly = '${File(path).parent.path}/owner_only.pdf';
+    await t.runAsync(() async {
+      final doc = pw.Document()..addPage(pw.Page(pageFormat: PdfPageFormat.a4, build: (_) => pw.Text('statement')));
+      await File(ownerOnly).writeAsBytes(await protectPdf(await doc.save(), userPassword: '', ownerPassword: 'bank', allowCopy: false));
+    });
+    String? result = 'unset';
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildPdfNovaTheme(Brightness.light),
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(onPressed: () async => result = await askPdfPassword(context, ownerOnly), child: const Text('open')),
+        ),
+      ),
+    );
+    await t.tap(find.text('open'));
+    for (var i = 0; i < 50 && result == 'unset'; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await t.pump();
+    }
+    expect(find.byType(TextField), findsNothing, reason: 'no password sheet');
+    expect(result, '', reason: 'opens with the empty password');
   }, skip: !File('build/native_assets/windows/pdfium.dll').existsSync());
 }

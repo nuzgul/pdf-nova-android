@@ -1070,8 +1070,10 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
               progress.indeterminate(l.processingSaving);
               final flatten = widget.mode == EditorMode.annotate && _flatten;
               // Recognised lines left as they were go into the saved file as its OCR layer (round 18: reopens editable).
-              final edited = {for (final e in _history.items.whereType<TextObjectEdit>()) (e.page, e.index)};
-              final ocrEditedPages = {for (final e in _history.items.whereType<TextObjectEdit>()) if (e.ocr != null) e.page};
+              // Only edits that change something: a line opened and applied unchanged stays in the layer (it used to
+              // leave the saved file's search text, audit 2026-11-21) and does not force its page to be rewritten.
+              final edited = {for (final e in _history.items.whereType<TextObjectEdit>()) if (e.changed) (e.page, e.index)};
+              final ocrEditedPages = {for (final e in _history.items.whereType<TextObjectEdit>()) if (e.ocr != null && e.changed) e.page};
               final ocrLayer = {
                 for (final MapEntry(key: pg, value: list) in _existing.entries)
                   if (list.any((t) => t.ocr != null) && (_ocrRead.contains(pg) || ocrEditedPages.contains(pg)))

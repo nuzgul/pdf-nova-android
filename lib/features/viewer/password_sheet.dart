@@ -7,11 +7,30 @@ import '../../core/utilities/l10n_x.dart';
 
 /// Asks for a PDF password and verifies it with PDFium before returning it. The password lives only in
 /// memory for the current screen; it is never stored or logged. No guessing/bypass is attempted.
-Future<String?> askPdfPassword(BuildContext context, String path, {String? title}) {
+Future<String?> askPdfPassword(BuildContext context, String path, {String? title}) async {
+  // Only an owner password (copying / printing restricted: bank statements, e-books): the file opens without one,
+  // so there is nothing to ask. The library marks such a file as encrypted, and the sheet refuses an empty
+  // password, so it could not be opened anywhere (audit 2026-11-21).
+  if (await opensWithoutPassword(path)) return '';
+  if (!context.mounted) return null;
   return showPdfNovaSheet<String>(
     context,
     builder: (_) => _PasswordSheet(path: path, title: title),
   );
+}
+
+/// Whether PDFium opens [path] with the empty user password. False for a file that needs one and for an unreadable
+/// file (the sheet then says which).
+Future<bool> opensWithoutPassword(String path) async {
+  PdfDocument? doc;
+  try {
+    doc = await PdfDocument.openFile(path, passwordProvider: () => null, firstAttemptByEmptyPassword: true);
+    return true;
+  } catch (_) {
+    return false;
+  } finally {
+    await doc?.dispose();
+  }
 }
 
 class _PasswordSheet extends StatefulWidget {

@@ -78,6 +78,15 @@ void main() {
     await t.pump();
     expect(lock.prompts, 2, reason: 'away longer than the grace period: asked again');
     expect(find.text('My documents').hitTestable(), findsOneWidget, reason: 'the fake check passed');
+
+    // Audit 2026-11-21: the notification shade or a permission dialog (inactive → resumed, never hidden) read the
+    // previous trip's time away and locked again, every time.
+    _lifecycle(t, AppLifecycleState.inactive);
+    _lifecycle(t, AppLifecycleState.resumed);
+    await t.pump();
+    await t.pump();
+    expect(lock.prompts, 2, reason: 'not away at all: no new prompt');
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a cancelled prompt does not come straight back; the lock screen waits for Unlock', (t) async {

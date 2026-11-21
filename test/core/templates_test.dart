@@ -126,6 +126,29 @@ void main() {
     expect(text, contains(r'$6,048.00'));
   });
 
+  test('amounts typed with a decimal comma mean the same in the editor and in the PDF', () async {
+    // Audit 2026-11-21: the PDF dropped commas ("19,99" → 1999, tax "8,5" → 85 %) while the editor's totals were right.
+    expect(parseAmount('19,99'), 19.99);
+    expect(parseAmount('8,5'), 8.5);
+    expect(parseAmount('1.234,50'), 1234.5);
+    expect(parseAmount('1 234,50 €'), 1234.5);
+    expect(parseAmount('1,234.50'), 1234.5);
+    expect(parseAmount(r'$1,234'), 1234);
+    expect(parseAmount('1,234,567'), 1234567);
+    expect(parseAmount('19.99'), 19.99);
+    expect(parseAmount('0.125'), .125);
+    expect(parseAmount('-12,5'), -12.5);
+    expect(parseAmount('4'), 4);
+    expect(parseAmount(''), isNull);
+    expect(parseAmount('n/a'), isNull);
+    final en = lookupAppLocalizations(const Locale('en'));
+    final values = {...templateSamples[TemplateCategory.invoice]!, 'items': 'Consulting | 2 | 19,99', 'taxRate': '8,5'};
+    final text = await _text(await renderTemplatePdf(const DocTemplate(TemplateCategory.invoice, TemplateStyle.classic), values, templateLabels(en, const [])));
+    expect(text, contains(r'$39.98'), reason: '2 × 19.99');
+    expect(text, contains(r'$3.40'), reason: '8.5 % tax');
+    expect(text, contains(r'$43.38'));
+  });
+
   test('Arabic: headings are translated in the PDF', () async {
     final ar = lookupAppLocalizations(const Locale('ar'));
     final values = {...templateSamples[TemplateCategory.letter]!, 'subject': 'طلب وظيفة'};

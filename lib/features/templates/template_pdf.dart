@@ -771,7 +771,7 @@ class _TemplateDoc {
     child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: children),
   );
 
-  static double? _num(String s) => double.tryParse(s.replaceAll(RegExp(r'[^0-9.,-]'), '').replaceAll(',', ''));
+  static double? _num(String s) => parseAmount(s);
 
   String _money(double n) {
     final cur = val('currency');

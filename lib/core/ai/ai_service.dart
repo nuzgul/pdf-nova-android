@@ -181,9 +181,15 @@ class CloudAiProvider implements AiProvider {
     return out;
   }
 
+  /// A summary or a task list reads the document in at most about [summaryParts] requests; a longer one is sampled
+  /// evenly ([coverPassages]) like study material. One request per [maxChars] without end could never finish: release
+  /// builds send 9,000 characters per request and the backend allows 30 requests an hour, so a document over ~270,000
+  /// characters failed at request 31 and left no AI for the hour (audit 2026-11-21).
+  static const summaryParts = 12;
+
   @override
   Future<DocumentSummary> summarize(AiCorpus corpus, {int doc = 0, required String locale}) async {
-    final ps = corpus.passages.where((p) => p.doc == doc).toList();
+    final ps = coverPassages(corpus.passages.where((p) => p.doc == doc).toList(), maxChars * summaryParts);
     final local = DocumentAnalyzer(corpus, doc: doc);
     final (hint, _) = local.classify();
     final groups = _groups(ps);
@@ -215,7 +221,7 @@ class CloudAiProvider implements AiProvider {
 
   @override
   Future<List<DocumentTask>> extractTasks(AiCorpus corpus, {int doc = 0, required String locale}) async {
-    final ps = corpus.passages.where((p) => p.doc == doc).toList();
+    final ps = coverPassages(corpus.passages.where((p) => p.doc == doc).toList(), maxChars * summaryParts);
     final out = <DocumentTask>[];
     final seen = <String>{};
     for (final g in _groups(ps)) {

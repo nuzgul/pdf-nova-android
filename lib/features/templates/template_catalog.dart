@@ -354,3 +354,29 @@ Map<String, String> templateLabels(AppLocalizations l, List<String> weekdays) =>
   'preparedFor': l.tplPreparedFor,
   'days': weekdays.join(','),
 };
+
+/// A typed amount in either notation: "19,99", "1 234,50", "1.234,50" (decimal comma) and "19.99", "1,234.50"
+/// (decimal point); null when it holds no number. With both marks the last one is the decimal mark; a mark that
+/// repeats groups thousands; a lone comma followed by exactly three digits groups thousands ("1,234"); any other lone
+/// mark is the decimal mark. One parser for the editor's totals and the exported PDF: they used to disagree, and the
+/// PDF read "19,99" as 1999 (audit 2026-11-21).
+double? parseAmount(String raw) {
+  var s = raw.replaceAll(RegExp('[^0-9.,-]'), '');
+  if (!s.contains(RegExp('[0-9]')) || s.lastIndexOf('-') > 0) return null;
+  final negative = s.startsWith('-');
+  if (negative) s = s.substring(1);
+  final dot = s.lastIndexOf('.'), comma = s.lastIndexOf(',');
+  var decimalAt = -1;
+  if (dot >= 0 && comma >= 0) {
+    decimalAt = dot > comma ? dot : comma;
+  } else if (dot >= 0 || comma >= 0) {
+    final at = dot >= 0 ? dot : comma;
+    final repeats = s.indexOf(s[at]) != at;
+    final thousands = comma >= 0 && s.length - at - 1 == 3 && at > 0;
+    if (!repeats && !thousands) decimalAt = at;
+  }
+  final whole = (decimalAt < 0 ? s : s.substring(0, decimalAt)).replaceAll(RegExp('[.,]'), '');
+  final fraction = decimalAt < 0 ? '' : s.substring(decimalAt + 1);
+  final v = double.tryParse('${whole.isEmpty ? '0' : whole}.${fraction.isEmpty ? '0' : fraction}');
+  return v == null ? null : (negative ? -v : v);
+}

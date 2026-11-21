@@ -58,10 +58,16 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
         }
         if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.resumed:
-        final wall = _leftAt == null ? Duration.zero : DateTime.now().difference(_leftAt!);
-        final away = wall > _away.elapsed ? wall : _away.elapsed; // the stopwatch stops in deep sleep, the wall clock doesn't
+        // Only a real trip away counts (hidden / paused started both clocks). A mere inactive → resumed (notification
+        // shade, permission dialog, the system prompt closing) must not read the previous trip's time and lock again.
+        final left = _leftAt != null;
+        final wall = left ? DateTime.now().difference(_leftAt!) : Duration.zero;
+        final ticked = left ? _away.elapsed : Duration.zero;
+        final away = wall > ticked ? wall : ticked; // the stopwatch stops in deep sleep, the wall clock doesn't
         _leftAt = null;
-        _away.stop();
+        _away
+          ..stop()
+          ..reset();
         final relock = wall.isNegative || away >= widget.grace;
         setState(() {
           _covered = false;
