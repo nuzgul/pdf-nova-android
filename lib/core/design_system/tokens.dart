@@ -427,10 +427,11 @@ abstract final class PMotion {
   static const spring = Curves.easeOutBack;
 
   // Premium motion standards (~/.claude/CLAUDE.md "Premium mobile UI standards", M1–M6 / N2).
-  /// M1: a pressed control sinks to 95 % in 100 ms, then springs back past 100 % once on release.
+  /// M1: a pressed control sinks to 95 % in 100 ms, then springs back to 100 % on release — critically damped, no
+  /// overshoot (premium-ui expensive mode B6, owner 2026-11-21: overshoot only after a flick).
   static const pressScale = 0.95;
   static const pressIn = Duration(milliseconds: 100);
-  static const pressSpring = SpringDescription(mass: 1, stiffness: 400, damping: 16); // ratio 0.4: one ~1.3 % overshoot, rests in ~0.5 s
+  static const pressSpring = SpringDescription(mass: 1, stiffness: 400, damping: 40); // ratio 1.0: no overshoot, rests in ~0.3 s (was 16: 1.3 % overshoot)
   /// M3: the digits of a changing number start 100 ms apart; each rolls in 350 ms.
   static const digitStagger = Duration(milliseconds: 100);
   static const digitRoll = Duration(milliseconds: 350);

@@ -19,7 +19,7 @@ double _scaleOf(WidgetTester t, Finder f) =>
 
 void main() {
   group('M1 press', () {
-    testWidgets('sinks to 95 % while held, overshoots once on release, rests at 100 %', (t) async {
+    testWidgets('sinks to 95 % while held, returns to 100 % on release without overshoot', (t) async {
       await t.pumpWidget(_app(PdfNovaPrimaryButton(label: 'Continue', expand: false, onPressed: () {})));
       final label = find.text('Continue');
       final g = await t.startGesture(t.getCenter(label));
@@ -32,8 +32,8 @@ void main() {
         await t.pump(const Duration(milliseconds: 16));
         peak = peak < _scaleOf(t, label) ? _scaleOf(t, label) : peak;
       }
-      expect(peak, greaterThan(1.005), reason: 'springs past 100 %');
-      expect(peak, lessThan(1.03), reason: 'one small overshoot');
+      expect(peak, lessThanOrEqualTo(1.001), reason: 'no overshoot after a plain press (expensive mode B6)');
+      expect(peak, greaterThan(.999), reason: 'back to full size');
       await t.pumpAndSettle();
       expect(_scaleOf(t, label), closeTo(1, .001));
     });

@@ -4,8 +4,8 @@ import 'package:flutter/physics.dart';
 import 'fit_text.dart';
 import 'tokens.dart';
 
-/// Premium press (M1): sinks to 95 % and darkens slightly while the finger is down, then springs back past 100 % once
-/// on release. With reduced motion only the darkening stays.
+/// Premium press (M1): sinks to 95 % and darkens slightly while the finger is down, then springs back to 100 % on release
+/// without overshoot ([PMotion.pressSpring]). With reduced motion only the darkening stays.
 class Pressable extends StatefulWidget {
   const Pressable({super.key, required this.child, this.onTap, this.onLongPress, this.borderRadius, this.semanticLabel});
   final Widget child;

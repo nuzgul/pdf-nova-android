@@ -10,10 +10,10 @@ gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/his
 "Yes, merge", not pushed; audit `docs/ui-premium/AUDIT-expensive-2026-11-20.md`).** Premium-ui 2.6.0 expensive mode, first real run:
 20 checks — 17 pass, 2 fixed (haptics only on switch flips and real successes, not every tap; programmatic scrolls jump
 under reduced motion via `PMotion.scroll`), 1 left for the owner (B6: the 1.3 % press release overshoot of M1 vs "no
-overshoot"; fix = `pressSpring` damping 16 → 40). Before / after: 12 emulator screenshots + 4 clips each in
+overshoot"; on 2026-11-21 the owner left it to me: applied, `pressSpring` damping 16 → 40, no overshoot, rests in ~0.3 s). Before / after: 12 emulator screenshots + 4 clips each in
 `docs/ui-premium/expensive/`, copied to `C:\claude\RANDOM\premium-ui-tests\pdfnova-mobile-expensive\`; pixel-identical
 except Home's auto-scrolling chip row (both fixes are non-visual). Scripts `tool/ui/capture_expensive.sh`,
-`record_expensive.sh`. Pending: B6 decision; real-phone feel of the haptics; push when the owner asks.
+`record_expensive.sh`. Pending: real-phone feel of the haptics and the new press return (phone not connectable 2026-11-21).
 
 **Premium UI round 2 (2026-11-20, owner: "finish everything"; merged to master and pushed; device check done on the
 emulator on the owner's "Use emulator" — the Redmi was not connected; results `docs/ui-premium/PROGRESS.md`).** The emulator

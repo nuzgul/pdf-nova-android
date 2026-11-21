@@ -23,7 +23,7 @@ Numbers that a still cannot show come from `test/widget/expensive_mode_test.dart
 | B3 | A released drag keeps its speed | UI-MOTION-025/011 | **pass** | Platform ballistic scroll physics; sheets dismiss with the fling velocity (see `drag.mp4`, `sheet.mp4`). |
 | B4 | Any movement can be grabbed mid-flight | UI-MOTION-017 | **pass** | Scroll flings and programmatic glides stop on touch; the discovery auto-scroll pauses on touch (`PdfNovaHScroll`); back gesture can be cancelled. |
 | B5 | Edges resist instead of stopping dead | UI-MOTION-026 | **pass** | Material 3 stretch overscroll on Android; 35 % pull resistance on the cloud list (M2). |
-| B6 | No overshoot except after a flick; durations by role | UI-MOTION-023 | **failed – not fixed (conflict)** | Durations follow role (`PMotion` fast 120 / base 220 / slow 360 / expand 350 / tab 200 / success 470 ms). But the press spring overshoots ~1.3 % on release (`tokens.dart:433`, `pressSpring` damping ratio 0.4) — the M1 recipe the owner approved on 2026-11-18 asks for exactly that overshoot. Left for the owner (see "For the owner"). |
+| B6 | No overshoot except after a flick; durations by role | UI-MOTION-023 | **fixed 2026-11-21** (owner: "do whatever u recommend") | Durations follow role (`PMotion` fast 120 / base 220 / slow 360 / expand 350 / tab 200 / success 470 ms). Press release spring `pressSpring` damping 16 → 40 (ratio 0.4 → 1.0): peak 1.013 → ≤ 1.001, rests in ~0.3 s (premium_motion_test). |
 | B7 | Expanding content pushes neighbours smoothly | UI-MOTION-015 | **pass** | M5 expand: 350 ms ease-out, neighbours follow (`PMotion.expand`). |
 | B8 | Only transform / opacity animate; loops bounded, stop off screen | UI-PERF-008/009 | **pass** | Press = `ScaleTransition`; ambient decor = cached layers under `Transform`, stops off screen / in background / on jank / with reduced motion (perf_budget_test); cues run 2–3 times then rest. Chip colour fades are small paint-only boxes. |
 | B9 | Reduced motion honoured, scrolling included | UI-WEB-002 | **fixed** | Before: 8 programmatic scrolls glided 200–520 ms with "Remove animations" on (viewer go-to-page 200 ms, scan-review pager, compare / forms / read-aloud / page-boxes `ensureVisible`, tool "more below" cue 520 ms). After: one helper `PMotion.scroll` (jump under reduced motion; `animateTo` refuses a zero duration) and `PMotion.of` on every site: 0 ms (test B9). AI screens (assistant, translate) are out of this round's scope and still glide 220–300 ms. |
@@ -34,7 +34,7 @@ Numbers that a still cannot show come from `test/widget/expensive_mode_test.dart
 | C5 | Going back restores the place | UI-NAV-015 | **pass** | Tabs are a `StatefulShellRoute.indexedStack` (scroll and filters kept); the viewer reopens on the last page read. |
 | C6 | Back closes the open overlay; focus returns | UI-WEB-004 | **pass** | Android Back closes sheets, menus, dialogs, search and the reading original-page view (`PopScope` in the viewer); focus return is not a touch concern. |
 
-Totals: 17 pass, 2 fixed (A5, B9), 1 failed – not fixed (B6, owner decision).
+Totals: 17 pass, 3 fixed (A5, B9; B6 on 2026-11-21 after the owner left the choice to me).
 
 ## For the owner
 - B6: keep the 1.3 % release overshoot on presses (M1, approved 2026-11-18) or switch to a critically damped return
