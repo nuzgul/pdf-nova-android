@@ -448,6 +448,10 @@ abstract final class PMotion {
   /// Reduced motion (Android "Remove animations"): the animation becomes instant.
   static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;
 
+  /// [AnimatedSize] under reduced motion: 1 ms, instant to the eye (a zero duration makes it resize inside its own
+  /// layout, a framework assertion).
+  static Duration size(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? const Duration(milliseconds: 1) : d;
+
   /// A programmatic scroll (jump to a match, a section, a page): glides, or jumps under reduced motion — scrolling is
   /// motion too. [ScrollPosition.animateTo] refuses a zero duration, hence the jump.
   static Future<void> scroll(BuildContext context, ScrollPosition p, double to, {Duration duration = base, Curve curve = Curves.easeOutCubic}) {

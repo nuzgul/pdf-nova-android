@@ -14625,3 +14625,4 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   feedback (first real mobile use) → branch `claude/premium-ui-mobile`, `docs/ui-premium/` (AUDIT, PLAN, PROGRESS,
   before / after renders); B1 foundation + B2 Home / Files / viewer done, not merged.
 - 2026-11-20/21: premium-ui follow-ups — "finish everything" (S3 + B3-B6), "use emulator" (device checks on the emulator; phone not connected), "make it expensive" via the skill session (before / after screenshots; owner: "Yes, run it now", "Vault closed, go", "finish ur work", "Yes, merge", "Yes, push"), "do whatever u recommand" (press overshoot removed), "update handoff" → consolidated premium-UI summary in HANDOFF.md.
+- 2026-11-21: `/premium-ui and expensive-mode-reference` → expensive-mode B9 completed: every movement animation and app-started scroll (AI assistant, translate, onboarding, editor zoom included) is instant under "Remove animations"; fades kept.

@@ -265,7 +265,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
   Offset? _down; // where the finger went down: an edit starts there, not where the gesture won its slop
   final _ownView = TransformationController();
   TransformationController get _vp => widget.viewport ?? _ownView;
-  late final _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 280))..addListener(_onAnim);
+  late final _anim = AnimationController(vsync: this)..addListener(_onAnim);
 
   PdfPage get _page => widget.doc.pages[widget.pageIndex];
   EditHistory get _h => widget.history;
@@ -300,7 +300,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       _vp.value = Matrix4.identity();
     } else if (old.focusId != widget.focusId) {
       _animFrom = _vp.value.clone();
-      _anim.forward(from: 0);
+      _anim
+        ..duration = PMotion.of(context, const Duration(milliseconds: 280)) // reduced motion: the zoom jumps
+        ..forward(from: 0);
     }
   }
 

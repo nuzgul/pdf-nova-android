@@ -1002,12 +1002,12 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     );
   }
 
-  static Widget _collapse(bool open, Widget child) => AnimatedSize(
-    duration: PMotion.base,
+  static Widget _collapse(bool open, Widget child) => Builder(builder: (context) => AnimatedSize(
+    duration: PMotion.size(context, PMotion.base),
     curve: PMotion.curve,
     alignment: Alignment.topCenter,
     child: open ? child : const SizedBox(width: double.infinity),
-  );
+  ));
 
   @override
   Widget build(BuildContext context) {
@@ -1183,7 +1183,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                               end: PSpace.md,
                               bottom: PSpace.md,
                               child: AnimatedSwitcher(
-                                duration: PMotion.base,
+                                duration: PMotion.of(context, PMotion.base),
                                 transitionBuilder: (child, a) => ScaleTransition(
                                   scale: a,
                                   child: FadeTransition(opacity: a, child: child),
@@ -1346,7 +1346,7 @@ class _EditorInfoBarState extends State<EditorInfoBar> with SingleTickerProvider
     }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: PMotion.base,
+      duration: PMotion.of(context, PMotion.base),
       curve: PMotion.curve,
       builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * -4), child: child)),
       child: Center(
@@ -1438,7 +1438,7 @@ class _ToolTabs extends StatelessWidget {
                     borderRadius: BorderRadius.circular(PRadius.input),
                     onTap: () => t == null ? onImage() : onTool(t),
                     child: AnimatedContainer(
-                      duration: PMotion.fast,
+                      duration: PMotion.of(context, PMotion.fast),
                       margin: const EdgeInsets.symmetric(vertical: 4),
                       padding: EdgeInsets.symmetric(horizontal: t == tool ? 12 : 14), // an icon alone: 48 dp wide
                       decoration: BoxDecoration(color: t == tool ? c.card : Colors.transparent, borderRadius: BorderRadius.circular(PRadius.input), boxShadow: t == tool ? PShadow.card(c) : null),
@@ -1590,7 +1590,7 @@ Widget colorSwatches(BuildContext context, int selected, ValueChanged<int> onPic
           child: Padding(
             padding: pad,
             child: AnimatedContainer(
-              duration: PMotion.fast,
+              duration: PMotion.of(context, PMotion.fast),
               width: dot,
               height: dot,
               decoration: BoxDecoration(

@@ -89,7 +89,7 @@ class PageTile extends StatelessWidget {
                         opacity: dimmed ? .35 : 1,
                         child: AnimatedRotation(
                           turns: quarterTurns / 4,
-                          duration: PMotion.base,
+                          duration: PMotion.of(context, PMotion.base),
                           child: PdfPageView(document: doc, pageNumber: page, maximumDpi: 60),
                         ),
                       ),

@@ -204,7 +204,7 @@ class SettingsScreen extends ConsumerWidget {
                         ],
                       ),
                       AnimatedSize(
-                        duration: PMotion.base,
+                        duration: PMotion.size(context, PMotion.base),
                         curve: PMotion.curve,
                         alignment: Alignment.topCenter,
                         child: s.themeMode == ThemeMode.light

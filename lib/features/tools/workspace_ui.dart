@@ -155,7 +155,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
           ),
           Flexible(
             child: AnimatedSize(
-              duration: const Duration(milliseconds: 300),
+              duration: PMotion.size(context, const Duration(milliseconds: 300)),
               child: small
                   ? const SizedBox.shrink()
                   : Padding(
@@ -179,7 +179,7 @@ class _PinchZoomHintState extends State<PinchZoomHint> with SingleTickerProvider
         padding: EdgeInsets.only(top: small ? 44 : 0),
         child: AnimatedAlign(
       alignment: small ? AlignmentDirectional.topEnd : Alignment.center,
-      duration: const Duration(milliseconds: 450),
+      duration: PMotion.of(context, const Duration(milliseconds: 450)),
       curve: Curves.easeInOutCubic,
       child: ConstrainedBox(
       key: const ValueKey('zoom-hint'),
@@ -557,7 +557,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
           highlightColor: Colors.white.withValues(alpha: .08),
           onTap: _tap,
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 320),
+            duration: PMotion.size(context, const Duration(milliseconds: 320)),
             curve: Curves.easeOutCubic,
             alignment: AlignmentDirectional.centerStart,
             child: Row(
@@ -605,7 +605,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
               bottom: 6,
               child: AnimatedAlign(
                 alignment: small ? AlignmentDirectional.centerEnd : AlignmentDirectional.center,
-                duration: const Duration(milliseconds: 320),
+                duration: PMotion.of(context, const Duration(milliseconds: 320)),
                 curve: Curves.easeOutCubic,
                 child: IgnorePointer(
                 ignoring: !_more,
@@ -614,7 +614,7 @@ class _MoreBelowHintState extends State<MoreBelowHint> with SingleTickerProvider
                   duration: const Duration(milliseconds: 260),
                   child: AnimatedScale(
                     scale: _more ? 1 : .85,
-                    duration: const Duration(milliseconds: 320),
+                    duration: PMotion.of(context, const Duration(milliseconds: 320)),
                     curve: Curves.easeOutCubic,
                     child: Semantics(
                     container: true,
@@ -759,7 +759,7 @@ class _SavedActionsPopupState extends State<SavedActionsPopup> {
     final c = context.pc;
     return AnimatedSlide(
       offset: _in ? Offset.zero : const Offset(0, .25),
-      duration: PMotion.base,
+      duration: PMotion.of(context, PMotion.base),
       curve: PMotion.curve,
       child: AnimatedOpacity(
         opacity: _in ? 1 : 0,

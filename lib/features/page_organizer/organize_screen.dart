@@ -477,7 +477,7 @@ class _ReorderGrid extends StatelessWidget {
                               )
                             : AnimatedRotation(
                                 turns: it.turns / 4,
-                                duration: PMotion.base,
+                                duration: PMotion.of(context, PMotion.base),
                                 child: DecoratedBox(
                                   decoration: const BoxDecoration(color: Colors.white),
                                   child: PdfPageView(document: src!, pageNumber: it.page, maximumDpi: 60),
@@ -607,7 +607,7 @@ class _ReorderGrid extends StatelessWidget {
                 children: [
                   Positioned.fill(
                     child: AnimatedContainer(
-                      duration: PMotion.fast,
+                      duration: PMotion.of(context, PMotion.fast),
                       padding: EdgeInsetsDirectional.only(start: candidates.isNotEmpty ? 6 : 0),
                       decoration: BoxDecoration(
                         border: candidates.isNotEmpty ? BorderDirectional(start: BorderSide(color: c.brandStrong, width: 3)) : null,

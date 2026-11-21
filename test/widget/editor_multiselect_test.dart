@@ -64,6 +64,9 @@ void main() {
     await t.pump();
     expect(canvas().selectedId, a.id);
     expect(find.byKey(const Key('focusBar')), findsOneWidget, reason: 'one shape: edited in focus as before');
+    // Reduced motion (the harness): the focus zoom on A is already complete, B is off screen; the user pinches back out.
+    canvas().viewport!.value = Matrix4.identity();
+    await t.pump();
     await t.longPressAt(onScreen(t, b.bounds.center));
     await t.pump();
     expect(canvas().group, {b.id});

@@ -369,7 +369,7 @@ class _TranslateScreenState extends ConsumerState<TranslateScreen> {
   /// Scrolls the result card (above the live preview) into view.
   void _showResult() => WidgetsBinding.instance.addPostFrameCallback((_) async {
     final ctx = _resultKey.currentContext;
-    if (ctx != null && ctx.mounted) await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), alignment: .05);
+    if (ctx != null && ctx.mounted) await Scrollable.ensureVisible(ctx, duration: PMotion.of(ctx, const Duration(milliseconds: 300)), alignment: .05);
   });
 
   Future<void> _translatePreview() async {

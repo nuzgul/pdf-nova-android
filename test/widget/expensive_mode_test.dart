@@ -103,4 +103,42 @@ void main() {
     await t.pumpAndSettle();
     expect(c.offset, 0);
   });
+
+  testWidgets('B9: under reduced motion movement is instant (switch knob, collapsing panel)', (t) async {
+    Future<(AlignmentGeometry, AlignmentGeometry)> flip({required bool reduce}) async {
+      var on = false;
+      await t.pumpWidget(const SizedBox()); // a fresh switch: no animation left from the previous case
+      await t.pumpWidget(_app(Center(child: StatefulBuilder(builder: (_, set) => StitchToggle(value: on, onChanged: (v) => set(() => on = v)))), reduce: reduce));
+      AlignmentGeometry knob() => t.widget<Align>(find.descendant(of: find.byType(AnimatedAlign), matching: find.byType(Align)).first).alignment;
+      await t.tap(find.byType(StitchToggle));
+      await t.pump(); // the tap frame
+      final first = knob();
+      await t.pumpAndSettle();
+      return (first, knob());
+    }
+
+    final still = await flip(reduce: true);
+    expect(still.$1, still.$2, reason: 'the knob is at its end in the tap frame');
+    final moving = await flip(reduce: false);
+    expect(moving.$1, isNot(moving.$2), reason: 'the knob glides when motion is allowed');
+
+    var open = true;
+    await t.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, set) => Column(
+            children: [
+              TextButton(onPressed: () => set(() => open = !open), child: const Text('fold')),
+              AnimatedSize(duration: PMotion.size(context, PMotion.base), child: open ? const SizedBox(height: 200) : const SizedBox(width: double.infinity)),
+            ],
+          ),
+        ),
+        reduce: true,
+      ),
+    );
+    await t.tap(find.text('fold'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 16));
+    expect(t.getSize(find.byType(AnimatedSize)).height, 0, reason: 'collapsed one frame after the tap');
+  });
 }

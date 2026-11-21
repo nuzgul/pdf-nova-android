@@ -105,7 +105,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               children: [
                 for (var i = 0; i < slides.length; i++)
                   AnimatedContainer(
-                    duration: PMotion.base,
+                    duration: PMotion.of(context, PMotion.base),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     width: i == _index ? 24 : 8,
                     height: 8,
@@ -118,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: PdfNovaPrimaryButton(
                 label: last ? l.onbGetStarted : l.commonNext,
                 trailing: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                onPressed: last ? _finish : () => _pages.nextPage(duration: PMotion.slow, curve: PMotion.curve),
+                onPressed: last ? _finish : () => MediaQuery.disableAnimationsOf(context) ? _pages.jumpToPage(_index + 1) : _pages.nextPage(duration: PMotion.slow, curve: PMotion.curve),
               ),
             ),
           ],

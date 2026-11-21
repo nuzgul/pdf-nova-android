@@ -222,7 +222,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
   }
 
   void _scrollDown() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: PMotion.base, curve: PMotion.curve);
+    if (mounted && _scroll.hasClients) PMotion.scroll(context, _scroll.position, _scroll.position.maxScrollExtent, curve: PMotion.curve);
   });
 
   String get _locale => Localizations.localeOf(context).languageCode;

@@ -171,7 +171,7 @@ class StitchToggle extends StatelessWidget {
           child: Opacity(
             opacity: enabled ? 1 : .45,
             child: AnimatedContainer(
-              duration: PMotion.fast,
+              duration: PMotion.of(context, PMotion.fast),
               width: 48,
               height: 28,
               padding: EdgeInsets.all(value ? 4 : 2), // + the 2 px edge when off: the knob keeps its place and size
@@ -181,7 +181,7 @@ class StitchToggle extends StatelessWidget {
                 border: value ? null : Border.all(color: c.outline, width: 2),
               ),
               child: AnimatedAlign(
-                duration: PMotion.fast,
+                duration: PMotion.of(context, PMotion.fast),
                 curve: PMotion.curve,
                 alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                 child: Container(

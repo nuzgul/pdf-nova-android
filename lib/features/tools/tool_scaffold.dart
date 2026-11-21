@@ -480,7 +480,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
         bottomNavigationBar: _phase == _Phase.configure && !_docFocus
             // Hidden until the first real change: the bar slides up and fades in (owner, round 9 #6).
             ? AnimatedSwitcher(
-                duration: PMotion.base,
+                duration: PMotion.of(context, PMotion.base),
                 switchInCurve: PMotion.curve,
                 switchOutCurve: PMotion.curve,
                 transitionBuilder: (child, a) => SizeTransition(

@@ -217,7 +217,7 @@ class _PdfNovaScrollCueState extends State<PdfNovaScrollCue> {
     _peeking = false;
     _autoPause();
     final to = (p.pixels + (forward ? 1 : -1) * p.viewportDimension * .75).clamp(p.minScrollExtent, p.maxScrollExtent);
-    p.animateTo(to, duration: MediaQuery.disableAnimationsOf(context) ? const Duration(milliseconds: 1) : PMotion.slow, curve: PMotion.curve);
+    PMotion.scroll(context, p, to, duration: PMotion.slow, curve: PMotion.curve);
   }
 
   @override
