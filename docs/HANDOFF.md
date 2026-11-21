@@ -21,8 +21,7 @@ system:
 - Feedback and motion: pressed layer = text colour 8 % (visible on dark); press returns to 100 % without overshoot
   (`pressSpring` critically damped, owner 2026-11-21); haptics only on switch flips and real successes (not every tap);
   under reduced motion every programmatic scroll and every movement animation is instant, fades kept (`PMotion.scroll`,
-  `PMotion.of`, `PMotion.size`; completed 2026-11-21, branch `claude/premium-ui-expensive-mode-decdb5`, NOT merged
-  yet); delayed list skeleton instead of a spinner flash;
+  `PMotion.of`, `PMotion.size`; completed 2026-11-21, merged to master and pushed, 52b2652); delayed list skeleton instead of a spinner flash;
   no red glow on selected chips; document rows show the date (meta on 2 lines).
 "Make it expensive" (premium-ui 2.6.0): 20 checks, all pass now; before / after emulator screenshots and clips in
 `docs/ui-premium/expensive/` (copy for the owner in `C:\claude\RANDOM\premium-ui-tests\pdfnova-mobile-expensive\`).
@@ -32,7 +31,7 @@ Tools: `tool/ui/capture_expensive.sh` / `record_expensive.sh` (same taps and dat
 `r5_snap_test` renders the viewer. Gotchas (engineering notes): a worktree lacks the git-ignored `test_assets/` and
 signing fixtures (link / copy, then remove the junction before deleting the worktree); `sed -i` rewrote CRLF files to LF.
 Not shipped to Play (no release build).
-**On "proceed":** (0) merge `claude/premium-ui-expensive-mode-decdb5` (B9 reduced-motion completion) to master on the owner's OK. (1) real-phone pass (Redmi `9dabaeae` or S24, QA flavor only): "Remove animations" on — switches, Organize rotate, editor zoom jump; haptics on a switch flip and on a
+**On "proceed":** (1) real-phone pass (Redmi `9dabaeae` or S24, QA flavor only): "Remove animations" on — switches, Organize rotate, editor zoom jump; haptics on a switch flip and on a
 finished export, the press return, the viewer dock over pages, Settings switches, 11 px badges in tool screens; the QA APK
 is `dist/PDF-NOVA-1.0.0-qa-arm64-expensive.apk` in the worktree `.claude/worktrees/lucid-euler-e45564` (on 2026-11-20 the
 Redmi had no PDF NOVA app installed). (2) That worktree holds copies of git-ignored build files (config/, android
