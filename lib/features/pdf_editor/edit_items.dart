@@ -440,6 +440,35 @@ class NoteItem extends EditItem {
 /// Opaque cover. [grain] adds scan-like luminance noise and [feather] (points) a soft edge fading out *beyond* the
 /// box, so the box itself always stays fully covered; either one writes the mask as an image instead of a vector
 /// rectangle. [strip] marks masks snapped to text lines (Whiteout → Text strip).
+/// Round 24: a picture already in the PDF (an image object, [index] on its page as PDFium lists it): moved / resized to
+/// [box], [deleted], or its pixels replaced by the picture at [replacement] (same place and size). Saved by the splice:
+/// the picture's own Do is taken out of the page's content and the picture drawn again from the SAME image data —
+/// nothing is decoded or encoded again unless it is replaced; nothing else on the page is written again.
+class ImageObjectEdit extends EditItem {
+  ImageObjectEdit({super.id, required super.page, required this.index, required this.original, Rect? box, this.deleted = false, this.replacement}) : box = box ?? original;
+  final int index;
+  final Rect original, box;
+  final bool deleted;
+  final String? replacement;
+  bool get changed => deleted || replacement != null || box != original;
+  @override
+  Rect get bounds => box;
+  @override
+  bool get canResize => true;
+  @override
+  bool get keepAspect => true;
+  ImageObjectEdit copy({Rect? box, bool? deleted, String? replacement}) =>
+      ImageObjectEdit(id: id, page: page, index: index, original: original, box: box ?? this.box, deleted: deleted ?? this.deleted, replacement: replacement ?? this.replacement);
+  @override
+  ImageObjectEdit moved(Offset d) => copy(box: box.shift(d));
+  @override
+  ImageObjectEdit resized(Rect r) => copy(box: r);
+
+  /// A picture of the document is not duplicated: the same edit.
+  @override
+  ImageObjectEdit cloned() => this;
+}
+
 class WhiteoutItem extends EditItem {
   WhiteoutItem({super.id, required super.page, required this.box, this.color = 0xFFFFFFFF, this.grain = false, this.feather = 0, this.strip = false});
   final Rect box;
@@ -1408,7 +1437,7 @@ Future<({Uint8List? pdf, Set<int> pages, Map<int, String> declined})> _spliceSav
   if (!r.ok) return no(r.declined);
   final bad = await _spliceCheck(path, data, overlay, r.pdf!, pages);
   if (bad != null) return no({bad.$1: bad.$2});
-  return (pdf: r.pdf, pages: {for (final p in pages) p.page}, declined: const {});
+  return (pdf: r.pdf, pages: {for (final p in pages) p.page}, declined: const <int, String>{});
 }
 
 /// The proof of a splice: on every spliced page PDFium reads exactly the page's own objects, less the ones taken out,
@@ -1470,6 +1499,9 @@ Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pd
     }
     images[i.id] = im;
   }
+  for (final i in items.whereType<ImageObjectEdit>().where((i) => i.replacement != null && !i.deleted)) {
+    images[i.id] = await decodeBgra(i.replacement!, 2000);
+  }
   for (final i in items.whereType<WhiteoutItem>().where((i) => i.textured)) {
     images[i.id] = whiteoutBitmap(i);
   }
@@ -1492,6 +1524,15 @@ Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pd
       ..arabicLayerFontBytes = arabicLayer;
     for (final pageIndex in pages) {
       e.withPage(pageIndex, (p) {
+        // -1. The page's own pictures (round 24): replaced / moved first, while the indices are the ones the editor read;
+        //     a deleted one is taken off last, found by its handle.
+        final pictures = [for (final i in newItems) if (i is ImageObjectEdit && i.page == pageIndex && i.changed) i];
+        final goneAt = [for (final i in pictures) if (i.deleted) p.objectAddress(i.index)];
+        for (final i in pictures.where((i) => !i.deleted)) {
+          final im = images[i.id];
+          if (im != null) p.replacePicture(i.index, im.bgra, im.w, im.h);
+          if (i.box != i.original) p.transformPicture(i.index, i.original, i.box);
+        }
         // 0. A page Edit Text read (its lines in [ocrLayer]): its old invisible layer goes; the editor's reading — the
         //    newest, e.g. after "Run OCR again" on a sideways scan whose layer an older build wrote across the lines —
         //    is written again below (round 18, phone: the old layer came back on reopening).
@@ -1503,6 +1544,9 @@ Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pd
         // 1. Existing objects: move, then replace, removals last.
         for (final (id, r) in _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList())) {
           if (!r.ok) failed.add(id);
+        }
+        for (final a in goneAt) {
+          p.removeObjectAt(a);
         }
         // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
@@ -1564,7 +1608,7 @@ Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pd
               ); // pdfrx rects are relative to the page box
             case NoteItem():
               p.addShape(pd.FPDF_ANNOT_TEXT, p.rectFromView(item.bounds), item.color, 1, contents: item.text);
-            case TextObjectEdit():
+            case TextObjectEdit() || ImageObjectEdit():
               break; // handled above
           }
         }

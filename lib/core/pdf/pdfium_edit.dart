@@ -2889,6 +2889,17 @@ class PdfiumPage {
     dirty = true;
   }
 
+  /// The handle address of object #[index] (stays valid while other objects are added or removed); 0 when none.
+  int objectAddress(int index) => _e._lib.FPDFPage_GetObject(handle, index).address;
+
+  /// Removes the object whose handle address is [address] ([objectAddress]), wherever it is now.
+  void removeObjectAt(int address) {
+    final lib = _e._lib;
+    for (var i = lib.FPDFPage_CountObjects(handle) - 1; i >= 0; i--) {
+      if (lib.FPDFPage_GetObject(handle, i).address == address) return removeObject(i);
+    }
+  }
+
   void removeObject(int index) {
     final lib = _e._lib;
     final obj = lib.FPDFPage_GetObject(handle, index);

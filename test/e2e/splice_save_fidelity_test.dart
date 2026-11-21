@@ -10,7 +10,7 @@ import 'dart:ui' show Offset, Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdf/widgets.dart' as pw;
-import 'package:pdf_nova/core/pdf/pdfium_edit.dart' show TextOverrides;
+import 'package:pdf_nova/core/pdf/pdfium_edit.dart' show TextOverrides, pdfiumRead;
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 
 import 'e2e_helpers.dart';
@@ -95,6 +95,25 @@ void main() {
           present: ['Added note'],
         );
         expectClean(f);
+      });
+
+      test('$v / pictures already in the PDF: move one, then delete it, then replace it', () async {
+        final pdf = designedInvoice(flate: flate);
+        final src = save('splice_pic_$v.pdf', pdf);
+        final pics = await pdfiumRead(src, (e) => e.withPage(0, (p) => p.pictures()));
+        expect(pics, hasLength(1));
+        final pic = pics.single;
+        const d = Offset(-60, 90);
+        final moved = await itemsAndMeasure('splice_pic_move_$v', pdf, [ImageObjectEdit(page: 0, index: pic.index, original: pic.view, box: pic.view.shift(d))], allowed: [pic.view, pic.view.shift(d)]);
+        expectClean(moved);
+        expect(moved.how, 'spliced', reason: '${moved.why}');
+        expect(moved.sizeAfter - moved.sizeBefore, lessThan(2000), reason: 'the image data is not written again');
+        final gone = await itemsAndMeasure('splice_pic_delete_$v', pdf, [ImageObjectEdit(page: 0, index: pic.index, original: pic.view, deleted: true)], allowed: [pic.view]);
+        expectClean(gone);
+        expect(gone.diffs[144]!.insideAny, greaterThan(0), reason: 'the picture is gone');
+        final swapped = await itemsAndMeasure('splice_pic_replace_$v', pdf, [ImageObjectEdit(page: 0, index: pic.index, original: pic.view, replacement: picture)], allowed: [pic.view]);
+        expectClean(swapped);
+        expect(swapped.diffs[144]!.insideAny, greaterThan(0), reason: 'the picture changed');
       });
 
       test('$v / retype a heading wider (Fit off) plus a move on the same page', () async {

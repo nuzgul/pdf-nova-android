@@ -35,14 +35,22 @@ editing UX is tap-a-line → bottom sheet with a TextField (native cursor, handl
   annotations added afterwards; any failure falls back to the old regenerating pass (`spliceEnabled` switch).
   `EditReport.spliced` / `spliceDeclined`.
 
-## Status at the last save
+## Status at the last save (2026-11-22 ~23:30, paused: 5-hour usage window at 100 %)
 
-- Code written; `flutter analyze` and the splice tests NOT yet run on it (PC at 100 % CPU from other processes).
+- `flutter analyze` on the 6 changed files: 1 error, fixed (`const <int, String>{}` in `_spliceSave`). Not re-run.
+- Engine side of picture editing added: `ImageObjectEdit` (edit_items.dart; move / resize via `box`, `deleted`,
+  `replacement`), handled in `_pdfiumPass` step -1 (`replacePicture`, `transformPicture`, delete by handle address at
+  the end); `PdfiumPage.objectAddress` / `removeObjectAt`; canvas painter switch updated. No UI yet.
+- First splice test results (`splice_save_fidelity_test.dart`, plain variant, measured on the exported file):
+  delete a cell, move the heading, bold + red a cell, add text + picture + white-out → all **spliced, 0 px changed
+  outside the edit at 144 and 300 dpi** (before: 3,809 / 12,892). Other scenarios were still running at the pause
+  (log: `%TEMP%/splice1.log`, numbers also in `build/fidelity/splice_*/result.json`).
 
 ## Next steps ("proceed")
 
-1. `flutter analyze` on the changed files; fix errors.
-2. `flutter test test/e2e/splice_save_fidelity_test.dart` — every scenario must be `spliced` with 0 px outside.
+1. `flutter analyze` (whole project: the sealed `EditItem` gained `ImageObjectEdit`); fix errors.
+2. `flutter test test/e2e/splice_save_fidelity_test.dart` — every scenario must be `spliced` with 0 px outside
+   (incl. the new picture move / delete / replace test).
 3. Regression: `flutter test test/e2e/exact_edit_fidelity_test.dart test/e2e/editor_e2e_test.dart
    test/e2e/edit_style_e2e_test.dart test/e2e/redaction_annotations_e2e_test.dart` + the edit-related unit tests
    (`python tool/affected_tests.py` if useful).

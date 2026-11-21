@@ -1426,7 +1426,7 @@ class _ItemPainter extends CustomPainter {
         final c = Offset(i.at.dx * k, i.at.dy * k);
         canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: 22 * k, height: 22 * k), Radius.circular(4 * k)), Paint()..color = Color(i.color));
         canvas.drawRect(Rect.fromCenter(center: c, width: 12 * k, height: 2 * k), Paint()..color = Colors.white);
-      case TextItem() || ImageItem() || TextObjectEdit():
+      case TextItem() || ImageItem() || TextObjectEdit() || ImageObjectEdit():
         break;
     }
   }
