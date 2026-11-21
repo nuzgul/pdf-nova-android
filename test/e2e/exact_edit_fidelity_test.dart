@@ -194,14 +194,12 @@ void main() {
       }
     }
 
-    test('a letter the embedded subset does not have is not faked: PDFium engine, same family', () async {
+    test('a letter the embedded subset does not have is not faked: PDFium engine, same family, spliced (round 24)', () async {
       final pdf = await libraryDoc(font: pw.Font.ttf(inter.buffer.asByteData()));
       final f = await editAndMeasure('lib_missing_glyph', pdf, find: 'scrolling', replace: 'scrollingz', dpis: const [144]);
-      // ignore: avoid_print
-      print('FIDELITY $f');
-      expect(f.how, 'regenerated');
+      expect(f.how, 'spliced');
       expect(f.why, contains('no glyph'));
-      expect(f.textOk, isTrue, reason: f.textAfter);
+      expectClean(f);
     });
 
     test('page 12 of 40: the other 39 pages render exactly as before', () async {
@@ -360,14 +358,15 @@ void main() {
       expect(pixelDiff(a.bgra, b.bgra, a.width, a.height, const []).any, 0, reason: 'page 3 was not touched');
     });
 
-    test('an exact edit and new content on another page: only the page with new content is written again', () async {
+    test('an exact edit and new content on another page: the new content is spliced onto its page', () async {
       final pdf = designedInvoice();
       final src = save('mixed.pdf', pdf);
       final u = editableTextUnits(await readTextObjects(src, 0), pageWidth: 612).firstWhere((x) => x.text.contains('45.00'));
       final edit = TextObjectEdit(page: 0, index: u.index, members: u.members, original: u.viewRect, originalText: u.text, style: u.style, text: '46.00');
       final r = await applyEditsReport(src, [edit, TextItem(page: 1, box: const Rect.fromLTWH(72, 300, 200, 30), text: 'Added note')]);
       expect(r.report.exact.keys, [edit.id]);
-      expect(r.report.regenerated, {1});
+      expect(r.report.regenerated, isEmpty, reason: '${r.report.spliceDeclined}');
+      expect(r.report.spliced, {1});
       final t = await texts(r.pdf);
       expect(t[0], contains('46.00'));
       expect(t[1], contains('Added note'));

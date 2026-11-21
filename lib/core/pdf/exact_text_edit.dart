@@ -31,6 +31,8 @@ import 'package:pdf/pdf.dart' as dp;
 
 import '../fonts/font_resolver.dart' show SfntFacts;
 
+part 'exact_splice.dart';
+
 /// Why an edit cannot be made exactly (the caller falls back to the PDFium engine).
 class ExactUnsupported implements Exception {
   const ExactUnsupported(this.reason);
@@ -1068,6 +1070,7 @@ class _GS {
   _Font? font;
   var fontName = '';
   double size = 0, tc = 0, tw = 0, th = 1, tl = 0, rise = 0;
+  var tr = 0;
   _GS copy() =>
       _GS()
         ..ctm = ctm
@@ -1078,7 +1081,8 @@ class _GS {
         ..tw = tw
         ..th = th
         ..tl = tl
-        ..rise = rise;
+        ..rise = rise
+        ..tr = tr;
 }
 
 List<double> _mul(List<double> a, List<double> b) => [
@@ -1099,13 +1103,15 @@ class _Op {
       tc = g.tc,
       tw = g.tw,
       th = g.th,
-      rise = g.rise;
+      rise = g.rise,
+      tr = g.tr;
   final String operator;
   final int stream, start, end; // operands and operator: bytes [start, end) of the page's stream #[stream]
   final List<_Item> items;
   final _Font? font;
   final String fontName;
   final double size, tc, tw, th, rise;
+  final int tr; // text rendering mode (4–7 add the glyphs to the clip)
   final List<double> m; // text matrix × CTM where the operator starts
   final bool originKnown;
 
@@ -1128,10 +1134,20 @@ class _Op {
   double adv(int code) => font!.width(code) + (tc + (code == 32 && !font!.twoByte ? tw : 0)) * 1000 / size;
 }
 
+/// Bytes [start, end) of stream #[stream] of a page replaced by [bytes].
 class _Patch {
-  _Patch(this.op, this.bytes);
-  final _Op op;
+  _Patch(_Op op, this.bytes) : stream = op.stream, start = op.start, end = op.end;
+  _Patch.at(this.stream, this.start, this.end, this.bytes);
+  final int stream, start, end;
   final List<int> bytes;
+}
+
+/// An XObject drawn by Do, or an inline image (BI … EI): where, and the CTM it is drawn with.
+class _Draw {
+  _Draw(this.stream, this.start, this.end, this.ctm, {required this.image, required this.patchable});
+  final int stream, start, end;
+  final List<double> ctm;
+  final bool image, patchable;
 }
 
 bool _isSpace(String? s) => s == ' ' || s == ' ';
@@ -1160,8 +1176,11 @@ class _Page {
     final pg = doc.page(index);
     dict = pg.dict;
     objNum = pg.num;
+    resources = pg.resources;
     final fr = doc.resolve(pg.resources['Font']);
     _fontRes = fr is Map<String, Object?> ? fr : const {};
+    final xr = doc.resolve(pg.resources['XObject']);
+    _xobjRes = xr is Map<String, Object?> ? xr : const {};
     final c = dict['Contents'], rc = doc.resolve(c);
     if (rc is PdfStream && c is PdfRef) {
       refs = [c];
@@ -1183,14 +1202,25 @@ class _Page {
   late final Map<String, Object?> dict;
   late final int objNum;
   late final List<PdfRef> refs;
-  late final Map<String, Object?> _fontRes;
+  late final Map<String, Object?> resources;
+  late final Map<String, Object?> _fontRes, _xobjRes;
   final streams = <Uint8List>[];
   final dirty = <int>{};
   final ops = <_Op>[];
+
+  /// Round 24 (splice): the XObjects / inline images the content draws, and how it nests q / Q — [underflow]: a Q
+  /// without its q somewhere (readers ignore it; a wrapping q would not), [endDepth]: q left open at the end,
+  /// [endInText]: the content ends inside BT … ET.
+  final draws = <_Draw>[];
+  var underflow = false, endInText = false;
+  var endDepth = 0;
   final _fontByName = <String, _Font>{};
 
   void _scan() {
     ops.clear();
+    draws.clear();
+    underflow = endInText = false;
+    var inText = false;
     var g = _GS();
     final stack = <_GS>[];
     var tm = const <double>[1, 0, 0, 1, 0, 0], tlm = tm;
@@ -1291,10 +1321,17 @@ class _Page {
           case 'q':
             stack.add(g.copy());
           case 'Q':
-            if (stack.isNotEmpty) g = stack.removeLast();
+            if (stack.isNotEmpty) {
+              g = stack.removeLast();
+            } else {
+              underflow = true;
+            }
           case 'cm':
             g.ctm = _mul([n(5), n(4), n(3), n(2), n(1), n(0)], g.ctm);
+          case 'ET':
+            inText = false;
           case 'BT':
+            inText = true;
             tm = tlm = const [1, 0, 0, 1, 0, 0];
             penKnown = true;
             last = null;
@@ -1313,6 +1350,15 @@ class _Page {
             g.tl = n(0);
           case 'Ts':
             g.rise = n(0);
+          case 'Tr':
+            g.tr = n(0).toInt();
+          case 'Do':
+            final a = args.isEmpty ? null : args.last;
+            if (a != null && a.$1 is PdfName) {
+              final x = doc.resolve(_xobjRes[(a.$1 as PdfName).v]);
+              final image = x is PdfStream && doc.resolve(x.dict['Subtype']) == const PdfName('Image');
+              draws.add(_Draw(si, a.$3, lx.p, g.ctm, image: image, patchable: a.$2 == si));
+            }
           case 'Td':
             newLine(n(1), n(0));
           case 'TD':
@@ -1349,10 +1395,13 @@ class _Page {
               q++;
             }
             lx.p = math.min(bytes.length, q + 2);
+            draws.add(_Draw(si, start, lx.p, g.ctm, image: true, patchable: true));
         }
         args.clear();
       }
     }
+    endDepth = stack.length;
+    endInText = inText;
   }
 
   /// For each character of [text] (PDFium's reading of what [op] draws), the index of the code that draws it; -1 for a
@@ -1427,19 +1476,23 @@ class _Page {
     for (final t in e.twins) {
       _change([_find(t, taken)], [t], e, patches);
     }
-    // Later bytes first, so earlier offsets stay valid.
-    patches.sort((a, b) => a.op.stream != b.op.stream ? b.op.stream - a.op.stream : b.op.start - a.op.start);
-    for (final p in patches) {
-      final s = streams[p.op.stream];
-      streams[p.op.stream] = (BytesBuilder(copy: false)
-            ..add(Uint8List.sublistView(s, 0, p.op.start))
-            ..add(p.bytes)
-            ..add(Uint8List.sublistView(s, p.op.end)))
-          .toBytes();
-      dirty.add(p.op.stream);
-    }
+    _patch(patches);
     _scan();
     return outcome;
+  }
+
+  /// Writes [patches] into the streams (later bytes first, so earlier offsets stay valid).
+  void _patch(List<_Patch> patches) {
+    patches.sort((a, b) => a.stream != b.stream ? b.stream - a.stream : b.start - a.start);
+    for (final p in patches) {
+      final s = streams[p.stream];
+      streams[p.stream] = (BytesBuilder(copy: false)
+            ..add(Uint8List.sublistView(s, 0, p.start))
+            ..add(p.bytes)
+            ..add(Uint8List.sublistView(s, p.end)))
+          .toBytes();
+      dirty.add(p.stream);
+    }
   }
 
   static final _rtl = RegExp('[֐-ࣿיִ-﷿ﹰ-﻿]');
@@ -1663,18 +1716,41 @@ class _Update {
   /// The changed streams of [p] as new objects and its dictionary pointing at them. The streams they replace are
   /// blanked in the copy when nothing else uses them and the file is not signed, so the old words are not left
   /// readable in the file's earlier revision.
-  void page(_Page p) {
-    final refs = [...p.refs];
+  ///
+  /// Round 24 (splice): [suffix] — content drawn after the page's own (the page's content is then wrapped in q … Q by
+  /// a stream of its own in front; [suffix] starts with the matching Q); [resources] — the page's new /Resources.
+  void page(_Page p, {List<int>? suffix, Map<String, Object?>? resources}) {
+    final refs = <Object?>[...p.refs];
     for (final i in p.dirty) {
-      final data = zlib.encode(p.streams[i]);
-      _objects[_next] = (0, [...latin1.encode('<</Filter/FlateDecode/Length ${data.length}>>\nstream\n'), ...data, ...latin1.encode('\nendstream')]);
-      final old = doc.get(refs[i].num);
-      if (old is PdfStream && !doc.signed && doc.contentUse?[refs[i].num] == 1) _scrub.add((old.start, old.end));
-      refs[i] = PdfRef(_next++, 0);
+      final n = stream(p.streams[i]);
+      final old = doc.get(p.refs[i].num);
+      if (old is PdfStream && !doc.signed && doc.contentUse?[p.refs[i].num] == 1) _scrub.add((old.start, old.end));
+      refs[i] = PdfRef(n, 0);
+    }
+    if (suffix != null) {
+      refs
+        ..insert(0, PdfRef(stream(latin1.encode('q\n'), compress: false), 0))
+        ..add(PdfRef(stream(suffix), 0));
     }
     final e = doc.xref[p.objNum]!;
-    _objects[p.objNum] = (e.$1 == 1 ? e.$3 : 0, latin1.encode(_ser({...p.dict, 'Contents': refs.length == 1 ? refs.single : refs})));
+    _objects[p.objNum] = (e.$1 == 1 ? e.$3 : 0, latin1.encode(_ser({...p.dict, 'Contents': refs.length == 1 ? refs.single : refs, 'Resources': ?resources})));
   }
+
+  /// A new stream object holding [data] (Flate-compressed unless [compress] is false); its number.
+  int stream(List<int> data, {bool compress = true}) {
+    final d = compress ? zlib.encode(data) : data;
+    return put([...latin1.encode('<<${compress ? '/Filter/FlateDecode' : ''}/Length ${d.length}>>\nstream\n'), ...d, ...latin1.encode('\nendstream')]);
+  }
+
+  /// A new object with the serialised [body]; its number. [at]: a number [reserve] handed out.
+  int put(List<int> body, {int? at}) {
+    final n = at ?? _next++;
+    _objects[n] = (0, body);
+    return n;
+  }
+
+  /// A fresh object number, filled later by [put].
+  int reserve() => _next++;
 
   Uint8List build() {
     // The appended part first (its offsets count from the end of the source), then one buffer for the result.

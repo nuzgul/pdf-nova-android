@@ -11,6 +11,7 @@ import '../errors/pdf_nova_failure.dart';
 import '../fonts/bundled_fonts.dart';
 import '../fonts/font_resolver.dart';
 import 'arabic_shape.dart';
+import 'exact_text_edit.dart' show SpliceKind, SpliceObject, SplicePage, spliceSignature;
 import 'pdf_fonts.dart';
 import 'pdf_ops.dart';
 import 'scan_patch.dart';
@@ -1332,6 +1333,41 @@ class PdfiumPage {
     ].where((r) => r.width >= minSide && r.height >= minSide).toList();
   }
 
+  /// Round 24: the page's own pictures (top-level image objects), with their object index and view rect.
+  List<({int index, Rect view})> pictures({double minSide = 8}) {
+    final lib = _e._lib;
+    return [
+      for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++)
+        if (lib.FPDFPageObj_GetType(lib.FPDFPage_GetObject(handle, i)) == pd.FPDF_PAGEOBJ_IMAGE) (index: i, view: rectToView(_e._bounds(lib.FPDFPage_GetObject(handle, i)))),
+    ].where((p) => p.view.width >= minSide && p.view.height >= minSide).toList();
+  }
+
+  /// Round 24: moves / scales picture [index] so that its view rect [from] becomes [to]. Only the object's matrix
+  /// changes — the image data is neither decoded nor encoded again.
+  void transformPicture(int index, Rect from, Rect to) {
+    final lib = _e._lib;
+    final obj = lib.FPDFPage_GetObject(handle, index);
+    if (obj == ffi.nullptr || from.width <= 0 || from.height <= 0) return;
+    final a = rectFromView(from), b = rectFromView(to);
+    final sx = b.width / a.width, sy = b.height / a.height;
+    lib.FPDFPageObj_Transform(obj, sx, 0, 0, sy, b.left - a.left * sx, b.top - a.top * sy);
+    dirty = true;
+  }
+
+  /// Round 24: the pixels of picture [index] replaced by [bgra] ([w] × [h]); its place and size on the page are kept.
+  void replacePicture(int index, Uint8List bgra, int w, int h) {
+    final lib = _e._lib;
+    final obj = lib.FPDFPage_GetObject(handle, index);
+    if (obj == ffi.nullptr || lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_IMAGE) return;
+    final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
+    buf.asTypedList(bgra.length).setAll(0, bgra);
+    final bmp = lib.FPDFBitmap_CreateEx(w, h, pd.FPDFBitmap_BGRA, buf.cast(), w * 4);
+    final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
+    lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
+    lib.FPDFBitmap_Destroy(bmp);
+    dirty = true;
+  }
+
   void _insertImage(Uint8List bgra, int w, int h, Affine m, {String? blendMode}) {
     final lib = _e._lib;
     final buf = _e._arenaAlloc<ffi.Uint8>(bgra.length);
@@ -1440,8 +1476,7 @@ class PdfiumPage {
       lib.FPDFAnnot_AddInkStroke(annot, pts, s.length);
     }
     _e._setRect(annot, bounds.inflate(width));
-    lib.FPDFPage_CloseAnnot(annot);
-    dirty = true;
+    lib.FPDFPage_CloseAnnot(annot); // an annotation: the page content is not written again
   }
 
   /// Markup annotation over text quads (highlight / underline / strikeout).
@@ -1466,8 +1501,7 @@ class PdfiumPage {
       bounds = bounds.expandToInclude(r);
     }
     _e._setRect(annot, bounds);
-    lib.FPDFPage_CloseAnnot(annot);
-    dirty = true;
+    lib.FPDFPage_CloseAnnot(annot); // an annotation: the page content is not written again
   }
 
   /// Square/circle/line annotations and sticky notes.
@@ -1479,8 +1513,7 @@ class PdfiumPage {
     _e._setBorderWidth(annot, width);
     _e._setRect(annot, r);
     if (contents != null) lib.FPDFAnnot_SetStringValue(annot, _e._bytes('Contents'), _e._wide(contents));
-    lib.FPDFPage_CloseAnnot(annot);
-    dirty = true;
+    lib.FPDFPage_CloseAnnot(annot); // an annotation: the page content is not written again
   }
 
   void setCropBox(Rect r) {
@@ -1492,6 +1525,17 @@ class PdfiumPage {
   void flatten() {
     _e._lib.FPDFPage_Flatten(handle, pd.FLAT_PRINT);
     dirty = true;
+  }
+
+  /// Every object's [spliceSignature] (round 24: the check of a spliced page).
+  List<String> spliceSignatures() {
+    final lib = _e._lib;
+    final tp = lib.FPDFText_LoadPage(handle);
+    try {
+      return [for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) _e._spliceObject(lib.FPDFPage_GetObject(handle, i), tp).sig];
+    } finally {
+      lib.FPDFText_ClosePage(tp);
+    }
   }
 
   /// Text objects on the page with their page-space bounds and style (for the text editor).
@@ -3021,6 +3065,94 @@ class PdfiumEditor {
   final _psNames = <int, String>{}; // loaded font handle → PostScript name written to the PDF
   final _facts = <int, _FontFacts>{}; // per font handle: what the font program / dictionary says (document-lived)
   late final _f1 = _arenaAlloc<ffi.Float>(1), _d2 = _arenaAlloc<ffi.Double>(2);
+  late final _u4 = _arenaAlloc<ffi.UnsignedInt>(4);
+
+  /// Round 24 (splice save, exact_splice.dart): when set, [withPage] generates a changed page's content from ONLY what
+  /// the edits made or changed — the objects that were on the page when it was loaded and are still as they were are
+  /// taken off first — and records in [spliced] which original objects the edits removed or changed. The page then
+  /// holds just the new drawing, which the splice appends to the page's own, untouched content stream.
+  bool spliceMode = false;
+  final spliced = <int, SplicePage>{};
+
+  /// Every object of [page]: its address, a fingerprint of what it draws, and how to find it in the content stream.
+  List<(int, String, SpliceObject)> _snapshot(pd.FPDF_PAGE page) {
+    final tp = _lib.FPDFText_LoadPage(page);
+    try {
+      return [
+        for (var i = 0; i < _lib.FPDFPage_CountObjects(page); i++)
+          if (_lib.FPDFPage_GetObject(page, i) case final o) (o.address, _fingerprint(o, tp), _spliceObject(o, tp)),
+      ];
+    } finally {
+      _lib.FPDFText_ClosePage(tp);
+    }
+  }
+
+  SpliceObject _spliceObject(pd.FPDF_PAGEOBJECT o, pd.FPDF_TEXTPAGE tp) {
+    final t = _lib.FPDFPageObj_GetType(o), m = _matrix(o);
+    final kind = switch (t) {
+      pd.FPDF_PAGEOBJ_TEXT => SpliceKind.text,
+      pd.FPDF_PAGEOBJ_IMAGE => SpliceKind.image,
+      pd.FPDF_PAGEOBJ_FORM => SpliceKind.form,
+      pd.FPDF_PAGEOBJ_PATH => SpliceKind.path,
+      pd.FPDF_PAGEOBJ_SHADING => SpliceKind.shading,
+      _ => SpliceKind.other,
+    };
+    final text = kind == SpliceKind.text ? _objText(o, tp) : '';
+    return SpliceObject(kind, [m.a, m.b, m.c, m.d, m.e, m.f], text: text, sig: spliceSignature(kind, text));
+  }
+
+  /// What [o] draws, as far as an edit can change it: kind, matrix, bounds, colours; text, size and render mode; the
+  /// image's encoded size; the path's segment count. Spaces are left out of the text (a text page may attach the
+  /// spaces it makes up from gaps to a neighbouring object).
+  String _fingerprint(pd.FPDF_PAGEOBJECT o, pd.FPDF_TEXTPAGE tp) {
+    final t = _lib.FPDFPageObj_GetType(o), m = _matrix(o), b = _bounds(o);
+    final sb = StringBuffer('$t|${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f}|${b.left} ${b.top} ${b.right} ${b.bottom}');
+    if (_lib.FPDFPageObj_GetFillColor(o, _u4, _u4 + 1, _u4 + 2, _u4 + 3) != 0) sb.write('|f${_u4[0]} ${_u4[1]} ${_u4[2]} ${_u4[3]}');
+    if (_lib.FPDFPageObj_GetStrokeColor(o, _u4, _u4 + 1, _u4 + 2, _u4 + 3) != 0) sb.write('|s${_u4[0]} ${_u4[1]} ${_u4[2]} ${_u4[3]}');
+    if (t == pd.FPDF_PAGEOBJ_TEXT) {
+      _lib.FPDFTextObj_GetFontSize(o, _f1);
+      sb.write('|${_objText(o, tp).replaceAll(_space, '')}|${_f1.value}|${_lib.FPDFTextObj_GetTextRenderMode(o).value}|${_lib.FPDFTextObj_GetFont(o).address}');
+    } else if (t == pd.FPDF_PAGEOBJ_IMAGE) {
+      sb.write('|${_lib.FPDFImageObj_GetImageDataRaw(o, ffi.nullptr, 0)}');
+    } else if (t == pd.FPDF_PAGEOBJ_PATH) {
+      sb.write('|${_lib.FPDFPath_CountSegments(o)}');
+    }
+    return sb.toString();
+  }
+
+  static final _space = RegExp(r'\s');
+
+  /// Splice mode, after the edits of page [index]: records the original objects they removed or changed, then takes
+  /// every untouched original off the page, so its generated content is only the new drawing.
+  void _spliceStrip(int index, PdfiumPage p, List<(int, String, SpliceObject)> before) {
+    final page = p.handle;
+    final tp = _lib.FPDFText_LoadPage(page);
+    final now = <int, String>{};
+    try {
+      for (var i = 0; i < _lib.FPDFPage_CountObjects(page); i++) {
+        final o = _lib.FPDFPage_GetObject(page, i);
+        now[o.address] = _fingerprint(o, tp);
+      }
+    } finally {
+      _lib.FPDFText_ClosePage(tp);
+    }
+    final remove = <SpliceObject>[], changed = <int>{};
+    for (final (a, print, o) in before) {
+      final n = now[a];
+      if (n == null) {
+        remove.add(o);
+      } else if (n != print) {
+        remove.add(o);
+        changed.add(a);
+      }
+    }
+    final originals = {for (final (a, _, _) in before) a};
+    for (var i = _lib.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {
+      final a = _lib.FPDFPage_GetObject(page, i).address;
+      if (originals.contains(a) && !changed.contains(a)) p.removeObject(i);
+    }
+    spliced[index] = SplicePage(index, remove, overlay: _lib.FPDFPage_CountObjects(page) > 0);
+  }
 
   /// Chooses the font for [text]: Arabic -> embedded Noto Naskh; serif/mono -> the standard Times/Courier faces
   /// (real bold/italic variants) when every character is WinAnsi-encodable; otherwise embedded Inter, with a
@@ -3393,8 +3525,10 @@ class PdfiumEditor {
       final hasBox = _lib.FPDFPage_GetCropBox(page, box, box + 1, box + 2, box + 3) != 0 || _lib.FPDFPage_GetMediaBox(page, box, box + 1, box + 2, box + 3) != 0;
       final origin = hasBox ? Offset(box[0] < box[2] ? box[0] : box[2], box[1] < box[3] ? box[1] : box[3]) : Offset.zero;
       final p = PdfiumPage._(this, page, uw, uh, rot, origin);
+      final before = spliceMode ? _snapshot(page) : null;
       final r = f(p);
       if (p.dirty) {
+        if (before != null) _spliceStrip(index, p, before);
         p._preserveSpacing();
         _lib.FPDFPage_GenerateContent(page);
       }

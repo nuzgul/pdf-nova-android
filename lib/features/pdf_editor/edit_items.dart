@@ -1202,10 +1202,17 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
 /// pages PDFium wrote again for the other edits and for new content (its known losses on such a page: TJ kerning,
 /// clips, CMYK colours); [signed] — the source carries a digital signature, which the change invalidates.
 class EditReport {
-  const EditReport({this.exact = const {}, this.declined = const {}, this.regenerated = const {}, this.signed = false});
+  const EditReport({this.exact = const {}, this.declined = const {}, this.regenerated = const {}, this.spliced = const {}, this.spliceDeclined = const {}, this.signed = false});
   final Map<String, ExactOutcome> exact;
   final Map<String, String> declined;
   final Set<int> regenerated;
+
+  /// Round 24: pages whose other edits were written without regenerating the page — the edited objects' operators
+  /// taken out of the page's own content stream, the new / changed objects appended in a stream of their own.
+  final Set<int> spliced;
+
+  /// Why a page with other edits could not be spliced (it was regenerated instead), by page.
+  final Map<int, String> spliceDeclined;
   final bool signed;
 }
 
@@ -1337,6 +1344,119 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   final items = [for (final i in allItems) if (!done.containsKey(i.id)) i];
   final data = exact.pdf;
   if (data != null && ocrLayer.isEmpty && items.every((i) => i is TextObjectEdit && !i.changed)) return (pdf: data, report: exact.report);
+
+  // Round 24: the rest is spliced — PDFium draws only the new / changed objects, their originals' operators are taken
+  // out of the page's own content stream, nothing else on the page is written again (exact_splice.dart).
+  // Annotations (markup, notes, ink) never touch the page content: they are added afterwards.
+  bool annotation(EditItem i) => i is MarkupItem || i is NoteItem || (i is InkItem && !(inkAsContent || (i.highlighter && multiplyMarkers)));
+  final content = [for (final i in items) if (!annotation(i)) i];
+  final annots = [for (final i in items) if (annotation(i)) i];
+  var spliceDeclined = const <int, String>{};
+  if (password == null && exactEditsEnabled && spliceEnabled && (ocrLayer.isNotEmpty || content.any((i) => i is! TextObjectEdit || i.changed))) {
+    final s = await _spliceSave(path, data, content, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent);
+    if (s.pdf != null) {
+      var out = s.pdf!;
+      if (annots.isNotEmpty) out = (await _pdfiumPass(path, data: out, items: annots, ocrLayer: const {}, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent)).pdf;
+      return (pdf: out, report: EditReport(exact: done, declined: exact.report.declined, spliced: s.pages, signed: exact.report.signed));
+    }
+    spliceDeclined = s.declined;
+  }
+
+  // The pages PDFium writes again: those with new content or an existing-text edit the exact engine did not take.
+  final regenerated = {
+    for (final i in content)
+      if (i is! TextObjectEdit) i.page else if (i.changed) i.page,
+    ...ocrLayer.keys,
+  };
+  final r = await _pdfiumPass(path, password: password, data: data, items: items, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent);
+  // A retyped line no face could write used to be dropped without a word while Save reported success: refuse instead
+  // (the editor's Apply is disabled for such text, so this is the backstop). Nothing is saved; the edits stay.
+  if (r.failed.isNotEmpty) {
+    throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${r.failed.length}');
+  }
+  return (pdf: r.pdf, report: EditReport(exact: done, declined: exact.report.declined, regenerated: regenerated, spliceDeclined: spliceDeclined, signed: exact.report.signed));
+}
+
+/// Off: edits other than plain retypes are written by regenerating their pages, as before round 24 (the tests measure
+/// that baseline with it).
+bool spliceEnabled = true;
+
+/// Round 24: [items] written by the PDFium engine in splice mode on [data] (else the file at [path]), then spliced into
+/// it ([exactSplice]) and checked through PDFium ([_spliceCheck]). [pdf] is null when that could not be done for every
+/// page ([declined] says why; -1: not page-specific) — the caller then regenerates the pages, as before round 24.
+Future<({Uint8List? pdf, Set<int> pages, Map<int, String> declined})> _spliceSave(
+  String path,
+  Uint8List? data,
+  List<EditItem> items, {
+  required Map<int, List<RecognizedLine>> ocrLayer,
+  required bool multiplyMarkers,
+  required bool inkAsContent,
+}) async {
+  ({Uint8List? pdf, Set<int> pages, Map<int, String> declined}) no(Map<int, String> why) => (pdf: null, pages: const {}, declined: why);
+  if ((data?.length ?? await File(path).length()) > exactEditMaxBytes) return no(const {-1: 'file too large'});
+  final pass = await _pdfiumPass(path, data: data, items: items, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent, splice: true);
+  if (pass.failed.isNotEmpty) throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${pass.failed.length}');
+  final pages = pass.spliced.values.toList()..sort((a, b) => a.page - b.page);
+  if (pages.isEmpty) return no(const {-1: 'nothing to splice'});
+  final overlay = pass.pdf;
+  final SpliceResult r;
+  try {
+    r = await Isolate.run(() => exactSplice(data ?? File(path).readAsBytesSync(), overlay, pages));
+  } catch (e) {
+    return no(const {-1: 'engine error'});
+  }
+  if (!r.ok) return no(r.declined);
+  final bad = await _spliceCheck(path, data, overlay, r.pdf!, pages);
+  if (bad != null) return no({bad.$1: bad.$2});
+  return (pdf: r.pdf, pages: {for (final p in pages) p.page}, declined: const {});
+}
+
+/// The proof of a splice: on every spliced page PDFium reads exactly the page's own objects, less the ones taken out,
+/// plus the overlay's (by kind and text). The first page that does not, and why; null when all do.
+Future<(int, String)?> _spliceCheck(String path, Uint8List? data, Uint8List overlay, Uint8List result, List<SplicePage> pages) async {
+  final idx = [for (final p in pages) p.page];
+  List<List<String>> read(PdfiumEditor e) => [for (final i in idx) e.withPage(i, (p) => p.spliceSignatures())];
+  final List<List<String>> base, over, out;
+  try {
+    base = await pdfiumRead(path, data: data, read);
+    over = await pdfiumRead('', data: overlay, read);
+    out = await pdfiumRead('', data: result, read);
+  } catch (e) {
+    return (idx.first, 'the spliced file does not open');
+  }
+  for (final (i, p) in pages.indexed) {
+    final count = <String, int>{};
+    void add(Iterable<String> sigs, int d) {
+      for (final s in sigs) {
+        if (s != 't:') count[s] = (count[s] ?? 0) + d;
+      }
+    }
+
+    add(base[i], 1);
+    add(p.remove.map((o) => o.sig), -1);
+    if (p.overlay) add(over[i], 1);
+    add(out[i], -1);
+    final off = count.entries.where((e) => e.value != 0).toList();
+    if (off.isNotEmpty) {
+      debugPrint('splice check, page ${p.page}: ${off.take(6).map((e) => '${e.key} ${e.value > 0 ? 'missing' : 'extra'} ${e.value.abs()}').join('; ')}');
+      return (p.page, 'the spliced page does not read back as expected');
+    }
+  }
+  return null;
+}
+
+/// The PDFium engine's pass over [items] (existing-text edits, recognised lines, new content) on [data] (else the file
+/// at [path]); [splice]: in splice mode ([PdfiumEditor.spliceMode]). [failed]: retypes no face could write.
+Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pdfiumPass(
+  String path, {
+  String? password,
+  Uint8List? data,
+  required List<EditItem> items,
+  required Map<int, List<RecognizedLine>> ocrLayer,
+  required bool multiplyMarkers,
+  required bool inkAsContent,
+  bool splice = false,
+}) async {
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
   for (final i in items.whereType<ImageItem>()) {
@@ -1361,17 +1481,11 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page), ...ocrLayer.keys};
-  // The pages PDFium writes again: those with new content or an existing-text edit the exact engine did not take.
-  final regenerated = {
-    ...newItems.map((i) => i.page),
-    for (final o in objectEdits)
-      if (o.text != null || o.delete || o.delta != Offset.zero || !o.ov.isEmpty || o.ocr != null) o.page,
-    ...ocrLayer.keys,
-  };
 
-  final (:pdf, result: unwritten) = await pdfiumEditResult(path, password: password, data: data, (e) {
+  final (:pdf, :result) = await pdfiumEditResult(path, password: password, data: data, (e) {
     final failed = <String>[];
     e
+      ..spliceMode = splice
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
       ..arabicFontBytes = arabic
@@ -1456,14 +1570,9 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
         }
       });
     }
-    return failed;
+    return (failed: failed, spliced: e.spliced);
   });
-  // A retyped line no face could write used to be dropped without a word while Save reported success: refuse instead
-  // (the editor's Apply is disabled for such text, so this is the backstop). Nothing is saved; the edits stay.
-  if (unwritten.isNotEmpty) {
-    throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${unwritten.length}');
-  }
-  return (pdf: pdf, report: EditReport(exact: done, declined: exact.report.declined, regenerated: regenerated, signed: exact.report.signed));
+  return (pdf: pdf, failed: result.failed, spliced: result.spliced);
 }
 
 /// Approximate advance width of [line] at [size] (preview and export use the same estimate for alignment).
