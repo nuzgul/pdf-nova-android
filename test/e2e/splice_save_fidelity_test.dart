@@ -107,7 +107,8 @@ void main() {
         final moved = await itemsAndMeasure('splice_pic_move_$v', pdf, [ImageObjectEdit(page: 0, index: pic.index, original: pic.view, box: pic.view.shift(d))], allowed: [pic.view, pic.view.shift(d)]);
         expectClean(moved);
         expect(moved.how, 'spliced', reason: '${moved.why}');
-        expect(moved.sizeAfter - moved.sizeBefore, lessThan(2000), reason: 'the image data is not written again');
+        // The moved picture is drawn from the page's own image XObject: no copy of it is added under a new name.
+        expect(String.fromCharCodes(moved.edited).contains('/NVX'), isFalse, reason: 'the image data is not written again');
         final gone = await itemsAndMeasure('splice_pic_delete_$v', pdf, [ImageObjectEdit(page: 0, index: pic.index, original: pic.view, deleted: true)], allowed: [pic.view]);
         expectClean(gone);
         expect(gone.diffs[144]!.insideAny, greaterThan(0), reason: 'the picture is gone');

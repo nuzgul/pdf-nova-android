@@ -43,7 +43,10 @@ editing UX is tap-a-line → bottom sheet with a TextField (native cursor, handl
   the end); `PdfiumPage.objectAddress` / `removeObjectAt`; canvas painter switch updated. No UI yet.
 - First splice test results (`splice_save_fidelity_test.dart`, plain variant, measured on the exported file):
   delete a cell, move the heading, bold + red a cell, add text + picture + white-out → all **spliced, 0 px changed
-  outside the edit at 144 and 300 dpi** (before: 3,809 / 12,892). Other scenarios were still running at the pause
+  outside the edit at 144 and 300 dpi** (before: 3,809 / 12,892). Flate variants, retype + move on one page, and
+  existing-picture move / delete / replace: also spliced, 0 px outside. The only failure was a too-strict byte-growth
+  assertion in the picture test (replaced by "no /NVX copy of the image"; not re-run). Missing-glyph and two-word
+  scenarios had not reported yet at the pause
   (log: `%TEMP%/splice1.log`, numbers also in `build/fidelity/splice_*/result.json`).
 
 ## Next steps ("proceed")
