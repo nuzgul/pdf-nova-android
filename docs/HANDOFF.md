@@ -499,6 +499,9 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
+00000000000000. **Round 24 (edit fidelity: splice save; branch `claude/pdf-nova-android-editing-eb5078`, worktree
+   `.claude/worktrees/pdf-nova-android-editing-eb5078`) — IN PROGRESS.** Follow `docs/round24/PROGRESS.md` "Next steps".
+   The worktree has a junction `test_assets` → the main checkout's (remove it before deleting the worktree).
 0000000000000. **Round 23 (production quality pass; branch `claude/pdf-nova-production-quality-07b85a`):** done + committed,
    not merged. Before merging: the owner reads `docs/round23/REPORT.md`; decisions there (§5: Firebase init after the
    first frame needs an auth-readiness gate; deferring the Mobile Ads init provider is an ads change → owner OK).
