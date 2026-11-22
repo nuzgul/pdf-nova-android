@@ -109,4 +109,12 @@ test('a linked purchase is asked to Play again once a day / after its period: re
   const r = (await freshEntitlement(db, env, 'renewed', now))!;
   assert.equal(r.status, 'verified');
   assert.equal(r.expires_at, Date.parse(future), 'period ended: asked again, renewal extends it');
+
+  // Audit 2026-11-21: a rejected row was never asked again (account hold recovered with the same token).
+  raw.prepare("INSERT INTO account_entitlements (uid, product_id, purchase_token, status, expires_at, checked_at) VALUES ('held', 'pdf_nova_pro_monthly', 't-held', 'rejected', ?, ?)").run(now - 86400e3, now - 3600e3);
+  calls = 0;
+  play = (u) => (calls++, u.includes('subscriptionsv2') ? new Response(JSON.stringify({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', lineItems: [{ productId: 'pdf_nova_pro_monthly', expiryTime: future }] })) : new Response('', { status: 404 }));
+  assert.equal((await freshEntitlement(db, env, 'held', now))!.status, 'rejected', 'checked an hour ago: not asked');
+  assert.equal(calls, 0);
+  assert.equal((await freshEntitlement(db, env, 'held', now + 86400e3))!.status, 'verified', 'a day later: asked, recovered');
 });

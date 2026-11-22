@@ -19,6 +19,7 @@ enum LockSupport {
 /// The device's own authentication (Android BiometricPrompt through local_auth). PDF NOVA never sees or stores
 /// biometric data: it only learns whether the user passed.
 abstract class AppLockAuth {
+  /// What the device offers. Throws when the platform could not answer: callers fail closed then (ask anyway).
   Future<LockSupport> support();
   Future<bool> authenticate(String reason);
 }
@@ -36,7 +37,8 @@ class DeviceLockAuth implements AppLockAuth {
       if (supported) return LockSupport.deviceCredential;
       return hardware ? LockSupport.notEnrolled : LockSupport.unavailable;
     } on PlatformException {
-      return LockSupport.unavailable;
+      // Not "unavailable": that lets the app in without a check (audit 2026-11-21). The caller decides, closed.
+      rethrow;
     }
   }
 

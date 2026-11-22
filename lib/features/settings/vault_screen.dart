@@ -133,7 +133,8 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
   /// The code is shown only after the device's own lock (when there is one): it opens the vault.
   Future<void> _revealCode() async {
     final auth = ref.read(appLockAuthProvider);
-    final support = await auth.support();
+    // A platform error is not "no screen lock": the check is asked (fails closed; it showed the code before).
+    final support = await auth.support().then<LockSupport>((s) => s, onError: (Object _) => LockSupport.deviceCredential);
     if (!mounted) return;
     if ((support == LockSupport.biometrics || support == LockSupport.deviceCredential) && !await auth.authenticate(context.l10n.vaultShowCode)) return;
     final code = _vault.vaultCode;

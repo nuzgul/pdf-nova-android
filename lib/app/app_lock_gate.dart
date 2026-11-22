@@ -84,7 +84,14 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   Future<void> _unlock() async {
     if (_asking || !mounted) return;
     _asking = true;
-    final ok = await ref.read(appLockAuthProvider).authenticate(context.l10n.appLockReason);
+    final auth = ref.read(appLockAuthProvider), reason = context.l10n.appLockReason;
+    // The phone's screen lock was removed after the app lock was turned on: the check can never pass, and every
+    // document was out of reach with no explanation (audit 2026-11-21). Settings already shows the lock as off then,
+    // and anyone could add a screen lock and pass, so letting the user in gives nothing away. Only on a clear answer:
+    // when the platform can't say, the check is asked as before.
+    final support = await auth.support().then<LockSupport?>((s) => s, onError: (Object _) => null);
+    final noScreenLock = support == LockSupport.unavailable || support == LockSupport.notEnrolled;
+    final ok = noScreenLock || await auth.authenticate(reason);
     _asking = false;
     if (ok && mounted) setState(() => _locked = false);
   }

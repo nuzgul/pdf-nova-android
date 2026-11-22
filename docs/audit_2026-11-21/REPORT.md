@@ -33,13 +33,13 @@ focus nodes): all released.
 
 | ID | Area | Defect | Fix | Status |
 |---|---|---|---|---|
-| W1 / S3 | Vault | A document that does not fit leaves its uploaded chunks counting against the quota for a day; the push aborts at the first failing upload, before deletions are sent: a full vault can never be emptied, nothing else syncs. | App: deletions first, a full / unreadable item skipped and reported. Worker: drop the upload's staged chunks on 413 (deploy). | PARTIAL (app fixed + test; Worker cleanup of staged chunks needs a deploy) |
-| W2 | AI budget | Pro users with a Play purchase send no identity: they share 30 AI requests an hour with every anonymous caller on their IP (carrier NAT). | Worker: budget key from the Pro token (deploy). | OPEN |
-| W4 | Entitlement | A stored `rejected` entitlement is never asked to Play again (account hold recovered with the same token; ACTIVE with a just-passed expiry). | Worker: re-check after a day (deploy). | OPEN |
+| W1 / S3 | Vault | A document that does not fit leaves its uploaded chunks counting against the quota for a day; the push aborts at the first failing upload, before deletions are sent: a full vault can never be emptied, nothing else syncs. | App: deletions first, a full / unreadable item skipped and reported. Worker: drop the upload's staged chunks on 413 (deploy). | FIXED (app + Worker tests; deploy) |
+| W2 | AI budget | Pro users with a Play purchase send no identity: they share 30 AI requests an hour with every anonymous caller on their IP (carrier NAT). | Worker: budget key from the Pro token (deploy). | FIXED (Worker test; deploy) |
+| W4 | Entitlement | A stored `rejected` entitlement is never asked to Play again (account hold recovered with the same token; ACTIVE with a just-passed expiry). | Worker: re-check after a day (deploy). | FIXED (Worker test; deploy) |
 | N2 / S5 | Open with | The launch intent is imported again when Android recreates the activity (return from Recents after process death, some config changes): duplicate documents, a deleted file coming back, the viewer reopening. | Skip when restored or `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. Device test needed. | FIXED (compiles; device test pending) |
 | N3 | OCR (Arabic) | The Tesseract job catches `Exception` only: an OutOfMemoryError on a large page, or a native load error, kills the app. | Catch `Throwable`, constructor inside the try. | FIXED (compiles) |
 | N5 | Startup | Startup work (ads, entitlement, vault, update check) waits for the cold-start "Open with" import; a stalled provider stream blocks it and every later import. | Don't await the incoming file; one thread per import. | FIXED |
-| S2 | App lock | Lock on, then the phone's screen lock removed: the check can never pass, the app is closed with no explanation (Settings shows the switch off). | Treat as off, or show "set a screen lock". | DECISION |
+| S2 | App lock | Lock on, then the phone's screen lock removed: the check can never pass, the app is closed with no explanation (Settings shows the switch off). | Treat as off, or show "set a screen lock". | FIXED (decided: no screen lock = no app lock; platform errors fail closed) |
 | S4 | Library | File and row can drift: `rename` moves the file before the DB update (no rollback); a kill mid-import leaves a rowless placeholder / full file / `.vault` file that nothing cleans. | Rename back on DB failure; startup reconcile. | PARTIAL (rename rolls back; startup reconcile of orphan files not done) |
 | E3 | Editor (OCR) | An unchanged OCR-line edit (Apply without a change) drops that line from the saved search layer and forces a full page rewrite. | Build the edited sets from changed edits only. | FIXED |
 | E4 | Editor | Clearing a native line's text and Apply makes the whole Save fail with a generic error. | A blank result = delete the line. | FIXED (no test) |
@@ -72,7 +72,7 @@ focus nodes): all released.
 | W6 | Vault feed | Sequence number taken before the commit batch: with 3+ devices a reader can skip a commit. Worker. | OPEN |
 | W7 | Vault | Commit applied but its answer lost → the next pull makes a "(conflict …)" copy of the user's own edit. | OPEN |
 | W8 | AI Worker | Worst case 95–127 s against the app's 90 s timeout (strict retry + 429 wait + Workers AI). | OPEN |
-| W9 | Rewards | New guest tokens: 10 an hour per IPv4 (carrier NAT) → "Ad isn't available". | DECISION |
+| W9 | Rewards | New guest tokens: 10 an hour per IPv4 (carrier NAT) → "Ad isn't available". | FIXED (decided: 60 an hour per network; deploy) |
 | W10 | Convert (off) | Budget charged before validation; no identity sent. Latent (engine is "none"). | OPEN |
 | N6 | Open with | `0@authority` passes the own-provider guard. | FIXED (compiles) |
 | N7 | Open with | `safeName` caps 120 characters, not 255 bytes: long CJK / Thai names fail. | FIXED (compiles) |
