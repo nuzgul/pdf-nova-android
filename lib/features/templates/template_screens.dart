@@ -967,7 +967,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
           ),
           const SizedBox(height: 12),
           AnimatedSize(
-            duration: PMotion.of(context, PMotion.expand),
+            duration: PMotion.size(context, PMotion.expand),
             curve: PMotion.expandCurve,
             alignment: Alignment.topCenter,
             child: _showPreview

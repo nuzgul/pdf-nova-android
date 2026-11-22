@@ -15,6 +15,8 @@ import 'package:pdf_nova/features/compression/compress_screen.dart' show compres
 import 'package:pdf_nova/features/conversion/simple_tools.dart' show RepairMode, diagnosePdf, repairPdf;
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
 
+import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
+
 import 'e2e_helpers.dart';
 
 void main() {
@@ -40,6 +42,25 @@ void main() {
     final meta = await readMetadata(bytes);
     expect(meta.fields['author'], isNull, reason: 'Remove metadata on: author stripped (${meta.fields})');
     expect(meta.fields['title'], 'Quarterly Report', reason: 'the title is kept');
+  });
+
+  test('compress Light keeps file attachments (Factur-X invoice XML): the page-only rebuild is not used', () async {
+    // Audit 2026-11-21: the rebuild dropped the catalog, so the attachment vanished and the file got smaller because
+    // of it, which made Light pick the rebuild.
+    final d = sf.PdfDocument(inputBytes: File(loose).readAsBytesSync());
+    d.attachments.add(sf.PdfAttachment('factur-x.xml', utf8.encode('<Invoice>${'x' * 4000}</Invoice>'), description: 'Invoice data', mimeType: 'text/xml'));
+    final withXml = save('with_xml.pdf', Uint8List.fromList(await d.save()));
+    d.dispose();
+    Uint8List out;
+    try {
+      out = await compressPdf(withXml, CompressionLevel.light);
+    } on PdfNovaFailure catch (f) {
+      expect(f.kind, FailureKind.notSmaller, reason: 'no smaller copy without losing data: the original is kept');
+      return;
+    }
+    final back = sf.PdfDocument(inputBytes: out);
+    expect(back.attachments.count, 1, reason: 'the invoice XML is still attached');
+    back.dispose();
   });
 
   test('compress Light on an already optimised file: "not smaller" is reported instead of a bigger copy', () async {

@@ -2068,7 +2068,9 @@ class _ResizePagesScreenState extends ConsumerState<ResizePagesScreen> {
         builder: (context, pdf) {
           final count = pdf.pages.length;
           final page = pdf.pages[_page.clamp(0, count - 1)];
-          final customOk = !_custom || _customPt != null;
+          // The margins must leave room for the page: 20 mm with a large margin scaled the content to nothing (audit
+          // 2026-11-21).
+          final customOk = !_custom || (_customPt != null && math.min(_customPt!.$1, _customPt!.$2) > 2 * _margin + 36);
           final pages = _pages(count);
           final n = pages?.length ?? count;
           final rangeError = _scope == _ResizeScope.range && _range.text.trim().isNotEmpty && n == 0;
@@ -3211,7 +3213,10 @@ class _TocScreenState extends ConsumerState<TocScreen> {
       }
       setState(() {
         _rows!.addAll([for (final h in fresh) _TocRow(_nextId++, TocEntry(h.title, h.page.clamp(0, _pages - 1), h.level))]);
-        _rows!.sort((a, b) => a.e.page.compareTo(b.e.page)); // stable: reading order, existing entries first on a page
+        // Reading order, existing entries first on a page. List.sort is not stable above 32 rows: a chapter and its
+        // first section on one page could swap and nest wrongly (audit 2026-11-21), so the old order breaks ties.
+        final order = {for (final (i, r) in _rows!.indexed) r: i};
+        _rows!.sort((a, b) => a.e.page != b.e.page ? a.e.page.compareTo(b.e.page) : order[a]!.compareTo(order[b]!));
         _bookmarksTab = false;
       });
       showPdfNovaSnack(context, l.tocDetected(fresh.length));
@@ -4123,6 +4128,7 @@ class _FindReplaceScreenState extends ConsumerState<FindReplaceScreen> {
   /// Search again shortly after typing stops or an option changes.
   void _changed(Document doc, String? password, PdfDocument pdf) {
     _debounce?.cancel();
+    _generation++; // a search still running for the previous text drops its results
     setState(() {
       _matches = null;
       _hits = const [];

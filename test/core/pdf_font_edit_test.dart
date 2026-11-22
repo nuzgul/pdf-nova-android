@@ -423,6 +423,22 @@ void main() {
     expect((await tools.replaceTextCounted(split, 'Hello', 'Bye')).count, 0);
   });
 
+  test('Find & Replace: a run replaced by nothing is removed and counted; text no face can write is not counted', () async {
+    // Audit 2026-11-21: both were reported as replaced (success, credit taken) while the file stayed as it was.
+    final doc = pw.Document();
+    doc.addPage(pw.Page(build: (_) => pw.Column(children: [pw.Text('DRAFT'), pw.Text('Body text stays')])));
+    final path = '${dir.path}/draft_fr.pdf';
+    File(path).writeAsBytesSync(await doc.save());
+    final removed = await tools.replaceTextCounted(path, 'DRAFT', '');
+    expect(removed.count, 1);
+    final out = '${dir.path}/draft_fr_out.pdf';
+    File(out).writeAsBytesSync(removed.pdf);
+    final left = (await readTextObjects(out, 0)).map((o) => o.text).join(' ').replaceAll(RegExp(r'\s+'), ' ');
+    expect(left, isNot(contains('DRAFT')));
+    expect(left, contains('Body text stays'));
+    expect((await tools.replaceTextCounted(path, 'DRAFT', '\u{13000}')).count, 0, reason: 'a hieroglyph is in no face: nothing written');
+  });
+
   test('text no face can write: the original is untouched, and Save refuses instead of dropping the edit silently', () async {
     final path = '${dir.path}/nova_unwritable.pdf';
     File(path).writeAsBytesSync(await novaPdf());

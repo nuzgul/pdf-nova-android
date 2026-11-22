@@ -222,6 +222,20 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
   /// [leaveAfter]: "Save & Continue" from the unsaved-changes question — after a successful save the tool closes
   /// (a snack offers the result) instead of showing its success screen.
   Future<void> _start({bool leaveAfter = false}) async {
+    // One job per tap: before the processing phase shows there are awaits (confirm, the credit count) during which a
+    // second tap on the action started a second job: two outputs, two credits (audit 2026-11-21).
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _startOnce(leaveAfter: leaveAfter);
+    } finally {
+      _starting = false;
+    }
+  }
+
+  bool _starting = false;
+
+  Future<void> _startOnce({bool leaveAfter = false}) async {
     if (widget.confirm != null && !await widget.confirm!()) return;
     if (!mounted) return;
     final premium = ref.read(isPremiumProvider);

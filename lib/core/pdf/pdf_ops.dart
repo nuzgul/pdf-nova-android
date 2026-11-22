@@ -256,6 +256,9 @@ Future<List<Uint8List>> splitPdf(String path, List<List<int>> groups, {String? p
 Future<Uint8List> resavePdf(String path, {String? password, bool removeSecurity = false}) async {
   final src = await openForProcessing(path, password: password);
   try {
+    // Unlock: the opened file saved again without its security handler keeps its catalog (form fields, bookmarks,
+    // attachments, layers); the page-only rebuild below dropped them (audit 2026-11-21).
+    if (removeSecurity) return await src.encodePdf(removeSecurity: true);
     // Assemble into a fresh document so the output doesn't carry the damaged structure over (always unencrypted).
     return await assemblePdf([src], [for (var k = 0; k < src.pages.length; k++) (source: 0, page: k, turns: 0)]);
   } finally {

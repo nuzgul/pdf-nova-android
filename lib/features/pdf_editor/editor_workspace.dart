@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart' show PdfDocument;
 
+import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/config/app_config.dart';
 import '../../core/database/database.dart' show Document;
 import '../../core/design_system/design_system.dart';
@@ -124,6 +125,21 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     unawaited(FontLibrary.instance.load().catchError((Object _) {}));
     if (widget.mode == EditorMode.annotate) _style = _style.copyWith(color: 0xFFFDE047);
     if (widget.pickImage) WidgetsBinding.instance.addPostFrameCallback((_) => _addImage());
+  }
+
+  /// The file as the editor opened it. Existing-text edits name the PDF's objects by index, so they can only be written
+  /// into that same file: if Vault Sync replaced or renamed it meanwhile (an edit made on another device), Save refuses
+  /// instead of applying them to another revision (audit 2026-11-21). The edits stay; the user can reopen the new one.
+  FileStat? _openedAs;
+
+  Future<void> _checkUnchanged(String path) async {
+    final before = _openedAs;
+    if (before == null || !_history.items.any((e) => e is TextObjectEdit)) return;
+    final now = await File(path).stat();
+    if (now.type == FileSystemEntityType.notFound) throw const PdfNovaFailure(FailureKind.fileNotFound);
+    if (now.size != before.size || now.modified != before.modified) {
+      throw const PdfNovaFailure(FailureKind.processingFailed, detail: 'document changed since it was opened');
+    }
   }
 
   @override
@@ -516,7 +532,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     // Style-only changes still rewrite the object (with its own text).
     setState(
       () => _history.replace(
-        text == _deleteMarker ? cur.copy(deleted: true) : cur.copy(text: () => text == t.text && ov.isEmpty ? null : text, deleted: false, fit: how, previewFamily: () => family, overrides: ov),
+        // Text cleared (or only spaces): the line is removed; writing nothing failed the whole Save (audit 2026-11-21).
+        text == _deleteMarker || text.trim().isEmpty ? cur.copy(deleted: true) : cur.copy(text: () => text == t.text && ov.isEmpty ? null : text, deleted: false, fit: how, previewFamily: () => family, overrides: ov),
       ),
     );
   }
@@ -1021,6 +1038,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
         path: doc.path,
         password: password,
         builder: (context, pdf) {
+          _openedAs ??= File(doc.path).statSync();
           if (_page >= pdf.pages.length) _page = pdf.pages.length - 1;
           if (_tool == CanvasTool.editText) WidgetsBinding.instance.addPostFrameCallback((_) => _loadExisting(doc.path, password, pdf.pages[_page].width));
           final focus = _focusItem;
@@ -1068,6 +1086,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                 : null,
             run: (progress) async {
               progress.indeterminate(l.processingSaving);
+              await _checkUnchanged(doc.path);
               final flatten = widget.mode == EditorMode.annotate && _flatten;
               // Recognised lines left as they were go into the saved file as its OCR layer (round 18: reopens editable).
               // Only edits that change something: a line opened and applied unchanged stays in the layer (it used to

@@ -574,22 +574,8 @@ class VaultSync {
     }
     _done = 0;
 
-    for (final (d, s, changed) in work) {
-      try {
-        if (changed) {
-          _docs[d.id] = await _upload(keys, d, s);
-        } else {
-          final meta = await keys.sealMeta(s!.item, _metaOf(d, s.hash, s.upload, s.chunks, await File(d.path).length()));
-          s.version = await _api.commit(s.item, baseVersion: s.version, meta: meta);
-          s.meta = s.remoteMeta = d.metaSignature;
-        }
-        await _save();
-      } on VaultHttpError catch (e) {
-        if (!e.conflict) rethrow;
-        conflict = true;
-      }
-    }
-    // Deleted here since the last sync: tombstones.
+    // Deleted here since the last sync: tombstones, first. They free room in the vault; sent after the uploads, a
+    // document too big for it failed every run before them, so a full vault could never be emptied (audit 2026-11-21).
     for (final id in [..._docs.keys.where((id) => !present.contains(id))]) {
       final s = _docs[id]!;
       try {
@@ -609,6 +595,28 @@ class VaultSync {
         }
       }
     }
+    VaultHttpError? full;
+    for (final (d, s, changed) in work) {
+      try {
+        if (changed) {
+          _docs[d.id] = await _upload(keys, d, s);
+        } else {
+          final meta = await keys.sealMeta(s!.item, _metaOf(d, s.hash, s.upload, s.chunks, await File(d.path).length()));
+          s.version = await _api.commit(s.item, baseVersion: s.version, meta: meta);
+          s.meta = s.remoteMeta = d.metaSignature;
+        }
+        await _save();
+      } on VaultHttpError catch (e) {
+        // A document that doesn't fit: the others still go up; "full" is reported once this pass is done.
+        if (e.full) {
+          full ??= e;
+          continue;
+        }
+        if (!e.conflict) rethrow;
+        conflict = true;
+      }
+    }
+    if (full != null && !conflict) throw full;
     if (conflict) {
       _state!['cursor'] = 0; // re-read the feed: what changed meanwhile is applied, the rest is skipped
       await _save();

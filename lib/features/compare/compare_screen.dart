@@ -84,6 +84,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
   }
 
   Future<void> _pick(bool first) async {
+    if (_running) return; // a running compare keeps its files (audit 2026-11-21: old diff under the new name)
     final picked = await pickDocuments(context, ref);
     if (picked.isEmpty || !mounted) return;
     final d = picked.first;
@@ -105,6 +106,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
   }
 
   void _swap() {
+    if (_running) return; // swapped mid-run, the second file was read twice: "0 changes" (audit 2026-11-21)
     final had = _result != null;
     setState(() {
       final a = _a, pw = _pwA;
@@ -147,8 +149,9 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       _total = (_a!.pageCount ?? 0) + (_b!.pageCount ?? 0);
     });
     try {
-      _la = await _load(_a!, _pwA);
-      _lb = await _load(_b!, _pwB);
+      final (a, b, pwA, pwB) = (_a!, _b!, _pwA, _pwB);
+      _la = await _load(a, pwA);
+      _lb = await _load(b, pwB);
       await _diff();
     } catch (e) {
       if (mounted) setState(() => _error = e);

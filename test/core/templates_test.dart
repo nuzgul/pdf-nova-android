@@ -126,6 +126,27 @@ void main() {
     expect(text, contains(r'$6,048.00'));
   });
 
+  test('a block of text taller than a page flows on to the next pages (report body, letter body, CV entry)', () async {
+    // Audit 2026-11-21: one text block taller than a page could not be split: release builds added empty pages until
+    // memory ran out (the live preview re-rendered while typing), debug builds and the letter threw.
+    final en = lookupAppLocalizations(const Locale('en'));
+    final longLines = List.filled(140, 'A fairly long line of text written into the template body').join('\n');
+    for (final (c, values) in [
+      (TemplateCategory.report, {'body': 'Findings\n$longLines'}),
+      (TemplateCategory.letter, {'body': 'word ' * 9000}),
+      (TemplateCategory.cv, {'experience': 'Engineer at Nimbus\n$longLines'}),
+    ]) {
+      for (final s in [TemplateStyle.minimal, TemplateStyle.atelier]) {
+        final doc = await PdfDocument.openData(await renderTemplatePdf(DocTemplate(c, s), {...templateSamples[c]!, ...values}, templateLabels(en, const [])));
+        final pages = doc.pages.length;
+        final last = (await doc.pages.last.loadText())?.fullText ?? '';
+        await doc.dispose();
+        expect(pages, inInclusiveRange(2, 30), reason: '$c.$s: $pages pages');
+        expect(last.trim(), isNotEmpty, reason: '$c.$s: no empty pages at the end');
+      }
+    }
+  });
+
   test('amounts typed with a decimal comma mean the same in the editor and in the PDF', () async {
     // Audit 2026-11-21: the PDF dropped commas ("19,99" → 1999, tax "8,5" → 85 %) while the editor's totals were right.
     expect(parseAmount('19,99'), 19.99);

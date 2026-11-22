@@ -109,10 +109,17 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
     ref.listenManual(settingsProvider.select((s) => s.themeMode), (_, m) => unawaited(PlatformBridge.instance.setSplashNightMode(m.index)), fireImmediately: true);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted && !_firstFrame) setState(() => _firstFrame = true);
-      final initial = await PlatformBridge.instance.consumeInitialFile();
-      if (initial != null) await _openIncoming(initial);
-      final quickAction = await PlatformBridge.instance.consumeQuickAction();
-      if (quickAction != null) unawaited(openQuickAction(ref, quickAction));
+      // The screens (and so the navigator) mount in the frame this schedules (round 23): opening a file or a tool
+      // before then found no navigator and did nothing (audit 2026-11-21).
+      await WidgetsBinding.instance.endOfFrame;
+      // Not awaited: a cold-start "Open with" from a slow or stalled provider must not hold back ads, Pro, Vault Sync
+      // and the update check (audit 2026-11-21).
+      unawaited(() async {
+        final initial = await PlatformBridge.instance.consumeInitialFile();
+        if (initial != null) await _openIncoming(initial);
+        final quickAction = await PlatformBridge.instance.consumeQuickAction();
+        if (quickAction != null) unawaited(openQuickAction(ref, quickAction));
+      }());
       unawaited(_syncQuickActions());
       // Consent + ads SDK after first frame so startup is never blocked; no ad is shown here.
       if (ref.read(settingsProvider).onboardingDone) _initAds();

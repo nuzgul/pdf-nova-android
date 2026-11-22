@@ -577,7 +577,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             _searchCtrl.text = find;
             _searcher!.startTextSearch(quotePattern(find), goToFirstMatch: false);
           }
-          if (d.pageCount != document.pages.length) ref.read(documentRepositoryProvider).refreshFileInfo(d.id);
+          // Only the page count (encrypted files are stored without one): refreshFileInfo also stamped modifiedAt, so
+          // every open of a protected file looked like an edit and started a Vault Sync run (audit 2026-11-21).
+          if (d.pageCount != document.pages.length) ref.read(documentRepositoryProvider).setPageCount(d.id, document.pages.length);
         },
         onInteractionEnd: _mode == ViewerMode.single
             ? (_) {
@@ -1865,7 +1867,7 @@ class _ReflowViewState extends State<_ReflowView> {
                                             decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(8)),
                                             child: Text(
                                               '${widget.notes}',
-                                              style: PType.labelSm.copyWith(color: dark ? Colors.black : Colors.white, fontWeight: FontWeight.w700),
+                                              style: PType.labelSm.copyWith(color: primary.computeLuminance() > .18 ? Colors.black : Colors.white, fontWeight: FontWeight.w700),
                                             ),
                                           ),
                                         ],

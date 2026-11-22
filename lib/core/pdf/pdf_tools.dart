@@ -775,13 +775,22 @@ Future<({Uint8List pdf, int count})> replaceTextCounted(
             final m = ms.reduce((a, b) => ((a.start + a.end) / 2 / o.text.length - fx).abs() <= ((b.start + b.end) / 2 / o.text.length - fx).abs() ? a : b);
             text = o.text.replaceRange(m.start, m.end, adaptCase(m[0]!, with0, mode));
             done = true;
-            n++;
           } else {
             text = o.text.replaceAllMapped(r, (m) => adaptCase(m[0]!, with0, mode));
-            n += r.allMatches(o.text).length;
+          }
+          // Counted only once written (audit 2026-11-21: a run replaced by nothing, or by text no face can write, was
+          // reported as replaced, with a credit taken, while the file stayed as it was). Nothing left = the run goes.
+          final matches = target != null ? 1 : r.allMatches(o.text).length;
+          if (text.trim().isEmpty) {
+            old.add(o.index);
+            n += matches;
+            continue;
           }
           final was = page.objectBounds(o.index);
-          final appended = page.replaceText(o.index, text);
+          final edit = page.editText(o.index, text);
+          if (!edit.ok) continue;
+          n += matches;
+          final appended = edit.appended;
           if (appended) old.add(o.index);
           if (!_rtl.hasMatch(text)) {
             final now = page.objectBounds(appended ? page.objectCount - 1 : o.index);

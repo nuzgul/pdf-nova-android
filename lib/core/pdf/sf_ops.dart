@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:image/image.dart' as img;
 import 'package:pdfrx/pdfrx.dart' show PdfDocument, PdfOutlineNode;
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 // The document-information dictionary: Syncfusion has no public setter for a custom entry (owner, round 9 #7).
@@ -13,6 +14,7 @@ import 'package:syncfusion_flutter_pdf/src/pdf/implementation/pdf_document/pdf_d
 import 'package:syncfusion_flutter_pdf/src/pdf/implementation/primitives/pdf_dictionary.dart' show PdfDictionary;
 
 import '../errors/pdf_nova_failure.dart';
+import 'image_pdf.dart' show decodeImageChecked;
 import 'pdf_ops.dart' show passwordOnce;
 
 /// Pure-Dart PDF operations (Syncfusion) — always executed in a background isolate on bytes.
@@ -304,12 +306,23 @@ List<TextDraw> marksFor(DesignSpec s, int page, int total) {
   }
 }
 
+/// [bytes] as PDF pictures can hold them: PNG and JPEG as they are, any other image (WEBP, GIF, BMP: the picker
+/// offers them) as PNG. Syncfusion threw on them at Apply after the preview had shown them (audit 2026-11-21).
+Uint8List _pngOrJpeg(Uint8List bytes) {
+  final png = bytes.length > 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
+  final jpeg = bytes.length > 3 && bytes[0] == 0xFF && bytes[1] == 0xD8;
+  if (png || jpeg) return bytes;
+  final im = decodeImageChecked(bytes);
+  if (im == null) throw const PdfNovaFailure(FailureKind.unsupportedFile, detail: 'logo image');
+  return img.encodePng(im);
+}
+
 /// Applies [spec] to every page in a background isolate.
 Future<Uint8List> applyDesign(Uint8List pdf, Fonts fonts, DesignSpec spec, {String? password}) {
   return sfJob(() {
     final doc = _open(pdf, password);
     final total = doc.pages.count;
-    final logo = spec.image == null ? null : sf.PdfBitmap(spec.image!);
+    final logo = spec.image == null ? null : sf.PdfBitmap(_pngOrJpeg(spec.image!));
     // Page numbers go in PDF NOVA's numbers layer (marked content) with the settings in the document information, so
     // the tool can find them, take them out (stripNumbering, done by the caller before this) and number anew instead
     // of drawing over the old numbers. The stale layer entry of the old ones is dropped here (owner, round 9 #7).

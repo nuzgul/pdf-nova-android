@@ -672,28 +672,52 @@ class _TemplateDoc {
 
   List<pw.Widget> _paragraphs(String text, {double size = 10}) => [
     for (final p in text.split(RegExp(r'\n\s*\n')))
-      if (p.trim().isNotEmpty)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 7),
-          child: pw.Text(p.trim(), style: body(size)),
-        ),
+      if (p.trim().isNotEmpty) ...[..._flow(p.trim(), body(size)), pw.SizedBox(height: 7)],
   ];
 
   /// Blocks separated by blank lines: the first line bold (role, heading), the rest as text.
   List<pw.Widget> _entries(String text) => [
     for (final block in text.split(RegExp(r'\n\s*\n')))
-      if (block.trim().isNotEmpty)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 9),
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text(block.trim().split('\n').first, style: body(10.5).copyWith(font: bodyBold)),
-              if (block.trim().contains('\n')) ...[pw.SizedBox(height: 2), pw.Text(block.trim().split('\n').skip(1).join('\n'), style: body())],
-            ],
-          ),
-        ),
+      if (block.trim().isNotEmpty) ...[
+        ..._flow(block.trim().split('\n').first, body(10.5).copyWith(font: bodyBold)),
+        if (block.trim().contains('\n')) ...[pw.SizedBox(height: 2), ..._flow(block.trim().split('\n').skip(1).join('\n'), body())],
+        pw.SizedBox(height: 9),
+      ],
   ];
+
+  /// [text] in pieces that each fit on a page (at most [maxLines] lines / [maxChars] characters; a longer line is cut
+  /// at a space). A Column moves to the next page only between its children: one block taller than a page made
+  /// MultiPage add empty pages until memory ran out in release builds (its 20-page guard is an assert), or throw
+  /// for the letter's body (audit 2026-11-21: a report body with single line breaks, a long CV entry).
+  static List<pw.Widget> _flow(String text, pw.TextStyle style, {int maxLines = 12, int maxChars = 800}) {
+    final out = <pw.Widget>[];
+    var cur = <String>[];
+    var chars = 0;
+    void flush() {
+      if (cur.isNotEmpty) out.add(pw.Text(cur.join('\n'), style: style));
+      cur = [];
+      chars = 0;
+    }
+
+    for (var line in text.split('\n')) {
+      do {
+        var piece = line;
+        if (line.length > maxChars) {
+          final space = line.lastIndexOf(' ', maxChars);
+          final at = space > maxChars ~/ 2 ? space : maxChars;
+          piece = line.substring(0, at);
+          line = line.substring(at).trimLeft();
+        } else {
+          line = '';
+        }
+        if (cur.length >= maxLines || chars + piece.length > maxChars) flush();
+        cur.add(piece);
+        chars += piece.length;
+      } while (line.isNotEmpty);
+    }
+    flush();
+    return out;
+  }
 
   pw.Widget _bullet(String t, {PdfColor? color}) => pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 4),
