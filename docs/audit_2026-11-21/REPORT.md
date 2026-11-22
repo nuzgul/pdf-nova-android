@@ -9,7 +9,7 @@ document tools A and B, PDF engine, editor state — plus a stricter analyzer pa
 below was traced in the code by its audit; "FIXED" ones were re-read and have a test. Status legend: FIXED (test) ·
 OPEN (not started) · DECISION (needs the owner).
 
-**Status 2026-11-22 (second session):** 72 of 73 rows FIXED, 1 PARTIAL (P7: the TOC tool still writes a bookmark that opens a web page as a page bookmark; Compress Light keeps such an outline). Owner decisions taken under the owner's "full permission": S2, W9, T7 (outputs of a protected document keep its password). Android fixes compiled with Gradle; their device checks are still to do. Worker changes need a deploy (W1, W2, W4, W6, W8, W9, W10).
+**Status 2026-11-22 (final):** 73 of 74 rows FIXED (D5 was found during the device run), 1 PARTIAL (P7: the TOC tool still writes a bookmark that opens a web page as a page bookmark). Owner decisions taken under the owner's "full permission": S2, W9, T7. Worker DEPLOYED 2026-11-22 (version e37e6570). The four Android fixes that needed a device pass on the emulator (table "Device checks" below).
 
 Instruments: stricter lints (`unawaited_futures`, `discarded_futures`, `cancel_subscriptions`, `close_sinks`,
 `use_build_context_synchronously`, strict casts, 20 more) → 300 infos, 0 errors, no real defect in the reviewed
@@ -103,6 +103,7 @@ focus nodes): all released.
 | D2 | Templates | `AnimatedSize` with a zero duration under reduced motion (debug assertion only). | FIXED (no test) |
 | D3 | Add image | Reduced motion: zoom applied during build (debug assertion only). PLAUSIBLE. | FIXED (no test) |
 | D4 | Search | The search-bar morph also flies from Home's hidden bar when Search opens from another tab. | FIXED (no test) |
+| D5 | Search | The Search field never took the keyboard by itself: focus was asked once, at the moment the search bar's Hero was still landing (found on the emulator; on master since the search-bar morph). Asked again on the next frames until it holds. `search_focus_test.dart` (fails before). | FIXED |
 
 ## Optimisations (measurable; none started)
 
@@ -125,6 +126,21 @@ lock gate covers the whole navigator. Exact text engine state maths, shared stre
 view ↔ page conversion for every /Rotate; `sfJob` isolate lifecycle. `parsePageRanges` on every malformed input;
 `protectPdf` leaves no unencrypted revision; ToolScaffold charges only after a successful save and drops late results.
 Premium-UI changes: chip hit boxes, `Pressable`, reduced-motion scrolls, skeleton timer, colour helpers.
+
+## Device checks (2026-11-22, emulator Paperly_API35, Android 15, release QA build of this branch)
+
+The same steps on the QA build installed before this review (2026-11-18) and on the new build; screenshots in
+`evidence/`. Driven over adb (taps, the system picker, `kill -9` of the app process as root).
+
+| Fix | Old build | New build |
+|---|---|---|
+| N4 Web → PDF offline (airplane mode, example.com) | "Done! … Webpage not available.pdf … Saved successfully" | "Something went wrong — No internet connection.", nothing saved; online again: "Example Domain.pdf", 2 pages |
+| N2 "Open with" a .txt, Home, process killed, back from Recents | the file imported again: viewer on "n2note (2).pdf" | Home; the library holds one "n2note.pdf" |
+| N1 "Save a copy to device" over an existing 300,018-byte file of the same name ("Overwrite n2note.pdf?" → OK) | not measured (the picker froze while the PC was building) | the file is the document: 3,609 bytes, starts `%PDF-1.5`, ends `%%EOF`, none of the old bytes |
+| N8 app process killed while the save picker is open, then SAVE | a 0-byte "n2note (2) (1).pdf" left in Downloads (happened by itself during the build) | no file left; the app restarts on Home |
+
+Not checked on a device: a real phone (HyperOS / One UI pickers), N3 (Tesseract out of memory), N6 / N7 / N9, the S8
+first-launch "Open with", and D5 on the emulator (its fix came after the installed build; host test only).
 
 ## Not covered this pass
 

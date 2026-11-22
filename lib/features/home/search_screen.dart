@@ -48,7 +48,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (_route != null) return;
     _route = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
     if (_route!.isCompleted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _focus.requestFocus() : null);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusField());
     } else {
       _route!.addStatusListener(_focusWhenShown);
     }
@@ -57,7 +57,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _focusWhenShown(AnimationStatus s) {
     if (s != AnimationStatus.completed) return;
     _route?.removeStatusListener(_focusWhenShown);
-    if (mounted) _focus.requestFocus();
+    _focusField();
+  }
+
+  /// Asks for the keyboard until the field holds it. When the route's animation completes, the field is still inside
+  /// the Hero that is landing (set aside for that frame, where a focus request does nothing): asked once, the field
+  /// never got the keyboard and had to be tapped (audit 2026-11-21, found on the emulator).
+  void _focusField([int tries = 4]) {
+    if (!mounted || _focus.hasFocus) return;
+    _focus.requestFocus();
+    if (tries == 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _focusField(tries - 1));
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   @override

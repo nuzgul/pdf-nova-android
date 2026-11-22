@@ -420,13 +420,14 @@ class MainActivity : FlutterFragmentActivity() {
 
             // Offline, unknown host, refused connection: the WebView shows its own error page and still calls
             // onPageFinished, which printed that page as the user's PDF (audit 2026-11-21).
+            // Posted, not run here: finish() destroys the WebView, which must not happen inside its own callback.
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) finish { result.error("network", "load failed", null) }
+                if (request.isForMainFrame) main.post { finish { result.error("network", "load failed", null) } }
             }
 
             override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                 handler.cancel()
-                finish { result.error("network", "ssl", null) }
+                main.post { finish { result.error("network", "ssl", null) } }
             }
 
             // Only web pages: an intent:, file: or other link out of the page is not followed.
