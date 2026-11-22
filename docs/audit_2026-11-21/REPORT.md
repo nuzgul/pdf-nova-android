@@ -57,12 +57,12 @@ focus nodes): all released.
 | T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | FIXED (XMP stream rewritten from the cleaned properties) |
 | T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | FIXED (confirmed: 762 vs 100 pt before) |
 | T6 | Table of contents | `List.sort` is not stable above 32 rows: chapter / sub-chapter on one page can swap, bookmarks nest wrongly. | Sort with the original index as tie-break. | FIXED (no test) |
-| T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | OPEN (recommended: re-protect the output with the same password; not implemented yet) |
+| T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | FIXED (decided: outputs of a protected document keep its password; not for Protect / Unlock / certificate signing / PDF/A; Merge of several protected files not covered) |
 | U4 | Compare | Swap or re-pick during a running compare: A vs A "0 changes", or the old diff under the new name. | Snapshot the inputs; disable Swap / slots while running. | FIXED (no test) |
 | U5 | Watermark | A WEBP / GIF / BMP logo previews but fails on Apply (Syncfusion reads PNG / JPEG only). | Convert to PNG in `applyDesign`. | FIXED |
-| U6 | Watermark / footer | A string with any Arabic letter is drawn wholly in Noto Naskh (no Latin): Latin letters vanish (URL stamp, "#REF-0001"). PLAUSIBLE. | Split into runs per script. | OPEN |
+| U6 | Watermark / footer | A string with any Arabic letter is drawn wholly in Noto Naskh (no Latin): Latin letters vanish (URL stamp, "#REF-0001"). PLAUSIBLE. | Split into runs per script. | FIXED (confirmed on the rendered page; mixed text uses the bundled Noto Sans Arabic, which has Latin) |
 | U7 | Tables → CSV | Negative numbers and "+33…" get an apostrophe (formula guard): text in Excel, sums break. | No apostrophe when the cell is a number. | FIXED |
-| U8 | Compare | Page i against page i: one inserted cover page marks every page changed. | Align pages first (LCS on page hashes). | OPEN |
+| U8 | Compare | Page i against page i: one inserted cover page marks every page changed. | Align pages first (LCS on page hashes). | FIXED |
 | R1 | Read aloud | While the next page loads the old sentences stay live: "next sentence" then a shorter page → RangeError (grey screen). | Clear text / sentences when loading; drop a stale load. | FIXED (no test) |
 | R2 | Forms | Leaving to "Form builder" or "Sign this document" ignores unsaved field values (lost / signed empty). | Ask first; sign the saved document. | OPEN |
 | R3 | Viewer | Every open of a password-protected PDF rewrites its row (`modifiedAt`) and starts a Vault Sync run. | Write the page count only. | FIXED (no test) |

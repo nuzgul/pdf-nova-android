@@ -98,6 +98,69 @@ Future<List<List<DiffPart>>> diffPages(List<String> ta, List<String> tb, {requir
       ];
     });
 
+/// Which page of A goes with which page of B: pages whose words mostly match (Jaccard >= .5) are paired in order (a
+/// longest common subsequence), the pages between two such pairs are paired in order too, and what is left is
+/// only in one file. Diffing page i with page i marked every page after one inserted cover page as changed (audit
+/// 2026-11-21). Over 250,000 page pairs: page i with page i.
+List<(int?, int?)> alignPages(List<String> ta, List<String> tb) {
+  final n = ta.length, m = tb.length;
+  if (n == 0 || m == 0 || n * m > 250000) return [for (var i = 0; i < (n > m ? n : m); i++) (i < n ? i : null, i < m ? i : null)];
+  Set<String> words(String s) => s.toLowerCase().split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)).where((w) => w.isNotEmpty).toSet();
+  final wa = [for (final t in ta) words(t)], wb = [for (final t in tb) words(t)];
+  final match = Uint8List(n * m);
+  for (var i = 0; i < n; i++) {
+    for (var j = 0; j < m; j++) {
+      final a = wa[i], b = wb[j];
+      final common = a.length < b.length ? a.where(b.contains).length : b.where(a.contains).length;
+      final union = a.length + b.length - common;
+      match[i * m + j] = (union == 0 || common / union >= .5) ? 1 : 0;
+    }
+  }
+  final l = List.generate(n + 1, (_) => Int32List(m + 1));
+  for (var i = n - 1; i >= 0; i--) {
+    for (var j = m - 1; j >= 0; j--) {
+      l[i][j] = match[i * m + j] == 1 ? l[i + 1][j + 1] + 1 : (l[i + 1][j] >= l[i][j + 1] ? l[i + 1][j] : l[i][j + 1]);
+    }
+  }
+  final out = <(int?, int?)>[];
+  final ga = <int>[], gb = <int>[];
+  void flush() {
+    for (var k = 0; k < (ga.length > gb.length ? ga.length : gb.length); k++) {
+      out.add((k < ga.length ? ga[k] : null, k < gb.length ? gb[k] : null));
+    }
+    ga.clear();
+    gb.clear();
+  }
+
+  var i = 0, j = 0;
+  while (i < n && j < m) {
+    if (match[i * m + j] == 1 && l[i][j] == l[i + 1][j + 1] + 1) {
+      flush();
+      out.add((i++, j++));
+    } else if (l[i + 1][j] >= l[i][j + 1]) {
+      ga.add(i++);
+    } else {
+      gb.add(j++);
+    }
+  }
+  while (i < n) {
+    ga.add(i++);
+  }
+  while (j < m) {
+    gb.add(j++);
+  }
+  flush();
+  return out;
+}
+
+/// [diffPages] over [alignPages]: one entry per aligned pair (null = the page is only in the other file).
+Future<List<({int? a, int? b, List<DiffPart> parts})>> diffAligned(List<String> ta, List<String> tb, {required bool ignoreFormatting}) => Isolate.run(() {
+  String norm(String s) => normalizeForDiff(s, ignoreFormatting: ignoreFormatting);
+  return [
+    for (final (a, b) in alignPages(ta, tb)) (a: a, b: b, parts: diffWords(a == null ? '' : norm(ta[a]), b == null ? '' : norm(tb[b]))),
+  ];
+});
+
 int changeCount(List<DiffPart> parts) => parts.where((p) => p.op != DiffOp.same).length;
 
 /// Prepares page text for [diffWords]. With [ignoreFormatting] words hyphenated at a line end are joined and

@@ -57,13 +57,25 @@ class TextDraw {
 }
 
 class Fonts {
-  const Fonts(this.latin, this.arabic);
+  const Fonts(this.latin, this.arabic, [this.mixed]);
   final Uint8List latin;
   final Uint8List arabic;
 
-  static Future<Fonts> load() async =>
-      Fonts((await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(), (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List());
+  /// A face with Arabic AND Latin letters (Noto Sans Arabic, condensed), for text mixing both: Noto Naskh has no
+  /// Latin, so "example.com • ١٨ نوفمبر" lost its Latin letters (audit 2026-11-21). Null: [arabic].
+  final Uint8List? mixed;
+
+  /// The face for [text] that holds Arabic: [mixed] when it also has Latin letters.
+  Uint8List arabicFor(String text) => mixed != null && _latinLetter.hasMatch(text) ? mixed! : arabic;
+
+  static Future<Fonts> load() async => Fonts(
+    (await rootBundle.load('assets/fonts/Inter-Regular.ttf')).buffer.asUint8List(),
+    (await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf')).buffer.asUint8List(),
+    (await rootBundle.load('assets/fonts/NotoSansArabic-ExtraCondensed.ttf')).buffer.asUint8List(),
+  );
 }
+
+final _latinLetter = RegExp('[A-Za-z]');
 
 final _arabic = RegExp(r'[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]');
 
@@ -363,7 +375,7 @@ Future<Uint8List> applyDesign(Uint8List pdf, Fonts fonts, DesignSpec spec, {Stri
               };
         final sf.PdfFont font = standard != null
             ? sf.PdfStandardFont(standard, m.fontSize)
-            : sf.PdfTrueTypeFont(isAr ? fonts.arabic : fonts.latin, m.fontSize, style: m.bold && !isAr ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
+            : sf.PdfTrueTypeFont(isAr ? fonts.arabicFor(m.text) : fonts.latin, m.fontSize, style: m.bold && !isAr ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
         final format = sf.PdfStringFormat(
           alignment: sf.PdfTextAlignment.center,
           lineAlignment: sf.PdfVerticalAlignment.middle,

@@ -222,9 +222,13 @@ Future<Uint8List> applyHeaderFooter(Uint8List pdf, Fonts fonts, HeaderFooterSpec
       _ => null,
     };
     // One font object each, so every file is embedded once.
-    sf.PdfFont? arabic, chosen, other;
+    sf.PdfFont? arabic, mixed, chosen, other;
     sf.PdfFont fontFor(String text) {
-      if (_arabic.hasMatch(text)) return arabic ??= sf.PdfTrueTypeFont(fonts.arabic, spec.fontSize);
+      if (_arabic.hasMatch(text)) {
+        // With Latin letters too ("{filename} – صفحة {page}"): a face that has both (Noto Naskh has no Latin).
+        final face = fonts.arabicFor(text);
+        return identical(face, fonts.arabic) ? (arabic ??= sf.PdfTrueTypeFont(face, spec.fontSize)) : (mixed ??= sf.PdfTrueTypeFont(face, spec.fontSize));
+      }
       if (standard != null && _latin1.hasMatch(text)) {
         return chosen ??= sf.PdfStandardFont(standard, spec.fontSize, style: spec.bold ? sf.PdfFontStyle.bold : sf.PdfFontStyle.regular);
       }

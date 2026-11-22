@@ -25,7 +25,9 @@ import '../tools/tool_scaffold.dart' show DocumentFocus;
 import '../viewer/password_sheet.dart';
 import '../tools/workspace_ui.dart';
 
-typedef _PageDiff = ({int page, List<DiffPart> parts, List<DiffSegment> segments, bool onlyA, bool onlyB});
+/// [page]: position in the aligned list (navigation); [shown]: the page number shown, the revised file's page (else
+/// the original's).
+typedef _PageDiff = ({int page, int shown, List<DiffPart> parts, List<DiffSegment> segments, bool onlyA, bool onlyB});
 typedef _Loaded = ({List<String> texts, List<Size> sizes, Map<String, String> meta});
 
 enum _Filter { all, text, added, removed, layout, metadata }
@@ -164,11 +166,10 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
   Future<void> _diff() async {
     final ta = _la!.texts, tb = _lb!.texts;
     _noText = ta.every((t) => t.trim().isEmpty) || tb.every((t) => t.trim().isEmpty);
-    final pages = ta.length > tb.length ? ta.length : tb.length;
-    final diffs = await diffPages(ta, tb, ignoreFormatting: _ignoreFormatting);
+    // Pages aligned first: one inserted or removed page no longer marks every later page as changed (audit 2026-11-21).
+    final diffs = await diffAligned(ta, tb, ignoreFormatting: _ignoreFormatting);
     final out = <_PageDiff>[
-      for (var i = 0; i < pages; i++)
-        (page: i, parts: diffs[i], segments: diffSegments(diffs[i]), onlyA: i >= tb.length, onlyB: i >= ta.length),
+      for (final (i, d) in diffs.indexed) (page: i, shown: d.b ?? d.a!, parts: d.parts, segments: diffSegments(d.parts), onlyA: d.b == null, onlyB: d.a == null),
     ];
     if (!mounted) return;
     setState(() {
@@ -241,7 +242,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       ..writeln('${l.compareRevised}: ${_b!.displayName}')
       ..writeln();
     for (final x in result.where((x) => _changes(x).isNotEmpty)) {
-      b.writeln('— ${l.commonPageN(x.page + 1)}${x.onlyA ? ' (${l.compareOnlyOriginal})' : (x.onlyB ? ' (${l.compareOnlyRevised})' : '')}');
+      b.writeln('— ${l.commonPageN(x.shown + 1)}${x.onlyA ? ' (${l.compareOnlyOriginal})' : (x.onlyB ? ' (${l.compareOnlyRevised})' : '')}');
       for (final s in _changes(x)) {
         if (s.before.isNotEmpty) b.writeln('  − ${s.before}');
         if (s.after.isNotEmpty) b.writeln('  + ${s.after}');
@@ -574,7 +575,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(l.commonPageN(x.page + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
+                      child: Text(l.commonPageN(x.shown + 1), style: PType.titleSm.copyWith(color: c.textPrimary)),
                     ),
                     Text(x.onlyA ? l.compareOnlyOriginal : (x.onlyB ? l.compareOnlyRevised : l.compareChanges(_changes(x).length)), style: PType.labelSm.copyWith(color: c.textSecondary)),
                   ],
@@ -991,11 +992,11 @@ class _PageMap extends StatelessWidget {
                         final n = add + del + rep;
                         final isCurrent = x.page == current;
                         final (bg, fg, text) = isCurrent
-                            ? (c.brandStrong, Colors.white, '${x.page + 1}')
+                            ? (c.brandStrong, Colors.white, '${x.shown + 1}')
                             : x.onlyA || x.onlyB
-                            ? (c.warningTint, c.warningOn, '${x.page + 1}')
+                            ? (c.warningTint, c.warningOn, '${x.shown + 1}')
                             : n == 0
-                            ? (c.container, c.textTertiary, '${x.page + 1}')
+                            ? (c.container, c.textTertiary, '${x.shown + 1}')
                             : rep > 0 || (add > 0 && del > 0)
                             ? (c.brandTint, c.brandStrong, '~$n')
                             : add > 0
@@ -1004,7 +1005,7 @@ class _PageMap extends StatelessWidget {
                         return Semantics(
                           button: true,
                           selected: isCurrent,
-                          label: '${l.commonPageN(x.page + 1)}, ${n > 0 ? l.compareChanges(n) : l.compareUnchanged}',
+                          label: '${l.commonPageN(x.shown + 1)}, ${n > 0 ? l.compareChanges(n) : l.compareUnchanged}',
                           excludeSemantics: true,
                           onTap: () => onPage(x.page),
                           child: InkWell(

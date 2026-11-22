@@ -39,7 +39,11 @@ Future<void> disposeEngines() async {
   }
 }
 
-Fonts fontsFromFiles() => Fonts(File('assets/fonts/Inter-Regular.ttf').readAsBytesSync(), File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytesSync());
+Fonts fontsFromFiles() => Fonts(
+  File('assets/fonts/Inter-Regular.ttf').readAsBytesSync(),
+  File('assets/fonts/NotoNaskhArabic-Regular.ttf').readAsBytesSync(),
+  File('assets/fonts/NotoSansArabic-ExtraCondensed.ttf').readAsBytesSync(),
+);
 
 /// Writes [bytes] (an engine output) to disk, so the check reopens a real file like the app does after saving.
 String save(String name, List<int> bytes) {

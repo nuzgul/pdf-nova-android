@@ -6,6 +6,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
 import '../viewer/password_sheet.dart';
+import 'tool_scaffold.dart' show ToolSource;
 
 /// Resolves `?doc=<id>` for a tool: loads the row, asks for the password once if encrypted,
 /// then builds the tool with (document, password). Password stays in memory only.
@@ -62,7 +63,7 @@ class _ToolDocumentState extends ConsumerState<ToolDocument> {
       );
     }
     if (!_ready) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    return widget.builder(context, _doc!, _password);
+    return ToolSource(password: _password, child: widget.builder(context, _doc!, _password));
   }
 }
 
