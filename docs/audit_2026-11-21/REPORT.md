@@ -9,6 +9,10 @@ document tools A and B, PDF engine, editor state — plus a stricter analyzer pa
 below was traced in the code by its audit; "FIXED" ones were re-read and have a test. Status legend: FIXED (test) ·
 OPEN (not started) · DECISION (needs the owner).
 
+**Status 2026-11-22:** 39 of 73 rows FIXED (all 10 High), 1 PARTIAL (S4), 33 OPEN. Owner decisions were taken under
+the owner's "full permission": S2 (no screen lock = the lock lets the user in; platform errors fail closed), W9 (60
+guest tokens per network per hour). Android fixes compiled with Gradle; their device checks are still to do.
+
 Instruments: stricter lints (`unawaited_futures`, `discarded_futures`, `cancel_subscriptions`, `close_sinks`,
 `use_build_context_synchronously`, strict casts, 20 more) → 300 infos, 0 errors, no real defect in the reviewed
 categories (the 203 un-awaited futures were not read one by one). Dispose scan (controllers, timers, subscriptions,
@@ -53,7 +57,7 @@ focus nodes): all released.
 | T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | OPEN |
 | T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | OPEN |
 | T6 | Table of contents | `List.sort` is not stable above 32 rows: chapter / sub-chapter on one page can swap, bookmarks nest wrongly. | Sort with the original index as tie-break. | FIXED (no test) |
-| T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | DECISION |
+| T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | OPEN (recommended: re-protect the output with the same password; not implemented yet) |
 | U4 | Compare | Swap or re-pick during a running compare: A vs A "0 changes", or the old diff under the new name. | Snapshot the inputs; disable Swap / slots while running. | FIXED (no test) |
 | U5 | Watermark | A WEBP / GIF / BMP logo previews but fails on Apply (Syncfusion reads PNG / JPEG only). | Convert to PNG in `applyDesign`. | FIXED |
 | U6 | Watermark / footer | A string with any Arabic letter is drawn wholly in Noto Naskh (no Latin): Latin letters vanish (URL stamp, "#REF-0001"). PLAUSIBLE. | Split into runs per script. | OPEN |
