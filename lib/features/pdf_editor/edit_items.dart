@@ -451,6 +451,10 @@ class ImageObjectEdit extends EditItem {
   final bool deleted;
   final String? replacement;
   bool get changed => deleted || replacement != null || box != original;
+
+  /// What its preview shows (the place is the canvas's business).
+  String get previewKey => 'picture|$index|${replacement ?? ''}';
+
   @override
   Rect get bounds => box;
   @override
@@ -468,6 +472,13 @@ class ImageObjectEdit extends EditItem {
   @override
   ImageObjectEdit cloned() => this;
 }
+
+/// Whether [i] changes the document: an added item always does; an edit of existing content once it changes it.
+bool editChanges(EditItem i) => switch (i) {
+  TextObjectEdit() => i.changed,
+  ImageObjectEdit() => i.changed,
+  _ => true,
+};
 
 class WhiteoutItem extends EditItem {
   WhiteoutItem({super.id, required super.page, required this.box, this.color = 0xFFFFFFFF, this.grain = false, this.feather = 0, this.strip = false});
@@ -1215,6 +1226,55 @@ class TextEditPreview {
   final Rect? target, upright;
 }
 
+/// Round 24: the pictures (image objects) of [page] of the PDF at [path]: object index and view rect.
+Future<List<({int index, Rect view})>> readPictures(String path, int page, {String? password}) => pdfiumRead(path, password: password, (e) => e.withPage(page, (p) => p.pictures()));
+
+/// One layer of a picture edit's preview, on a copy PDFium never saves: the page region [r] without picture [index]
+/// ([alone] false), or the picture alone over white ([alone] true). Null on a rotated page.
+({Uint8List bgra, int w, int h})? _pictureLayer(PdfiumEditor ed, int page, int index, Rect r, double scale, bool alone) => ed.withPage(page, (p) {
+  if (p.rotation != 0) return null;
+  if (alone) {
+    for (var i = p.objectCount - 1; i >= 0; i--) {
+      if (i != index) p.removeObject(i);
+    }
+  } else {
+    p.removeObject(index);
+  }
+  final px = p.renderView(r, scale);
+  p.dirty = false; // a preview: nothing is generated or saved
+  return px;
+});
+
+/// Round 24: the editor's view of an edit of a picture already in the PDF, drawn by PDFium — [TextEditPreview.image]:
+/// the page at the picture's original place without it; [TextEditPreview.letters]: the picture alone (its own pixels,
+/// or the replacement), which the canvas lays over [ImageObjectEdit.box]. Null on a rotated page.
+Future<TextEditPreview?> renderPicturePreview(String path, ImageObjectEdit e, {String? password, double scale = 3}) async {
+  final page = e.page, index = e.index, r = e.original;
+  final paper = await pdfiumRead(path, password: password, (ed) => _pictureLayer(ed, page, index, r, scale, false));
+  if (paper == null) return null;
+  final rep = e.replacement;
+  final pic = rep == null ? await pdfiumRead(path, password: password, (ed) => _pictureLayer(ed, page, index, r, scale, true)) : await decodeBgra(rep, 1200);
+  if (pic == null) return null;
+  if (rep != null) {
+    // Flutter takes raw pixels premultiplied; a decoded picture's alpha is straight.
+    final b = pic.bgra;
+    for (var i = 0; i < b.length; i += 4) {
+      final a = b[i + 3];
+      if (a == 255) continue;
+      for (var c = 0; c < 3; c++) {
+        b[i + c] = (b[i + c] * a + 127) ~/ 255;
+      }
+    }
+  }
+  Future<Image> image(({Uint8List bgra, int w, int h}) px) {
+    final done = Completer<Image>();
+    decodeImageFromPixels(px.bgra, px.w, px.h, PixelFormat.bgra8888, done.complete);
+    return done.future;
+  }
+
+  return TextEditPreview(e.previewKey, r, await image(paper), letters: await image(pic));
+}
+
 /// [multiplyMarkers]: marker strokes are written into the page with the Multiply blend mode (text beneath stays
 /// crisp) instead of as semi-transparent ink annotations.
 /// [inkAsContent]: pen and marker strokes become page content instead of ink annotations (Annotate → Flatten on save:
@@ -1370,7 +1430,7 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   // content) goes through PDFium on top of that result.
   final exact = await exactEdits(path, allItems.whereType<TextObjectEdit>().toList(), password: password);
   final done = exact.report.exact;
-  final items = [for (final i in allItems) if (!done.containsKey(i.id)) i];
+  final items = [for (final i in allItems) if (!done.containsKey(i.id) && (i is! ImageObjectEdit || i.changed)) i];
   final data = exact.pdf;
   if (data != null && ocrLayer.isEmpty && items.every((i) => i is TextObjectEdit && !i.changed)) return (pdf: data, report: exact.report);
 
@@ -1381,7 +1441,7 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   final content = [for (final i in items) if (!annotation(i)) i];
   final annots = [for (final i in items) if (annotation(i)) i];
   var spliceDeclined = const <int, String>{};
-  if (password == null && exactEditsEnabled && spliceEnabled && (ocrLayer.isNotEmpty || content.any((i) => i is! TextObjectEdit || i.changed))) {
+  if (password == null && exactEditsEnabled && spliceEnabled && (ocrLayer.isNotEmpty || content.any(editChanges))) {
     final s = await _spliceSave(path, data, content, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent);
     if (s.pdf != null) {
       var out = s.pdf!;

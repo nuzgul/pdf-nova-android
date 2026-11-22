@@ -50,6 +50,22 @@ void main() {
     expect(f.otherPagesDiffer, 0, reason: '${f.name}: another page changed');
   }
 
+  test('baseline — splice off (before round 24): a deleted cell makes PDFium rewrite the page, pixels change all over it', () async {
+    final pdf = designedInvoice();
+    final src = save('splice_baseline.pdf', pdf);
+    final u = await unitOf(src, '45.00');
+    spliceEnabled = false;
+    try {
+      final f = await itemsAndMeasure('splice_baseline_delete', pdf, [editOf(u, deleted: true)], allowed: [u.viewRect], gone: ['45.00']);
+      // ignore: avoid_print
+      print('FIDELITY $f');
+      expect(f.how, 'regenerated');
+      expect(f.outside, greaterThan(1000), reason: 'the regenerated page loses kerning, clips and CMYK colours elsewhere');
+    } finally {
+      spliceEnabled = true;
+    }
+  });
+
   group('designed invoice: non-retype edits change only what they edit', () {
     for (final flate in [false, true]) {
       final v = flate ? 'flate' : 'plain';
@@ -129,6 +145,25 @@ void main() {
           allowed: [Rect.fromLTRB(a.viewRect.left, a.viewRect.top, a.viewRect.right + 12, a.viewRect.bottom), b.viewRect, b.viewRect.shift(d)],
           present: ['Tonner', 'Quote line one'],
         );
+        expectClean(f);
+      });
+    }
+  });
+
+  group('Microsoft Office exports (xref streams, object streams, marked content, subset TrueType)', () {
+    for (final name in ['docx_text_styles', 'xlsx_invoice', 'pptx_agenda']) {
+      test('$name: delete one line, move another', () async {
+        final file = File('test_assets/conversion/$name.ref.pdf');
+        if (!file.existsSync()) return markTestSkipped('test_assets/ not copied into this checkout');
+        final pdf = file.readAsBytesSync();
+        final src = save('splice_$name.pdf', pdf);
+        final w = (await pageInfo(pdf)).first.w;
+        final units = editableTextUnits(await readTextObjects(src, 0), pageWidth: w).where((u) => u.text.trim().length > 3).toList();
+        expect(units.length, greaterThan(2));
+        final a = units[1], b = units[2];
+        const d = Offset(0, 24);
+        final f = await itemsAndMeasure('splice_office_$name', pdf, [editOf(a, deleted: true), editOf(b, delta: d)], allowed: [a.viewRect, b.viewRect, b.viewRect.shift(d)], dpis: const [144]);
+        expect(f.how, 'spliced', reason: '${f.why}');
         expectClean(f);
       });
     }
