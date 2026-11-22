@@ -78,10 +78,14 @@ class _SignScreenState extends ConsumerState<SignScreen> {
   }
 
   /// Places a signature image centred on the current page, sized for signature / initials.
-  Future<void> _place(String path, {required bool initials, required Size pageSize}) async {
-    final image = await decodeImageFromList(await File(path).readAsBytes());
-    final ratio = image.width / image.height;
-    image.dispose();
+  Future<void> _place(String saved, {required bool initials, required Size pageSize}) async {
+    // A copy in the work folder: deleting the saved signature before Apply left the item pointing at nothing, and
+    // the save failed with a generic error (audit 2026-11-21).
+    final work = (await ref.read(documentRepositoryProvider).workDir()).path;
+    final path = (await File(saved).copy(p.join(work, 'sig_${DateTime.now().microsecondsSinceEpoch}${p.extension(saved)}'))).path;
+    final size = await pictureSize(path);
+    final ratio = size.w / size.h;
+    if (!mounted) return;
     final w = (initials ? 70.0 : 160.0).clamp(20.0, pageSize.width * .8);
     final h = w / ratio;
     final box = Rect.fromCenter(center: Offset(pageSize.width / 2, pageSize.height * .7), width: w, height: h);

@@ -229,18 +229,19 @@ export async function vault(req: Request, env: VaultEnv, url: URL): Promise<Resp
     if (!b) return json(400, { error: "bad request" });
     const base = Math.max(0, Number(b.base_version ?? 0) || 0);
     const now = Date.now();
-    const vs = await db.prepare("UPDATE vaults SET seq = seq + 1 WHERE id = ? RETURNING seq").bind(v).first<{ seq: number }>();
-    if (!vs) return json(404, { error: "no such vault" });
-    const seq = vs.seq, version = base + 1;
+    // The feed's sequence number is taken inside the commit's batch (one transaction): taken before it, a reader could
+    // move its cursor past a commit still being written and never see it (audit 2026-11-21).
+    const version = base + 1;
+    const nextSeq = "(SELECT seq FROM vaults WHERE id = ?)";
     let first: D1PreparedStatement;
     if (m[2] === "delete") {
-      first = db.prepare("UPDATE items SET version = ?, seq = ?, deleted = 1, meta = NULL, size = 0, chunks = 0, upload_id = NULL, updated_at = ?, device_id = ? WHERE vault_id = ? AND id = ? AND version = ?").bind(version, seq, now, dev.id, v, itemId, base);
+      first = db.prepare(`UPDATE items SET version = ?, seq = ${nextSeq}, deleted = 1, meta = NULL, size = 0, chunks = 0, upload_id = NULL, updated_at = ?, device_id = ? WHERE vault_id = ? AND id = ? AND version = ?`).bind(version, v, now, dev.id, v, itemId, base);
     } else {
       const meta = String(b.meta ?? "");
       if (!meta || meta.length > 32_000) return json(400, { error: "meta" });
       if (b.upload_id == null) {
         // Metadata only (rename, folder…): the content stays.
-        first = db.prepare("UPDATE items SET version = ?, seq = ?, meta = ?, updated_at = ?, device_id = ? WHERE vault_id = ? AND id = ? AND version = ? AND deleted = 0 AND upload_id IS NOT NULL").bind(version, seq, meta, now, dev.id, v, itemId, base);
+        first = db.prepare(`UPDATE items SET version = ?, seq = ${nextSeq}, meta = ?, updated_at = ?, device_id = ? WHERE vault_id = ? AND id = ? AND version = ? AND deleted = 0 AND upload_id IS NOT NULL`).bind(version, v, meta, now, dev.id, v, itemId, base);
       } else {
         const upload = String(b.upload_id);
         if (!ID.test(upload)) return json(400, { error: "upload" });
@@ -249,10 +250,10 @@ export async function vault(req: Request, env: VaultEnv, url: URL): Promise<Resp
         if (!chunks || staged?.n !== chunks) return json(400, { error: "missing chunks", staged: staged?.n ?? 0 });
         first = db
           .prepare(
-            "INSERT INTO items (vault_id, id, version, seq, deleted, meta, size, chunks, upload_id, updated_at, device_id) VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?) " +
+            `INSERT INTO items (vault_id, id, version, seq, deleted, meta, size, chunks, upload_id, updated_at, device_id) VALUES (?, ?, ?, ${nextSeq}, 0, ?, ?, ?, ?, ?, ?) ` +
               "ON CONFLICT(vault_id, id) DO UPDATE SET version = excluded.version, seq = excluded.seq, deleted = 0, meta = excluded.meta, size = excluded.size, chunks = excluded.chunks, upload_id = excluded.upload_id, updated_at = excluded.updated_at, device_id = excluded.device_id WHERE items.version = ?",
           )
-          .bind(v, itemId, version, seq, meta, staged.bytes, chunks, upload, now, dev.id, base);
+          .bind(v, itemId, version, v, meta, staged.bytes, chunks, upload, now, dev.id, base);
         if (base === 0) {
           // A new item must not exist yet (the upsert's WHERE only guards updates).
           const exists = await db.prepare("SELECT version FROM items WHERE vault_id = ? AND id = ?").bind(v, itemId).first<{ version: number }>();
@@ -261,6 +262,7 @@ export async function vault(req: Request, env: VaultEnv, url: URL): Promise<Resp
       }
     }
     const results = await db.batch([
+      db.prepare("UPDATE vaults SET seq = seq + 1 WHERE id = ?").bind(v),
       first,
       // Only the item's current content is kept (a commit that lost a race leaves the winner's chunks alone).
       db.prepare("DELETE FROM chunks WHERE vault_id = ? AND item_id = ? AND upload_id IS NOT (SELECT upload_id FROM items WHERE vault_id = ? AND id = ?) AND created_at < ?").bind(v, itemId, v, itemId, now + 1),
@@ -268,12 +270,14 @@ export async function vault(req: Request, env: VaultEnv, url: URL): Promise<Resp
       // Staged chunks of abandoned uploads (older than a day) are cleaned up as we go.
       db.prepare("DELETE FROM chunks WHERE vault_id = ? AND created_at < ? AND upload_id NOT IN (SELECT upload_id FROM items WHERE vault_id = ? AND upload_id IS NOT NULL)").bind(v, now - STALE_UPLOAD_MS, v),
     ]);
-    if (!results[0].meta.changes) {
+    if (!results[0].meta.changes) return json(404, { error: "no such vault" });
+    if (!results[1].meta.changes) {
       const cur = await db.prepare("SELECT version FROM items WHERE vault_id = ? AND id = ?").bind(v, itemId).first<{ version: number }>();
       if (!cur && m[2] === "delete") return json(404, { error: "no such item" });
       return json(409, { error: "conflict", version: cur?.version ?? 0 });
     }
-    return json(200, { version, seq });
+    const done = await db.prepare("SELECT seq FROM items WHERE vault_id = ? AND id = ?").bind(v, itemId).first<{ seq: number }>();
+    return json(200, { version, seq: done?.seq ?? 0 });
   }
 
   // GET /v1/vault/items/:id/chunks/:idx  (current content)

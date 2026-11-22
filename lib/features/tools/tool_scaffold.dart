@@ -13,6 +13,7 @@ import '../../core/database/database.dart';
 import '../../core/design_system/design_system.dart';
 import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
+import '../../core/pdf/sf_ops.dart' show protectPdf;
 import '../../core/providers.dart';
 import '../../core/services/play_store.dart';
 import '../../core/utilities/l10n_x.dart';
@@ -66,6 +67,42 @@ class ToolProgress {
     _last = DateTime.now();
     _onUpdate(0, 0, label);
   }
+}
+
+/// The password of the document a tool opened ([ToolDocument] puts it above the tool), for [keepInputPassword].
+class ToolSource extends InheritedWidget {
+  const ToolSource({super.key, required this.password, required super.child});
+  final String? password;
+  static String? passwordOf(BuildContext context) => context.getInheritedWidgetOfExactType<ToolSource>()?.password;
+  @override
+  bool updateShouldNotify(ToolSource old) => old.password != password;
+}
+
+/// Tools whose output keeps its own security: Protect sets a password, Unlock removes it on purpose, a certificate
+/// signature would be broken by a rewrite, and PDF/A forbids encryption.
+const _ownSecurity = {'protect', 'unlock', 'cert_sign', 'pdfa'};
+
+/// A PDF made from a password-protected document is saved with that password (audit 2026-11-21: Split, Organize,
+/// Compress, Redact … wrote it out unprotected, then published the copy to Documents). Already-encrypted outputs,
+/// other files and documents opened without a password are left as they are.
+// ponytail: only the user password is known here; the original's permission flags are not carried over.
+Future<List<int>> keepInputPassword(List<int> bytes, String name, String? password, String toolId) async {
+  if (password == null || password.isEmpty || _ownSecurity.contains(toolId) || !name.toLowerCase().endsWith('.pdf')) return bytes;
+  if (_encrypted(bytes)) return bytes;
+  return protectPdf(Uint8List.fromList(bytes), userPassword: password);
+}
+
+/// Whether [b]'s trailer (or cross-reference stream dictionary) names a security handler.
+bool _encrypted(List<int> b) {
+  const n = [0x2F, 0x45, 0x6E, 0x63, 0x72, 0x79, 0x70, 0x74]; // "/Encrypt"
+  for (var i = math.max(0, b.length - (64 << 10)); i <= b.length - n.length; i++) {
+    var k = 0;
+    while (k < n.length && b[i + k] == n[k]) {
+      k++;
+    }
+    if (k == n.length) return true;
+  }
+  return false;
 }
 
 class ToolResultFile {
@@ -236,6 +273,7 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
   bool _starting = false;
 
   Future<void> _startOnce({bool leaveAfter = false}) async {
+    final inputPassword = ToolSource.passwordOf(context);
     if (widget.confirm != null && !await widget.confirm!()) return;
     if (!mounted) return;
     final premium = ref.read(isPremiumProvider);
@@ -278,7 +316,8 @@ class ToolScaffoldState extends ConsumerState<ToolScaffold> {
       final saved = <Document>[];
       for (final f in out.files) {
         if (f.bytes != null) {
-          saved.add(await repo.saveBytes(f.bytes!, f.name, sourceType: f.sourceType, category: f.category));
+          final bytes = await keepInputPassword(f.bytes!, f.name, inputPassword, widget.toolId);
+          saved.add(await repo.saveBytes(bytes, f.name, sourceType: f.sourceType, category: f.category));
         } else {
           saved.add(await repo.importFile(File(f.path!), displayName: f.name, sourceType: f.sourceType, category: f.category));
           try {

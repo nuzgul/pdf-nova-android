@@ -83,6 +83,10 @@ GoRoute _flow(String path, Widget Function(GoRouterState s) build) => GoRoute(
   pageBuilder: (_, s) => MaterialPage<void>(key: s.pageKey, name: s.name ?? s.path, restorationId: s.pageKey.value, child: build(s)),
 );
 
+/// A document opened from another app before onboarding was done: the viewer route would be redirected to onboarding,
+/// so it is opened when onboarding finishes (audit 2026-11-21: imported but never shown).
+String? openAfterOnboarding;
+
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,

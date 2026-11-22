@@ -1049,8 +1049,11 @@ class PdfiumPage {
     final lib = _e._lib;
     final obj = lib.FPDF_NewFormObjectFromXObject(pd.FPDF_XOBJECT.fromAddress(template.handle));
     if (obj == ffi.nullptr) return;
-    final sx = width / template.width, sy = ((height / template.height) / sx - 1).abs() < .03 ? height / template.height : sx;
-    lib.FPDFPageObj_Transform(obj, sx, 0, 0, sy, origin.dx, origin.dy + height - template.height * sy);
+    // In the displayed page (view space, then viewToPage): on a page with /Rotate (turned in Organize, a landscape
+    // scan) the band landed on a side edge (audit 2026-11-21).
+    final sx = viewWidth / template.width, sy = ((viewHeight / template.height) / sx - 1).abs() < .03 ? viewHeight / template.height : sx;
+    final m = Affine(sx, 0, 0, -sy, 0, template.height * sy).then(viewToPage);
+    lib.FPDFPageObj_Transform(obj, m.a, m.b, m.c, m.d, m.e, m.f);
     lib.FPDFPage_InsertObjectAtIndex(handle, obj, 0);
     dirty = true;
   }
@@ -1065,8 +1068,8 @@ class PdfiumPage {
     final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
     lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
     lib.FPDFBitmap_Destroy(bmp);
-    final ih = width * h / w; // keep the picture's proportions, full width, from the top
-    _e._setMatrix(obj, Affine(width, 0, 0, ih, origin.dx, origin.dy + height - ih));
+    final ih = viewWidth * h / w; // keep the picture's proportions, full displayed width, from the displayed top
+    _e._setMatrix(obj, Affine(viewWidth, 0, 0, -ih, 0, ih).then(viewToPage));
     lib.FPDFPage_InsertObjectAtIndex(handle, obj, 0);
     dirty = true;
   }
@@ -1078,24 +1081,37 @@ class PdfiumPage {
   int exifImages({bool strip = false}) {
     final lib = _e._lib;
     var n = 0;
-    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
-      final obj = lib.FPDFPage_GetObject(handle, i);
-      if (lib.FPDFPageObj_GetType(obj) != pd.FPDF_PAGEOBJ_IMAGE) continue;
+    // Pictures inside form XObjects (stamped or overlaid pages, InDesign exports, a letterhead) count too: they were
+    // reported as "0 found" while their GPS position stayed (audit 2026-11-21). PDFium can't rewrite a form's stream,
+    // so those are counted, not stripped: the result screen then says how many photos still carry EXIF.
+    void visit(pd.FPDF_PAGEOBJECT obj, int depth) {
+      final type = lib.FPDFPageObj_GetType(obj);
+      if (type == pd.FPDF_PAGEOBJ_FORM && depth < 4) {
+        for (var i = 0; i < lib.FPDFFormObj_CountObjects(obj); i++) {
+          visit(lib.FPDFFormObj_GetObject(obj, i), depth + 1);
+        }
+        return;
+      }
+      if (type != pd.FPDF_PAGEOBJ_IMAGE) return;
       final len = lib.FPDFImageObj_GetImageDataRaw(obj, ffi.nullptr, 0);
-      if (len < 16) continue;
+      if (len < 16) return;
       final buf = _e._arenaAlloc<ffi.Uint8>(len);
       lib.FPDFImageObj_GetImageDataRaw(obj, buf.cast(), len);
-      if (!jpegHasExif(buf.asTypedList(len))) continue;
+      if (!jpegHasExif(buf.asTypedList(len))) return;
       n++;
-      if (!strip) continue;
+      if (!strip || depth > 0) return;
       // The rendered bitmap carries the /SMask or /Mask as alpha (GetBitmap alone drops it: transparency lost);
       // a rotated picture can't be rendered that way and falls back to the colour data.
       final bmp = _maskedBitmap(obj, 16000000, native: true) ?? lib.FPDFImageObj_GetBitmap(obj);
-      if (bmp == ffi.nullptr) continue;
+      if (bmp == ffi.nullptr) return;
       final pages = _e._arenaAlloc<pd.FPDF_PAGE>(1)..value = handle;
       lib.FPDFImageObj_SetBitmap(pages, 1, obj, bmp);
       lib.FPDFBitmap_Destroy(bmp);
       dirty = true;
+    }
+
+    for (var i = 0; i < lib.FPDFPage_CountObjects(handle); i++) {
+      visit(lib.FPDFPage_GetObject(handle, i), 0);
     }
     return n;
   }
@@ -3541,9 +3557,17 @@ class PdfiumEditor {
       final rot = _lib.FPDFPage_GetRotation(page) % 4;
       // FPDF_GetPageWidthF reports the rotated size; convert back to unrotated.
       final (uw, uh) = rot.isOdd ? (h, w) : (w, h);
-      final box = _arenaAlloc<ffi.Float>(4);
-      final hasBox = _lib.FPDFPage_GetCropBox(page, box, box + 1, box + 2, box + 3) != 0 || _lib.FPDFPage_GetMediaBox(page, box, box + 1, box + 2, box + 3) != 0;
-      final origin = hasBox ? Offset(box[0] < box[2] ? box[0] : box[2], box[1] < box[3] ? box[1] : box[3]) : Offset.zero;
+      // The corner of the box PDFium lays the page out in (CropBox intersected with MediaBox), whose size the width /
+      // height above are: the raw CropBox shifted every placement when it reached past the MediaBox (audit 2026-11-21).
+      final bb = _arenaAlloc<pd.FS_RECTF>(1);
+      final Offset origin;
+      if (_lib.FPDF_GetPageBoundingBox(page, bb) != 0) {
+        origin = Offset(math.min(bb.ref.left, bb.ref.right), math.min(bb.ref.top, bb.ref.bottom));
+      } else {
+        final box = _arenaAlloc<ffi.Float>(4);
+        final hasBox = _lib.FPDFPage_GetCropBox(page, box, box + 1, box + 2, box + 3) != 0 || _lib.FPDFPage_GetMediaBox(page, box, box + 1, box + 2, box + 3) != 0;
+        origin = hasBox ? Offset(box[0] < box[2] ? box[0] : box[2], box[1] < box[3] ? box[1] : box[3]) : Offset.zero;
+      }
       final p = PdfiumPage._(this, page, uw, uh, rot, origin);
       final before = spliceMode ? _snapshot(page) : null;
       final r = f(p);

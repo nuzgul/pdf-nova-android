@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart' show openAfterOnboarding, routerProvider;
 import '../../core/design_system/design_system.dart';
 import '../../core/providers.dart';
 import '../../core/utilities/l10n_x.dart';
@@ -18,7 +21,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _finish() async {
     await ref.read(settingsProvider.notifier).update((s) => s.copyWith(onboardingDone: true));
-    if (mounted) context.go('/home');
+    if (!mounted) return;
+    context.go('/home');
+    // A file opened from another app before onboarding ends is shown now.
+    final pending = openAfterOnboarding;
+    openAfterOnboarding = null;
+    if (pending != null) unawaited(ref.read(routerProvider).push('/viewer?doc=$pending'));
   }
 
   @override

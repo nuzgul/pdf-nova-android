@@ -65,11 +65,8 @@ class _AddImageScreenState extends ConsumerState<AddImageScreen> {
 
   Future<({int bytes, int w, int h})> _infoOf(String path) async {
     if (_info[path] case final i?) return i;
-    final bytes = await File(path).readAsBytes();
-    final im = await decodeImageFromList(bytes);
-    final r = (bytes: bytes.length, w: im.width, h: im.height);
-    im.dispose();
-    return _info[path] = r;
+    final size = await pictureSize(path); // never decoded at full size (audit 2026-11-21)
+    return _info[path] = (bytes: await File(path).length(), w: size.w, h: size.h);
   }
 
   Future<void> _add([String? path]) async {
@@ -587,7 +584,7 @@ class _CropSheetState extends State<_CropSheet> {
                 }),
                 child: Stack(
                   children: [
-                    Positioned.fill(child: Image.file(File(widget.path), fit: BoxFit.fill)),
+                    Positioned.fill(child: Image.file(File(widget.path), fit: BoxFit.fill, cacheWidth: 1600)), // a screen's worth
                     Positioned.fill(child: CustomPaint(painter: _CropShade(f, c.brandStrong))),
                     for (final q in corners)
                       Positioned(

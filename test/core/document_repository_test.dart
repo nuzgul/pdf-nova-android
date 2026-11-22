@@ -115,7 +115,12 @@ void main() {
     final kept = await repo.saveBytes('fine'.codeUnits, 'notes.txt', sourceType: SourceType.converted);
     File('${library.path}/report.pdf.part').writeAsBytesSync(List.filled(4096, 1));
     File('${library.path}/scan.jpg.part').writeAsBytesSync(List.filled(10, 1));
-    expect(await repo.removeInterruptedWrites(), 2);
+    // Audit 2026-11-21: also a Vault Sync replacement and an empty name placeholder no row points at; a file written
+    // in the last minute (an import running while the app starts) is left alone.
+    File('${library.path}/old.pdf.vault').writeAsBytesSync(List.filled(64, 1));
+    File('${library.path}/reserved.pdf').createSync();
+    expect(await repo.removeInterruptedWrites(), 0, reason: 'all just written');
+    expect(await repo.removeInterruptedWrites(minAge: Duration.zero), 4);
     expect(library.listSync().map((f) => f.uri.pathSegments.last), ['notes.txt']);
     expect(File(kept.path).readAsStringSync(), 'fine');
   });

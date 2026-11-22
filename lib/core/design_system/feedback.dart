@@ -415,9 +415,12 @@ class PdfNovaProgressView extends StatelessWidget {
   }
 }
 
-Future<T?> showPdfNovaSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
+/// [dismissible] false: no swipe-down or tap outside (a swipe closes a sheet even while its PopScope blocks Back).
+Future<T?> showPdfNovaSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true, bool dismissible = true}) {
   return showModalBottomSheet<T>(
     context: context,
+    isDismissible: dismissible,
+    enableDrag: dismissible,
     useRootNavigator: true, // above the tab bar
     isScrollControlled: scrollControlled,
     useSafeArea: true,

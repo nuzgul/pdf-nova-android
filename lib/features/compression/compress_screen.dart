@@ -83,6 +83,8 @@ Future<Uint8List> _lossless(String path, {String? password, required bool stripM
 // ponytail: the raw markers miss a catalog stored in a compressed object stream; parse the catalog if that matters.
 Future<bool> keepsCatalog(String path, Uint8List bytes) async {
   if (await pdfiumRead(path, (e) => e.hasCatalogData)) return true;
+  // An outline entry that opens a web page (or runs an action) can't be written back as a page bookmark.
+  if (await outlineHasActions(bytes)) return true;
   return Isolate.run(() => _hasAscii(bytes, '/OCProperties') || _hasAscii(bytes, 'pdfaid:part'));
 }
 

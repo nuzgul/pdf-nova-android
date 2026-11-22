@@ -62,16 +62,24 @@ class DocumentRepository {
 
   /// Deletes the `<name>.part` files an import or save leaves in the library when the app is killed between writing
   /// and renaming them (no write is in progress when the app starts); returns how many. Documents are never touched.
-  Future<int> removeInterruptedWrites() async {
+  Future<int> removeInterruptedWrites({Duration minAge = const Duration(minutes: 1)}) async {
+    // Also a Vault Sync replacement (.vault) and an empty name placeholder no document row points at, left by a kill
+    // mid-import (audit 2026-11-21). Files touched in the last minute are left: this runs while the app starts, when
+    // an "Open with" import may already be writing.
+    final known = {for (final d in await _db.select(_db.documents).get()) d.path};
+    final cutoff = DateTime.now().subtract(minAge);
     var n = 0;
     await for (final f in (await libraryDir()).list()) {
-      if (f is File && f.path.endsWith('.part')) {
-        try {
-          await f.delete();
-          n++;
-        } on FileSystemException {
-          // in use or already gone: next start
-        }
+      if (f is! File) continue;
+      try {
+        final st = await f.stat();
+        if (st.modified.isAfter(cutoff)) continue;
+        final leftover = f.path.endsWith('.part') || f.path.endsWith('.vault') || (st.size == 0 && !known.contains(f.path));
+        if (!leftover) continue;
+        await f.delete();
+        n++;
+      } on FileSystemException {
+        // in use or already gone: next start
       }
     }
     return n;

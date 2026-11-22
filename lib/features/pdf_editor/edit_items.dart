@@ -929,17 +929,45 @@ List<PathOp> rectOutline(Rect r, Offset pivot, double degrees) => [
 
 /// [path] decoded straight at the size it is needed (the codec downsamples while decoding, so a 50 MP photo never
 /// exists at full size in memory), EXIF turn applied, cropped by [crop] (fractions), longest side ≤ [maxEdge], as BGRA.
+/// The size [bytes] state, refused over [maxDecodePixels] before any pixel is allocated. The bytes' own header first:
+/// the image package's header read (startDecode) already allocates for the size it finds, and it ran first here
+/// (audit 2026-11-21); it is asked only for formats [imageHeaderSize] doesn't read.
+(int, int)? _statedSize(Uint8List bytes) {
+  const tooLarge = PdfNovaFailure(FailureKind.fileTooLarge, detail: 'image dimensions');
+  final header = imageHeaderSize(bytes);
+  if (header != null && header.$1 * header.$2 > maxDecodePixels) throw tooLarge;
+  if (header != null) return header;
+  final info = img.findDecoderForData(bytes)?.startDecode(bytes);
+  if (info != null && info.width * info.height > maxDecodePixels) throw tooLarge;
+  return info == null ? null : (info.width, info.height);
+}
+
+/// Width / height of the picture at [path] as it is drawn (EXIF turn applied), decoded at 256 px only: adding or
+/// swapping a 200 MP photo decoded ~800 MB just to read its shape, and a header claiming 30000 x 30000 was not refused
+/// (audit 2026-11-21). Same dimension check as [decodeBgra].
+Future<({int w, int h})> pictureSize(String path) async {
+  final bytes = await File(path).readAsBytes();
+  final stated = _statedSize(bytes);
+  final wide = stated == null || stated.$1 >= stated.$2;
+  final codec = await instantiateImageCodec(bytes, targetWidth: wide ? 256 : null, targetHeight: wide ? null : 256);
+  final image = (await codec.getNextFrame()).image;
+  codec.dispose();
+  final w = image.width, h = image.height;
+  image.dispose();
+  if (stated == null) return (w: w, h: h);
+  // The codec turned the picture by its EXIF orientation: the stated size is turned the same way.
+  final turned = w != h && stated.$1 != stated.$2 && (w > h) != (stated.$1 > stated.$2);
+  return turned ? (w: stated.$2, h: stated.$1) : (w: stated.$1, h: stated.$2);
+}
+
 Future<({Uint8List bgra, int w, int h})> decodeBgra(String path, int maxEdge, {Rect crop = fullCrop}) async {
   final bytes = await File(path).readAsBytes();
   // A crop is taken from the decoded picture, so decode large enough that the cropped part still has [maxEdge] pixels.
   final frac = crop == fullCrop ? 1.0 : math.max(.05, math.max(crop.width, crop.height));
   final edge = math.min(8192, (maxEdge / frac).ceil());
-  final info = img.findDecoderForData(bytes)?.startDecode(bytes); // header only, no pixels
-  // Dimension bombs refused before any pixel is allocated (the codec may decode some formats full size first).
-  final stated = imageHeaderSize(bytes) ?? (info == null ? null : (info.width, info.height));
-  if (stated != null && stated.$1 * stated.$2 > maxDecodePixels) throw const PdfNovaFailure(FailureKind.fileTooLarge, detail: 'image dimensions');
-  final big = info == null || info.width >= info.height;
-  final over = info == null || (big ? info.width : info.height) > edge;
+  final stated = _statedSize(bytes);
+  final big = stated == null || stated.$1 >= stated.$2;
+  final over = stated == null || (big ? stated.$1 : stated.$2) > edge;
   final codec = await instantiateImageCodec(bytes, targetWidth: over && big ? edge : null, targetHeight: over && !big ? edge : null);
   final image = (await codec.getNextFrame()).image;
   codec.dispose();
@@ -1349,12 +1377,13 @@ Future<({Uint8List? pdf, EditReport report})>? _attempt;
 
 /// The exact engine's attempt at [e] alone, for the live preview and the inspector's note: one run per state of the
 /// edit, shared by both. Whether Save will write the edit exactly is `report.exact[e.id]`.
-// ponytail: previews only for files up to 16 MB (each attempt copies the file); Save has the engine's own limit.
+// Same limit as Save (exactEditMaxBytes): with 16 MB here the preview showed the substitute font, or refused the
+// edit, for 16-48 MB files that Save writes exactly (audit 2026-11-21). Each attempt holds a copy of the file.
 Future<({Uint8List? pdf, EditReport report})> exactAttempt(String path, TextObjectEdit e, {String? password}) {
   final key = '$path|${e.id}|${e.originalText}|${e.previewKey}';
   if (_attemptKey == key && _attempt != null) return _attempt!;
   _attemptKey = key;
-  return _attempt = exactEdits(path, [e], password: password, maxBytes: 16 << 20);
+  return _attempt = exactEdits(path, [e], password: password, maxBytes: exactEditMaxBytes);
 }
 
 /// Forgets the last [exactAttempt] (its result holds a copy of the file): the editor calls it when it closes.

@@ -18,7 +18,9 @@ abstract class AudioReaderProvider {
 
 /// Android TextToSpeech.synthesizeToFile through flutter_tts (PCM WAV, the engine's sample rate). On the phone.
 class DeviceTtsAudioProvider implements AudioReaderProvider {
-  DeviceTtsAudioProvider() : _tts = FlutterTts();
+  /// [tts]: the caller's own engine when it has one. flutter_tts routes every callback to the instance created last,
+  /// so a second one silenced the reader's word highlighting for the rest of the session (audit 2026-11-21).
+  DeviceTtsAudioProvider([FlutterTts? tts]) : _tts = tts ?? FlutterTts();
   final FlutterTts _tts;
   String? _lang;
 

@@ -41,6 +41,7 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   if (String(input) === SECURETOKEN_JWKS_URL) return new Response(JSON.stringify({ keys: [jwk] }), { headers: { 'cache-control': 'max-age=3600' } });
   if (String(input) === ADMOB_KEYS_URL) return keyFetches++, new Response(JSON.stringify({ keys: servedKeys }));
+  if (/adobe/.test(String(input))) return new Response('{}', { status: 503 }); // conversion engine: never the real one
   return realFetch(input, init);
 }) as typeof fetch;
 resetJwksCache();
@@ -445,20 +446,28 @@ test('daily purge drops finished intents, past rate-limit windows and spent unlo
 
 test('/v1/convert: oversize content-length is refused before parsing; per-subject hourly and global monthly caps (audit SEC2-3)', async () => {
   const adobe = { ...env, ADOBE_CLIENT_ID: 'id', ADOBE_CLIENT_SECRET: 's', MAX_CONVERT_BYTES: '1000' };
-  const conv = (auth: string, e: Record<string, unknown>, headers: Record<string, string> = {}) =>
-    worker.fetch(new Request(`${BASE}/v1/convert?to=pdf`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: auth, 'cf-connecting-ip': '203.0.113.50', ...headers }, body: 'not multipart' }), e as never);
+  const upload = () => {
+    const f = new FormData();
+    f.append('files', new File([new Uint8Array(10)], 'a.docx'));
+    return f;
+  };
+  const conv = (auth: string, e: Record<string, unknown>, headers: Record<string, string> = {}, body: BodyInit = 'not multipart') =>
+    worker.fetch(new Request(`${BASE}/v1/convert?to=pdf`, { method: 'POST', headers: { ...(typeof body === 'string' ? { 'content-type': 'application/json' } : {}), authorization: auth, 'cf-connecting-ip': '203.0.113.50', ...headers }, body }), e as never);
   raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'convert:%'").run();
   const a = `Guest ${await guest()}`;
   assert.equal((await conv(a, adobe, { 'content-length': '5000' })).status, 413, 'declared size over the max: no formData()');
-  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key LIKE 'convert:%'").get()!.n, 0, 'refused before the budget');
-  // Past the size check the (invalid) body fails parsing, not the budget: 2 allowed per hour, the 3rd is 429.
+  // Audit 2026-11-21: requests that can't be converted (no upload, wrong type) are refused before the budget; they
+  // used to empty it.
   const cap = { ...adobe, CONVERT_HOURLY_PER_USER: '2' };
-  for (let i = 0; i < 2; i++) assert.notEqual((await conv(a, cap)).status, 429);
-  assert.equal((await conv(a, cap)).status, 429);
+  for (let i = 0; i < 3; i++) assert.notEqual((await conv(a, cap)).status, 429);
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key LIKE 'convert:%'").get()!.n, 0, 'junk is never charged');
+  // Real uploads: 2 allowed per hour, the 3rd is 429 (the engine itself fails here: it is stubbed).
+  for (let i = 0; i < 2; i++) assert.notEqual((await conv(a, cap, {}, upload())).status, 429);
+  assert.equal((await conv(a, cap, {}, upload())).status, 429);
   // Global monthly budget.
   const b = `Guest ${await guest()}`;
   const month = { ...adobe, CONVERT_MONTHLY_MAX: '2' };
-  const r = await conv(b, month);
-  assert.equal(r.status === 429, true, 'the month row already counts the 2 requests above');
+  const r = await conv(b, month, {}, upload());
+  assert.equal(r.status === 429, true, 'the month row already counts the 2 uploads above');
   assert.equal(((await r.json()) as { error: string }).error, 'conversion quota reached');
 });

@@ -65,7 +65,21 @@ class MainActivity : FlutterFragmentActivity() {
     // System "Save as" (SAF create document): the copy streams from the file, never whole in memory (files up to 512 MiB).
     private var pendingSave: Pair<MethodChannel.Result, File>? = null
     private val createDoc = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
-        val (result, src) = pendingSave ?: return@registerForActivityResult
+        val (result, src) = pendingSave ?: run {
+            // Recreated while the system "Save as" was open (process death, "Don't keep activities"): the source and
+            // Dart's call went with the old activity. The empty document the picker created goes; a file the user
+            // chose to replace (not empty) is left alone (audit 2026-11-21).
+            val uri = r.data?.data
+            if (r.resultCode == RESULT_OK && uri != null) {
+                saveExecutor.execute {
+                    try {
+                        val empty = contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c -> c.moveToFirst() && !c.isNull(0) && c.getLong(0) == 0L } ?: false
+                        if (empty) android.provider.DocumentsContract.deleteDocument(contentResolver, uri)
+                    } catch (_: Exception) {}
+                }
+            }
+            return@registerForActivityResult
+        }
         pendingSave = null
         val uri = r.data?.data
         if (r.resultCode != RESULT_OK || uri == null) return@registerForActivityResult result.success(null)

@@ -679,7 +679,7 @@ class _MetadataScreenState extends ConsumerState<MetadataScreen> {
                             'cleanSha256': sha256.convert(bytes).toString(),
                             'removed': [for (final k in remove.difference(_spoof.keys.toSet())) _pdfKey[k]],
                             'replaced': {for (final e in _spoof.entries) _pdfKey[e.key]: e.value},
-                            'exifImagesCleaned': strip ? exif : 0,
+                            'exifImagesCleaned': strip ? exif - (exifAfter ?? 0) : 0, // pictures inside forms stay (counted)
                             'exifImagesRemaining': exifAfter,
                             'remainingProperties': {for (final e in after.fields.entries) _pdfKey[e.key] ?? e.key: e.value},
                             'processedOnDevice': true,

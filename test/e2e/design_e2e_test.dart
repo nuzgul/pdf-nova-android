@@ -5,6 +5,7 @@ import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/pdf/header_footer.dart';
 import 'package:pdf_nova/core/pdf/letterhead_gen.dart';
 import 'package:pdf_nova/core/pdf/pdf_ops.dart';
@@ -41,6 +42,16 @@ void main() {
     expect(r.width, closeTo(r.height, r.width * .35), reason: '45 degrees: the run spans as much height as width ($r)');
     // Light red pixels (30 % opacity) at the centre; the photo/text are still visible elsewhere.
     expect(await inkShare(bytes, Rect.fromCenter(center: r.center, width: 60, height: 60), color: 0xF5BEBE, tol: 70), greaterThan(.02));
+  });
+
+  test('a stamp mixing Arabic and Latin keeps its Latin letters (Noto Naskh has none)', () async {
+    // Audit 2026-11-21: the whole string was drawn in Noto Naskh, so "example.com" vanished from the PDF.
+    // Judged on the rendered page: the text layer keeps the characters even when no glyph is drawn.
+    const spec = DesignSpec(kind: DesignKind.watermark, text: 'example.com • ١٨ نوفمبر', fontSize: 40, angle: 0, color: 0xFF000000, opacity: 1);
+    final blank = pw.Document()..addPage(pw.Page(build: (_) => pw.SizedBox()));
+    final out = await applyDesign(await blank.save(), fonts, spec);
+    final r = (await wordRect(out, 'example'))!;
+    expect(await inkShare(out, r.inflate(2), dark: 128), greaterThan(.05), reason: 'the Latin letters are drawn: $r');
   });
 
   test('watermark: tiled, logo picture, multiply underlay and a page range', () async {
@@ -236,5 +247,13 @@ void main() {
     );
     expect(await inkShare(framed, const Rect.fromLTWH(16, 100, 4, 600), page: 2, dark: 245), greaterThan(.2));
     expect((await texts(framed))[2], contains('MARKER3'));
+
+    // Audit 2026-11-21: on a page turned in Organize (/Rotate 90) the band was drawn along a side edge.
+    final turned = save('turned.pdf', await reorganizePdf(report, const [PageSpec(1, quarterTurns: 1)]));
+    final band = await addLetterhead(turned, imageBytes: pngBytes(842, 40, 0xFFDC2626));
+    expect(await inkShare(band, const Rect.fromLTWH(20, 2, 800, 8), color: 0xDC2626, tol: 90), greaterThan(.8), reason: 'red across the displayed top');
+    expect(await inkShare(band, const Rect.fromLTWH(2, 120, 8, 400), color: 0xDC2626, tol: 90), lessThan(.1), reason: 'not down the side');
+    final lhTurned = await addLetterhead(turned, letterheadPdf: await generateLetterhead(LetterheadStyle.frame, fonts, width: a4h, height: a4w, color: 0xFF3525CD));
+    expect(await inkShare(lhTurned, const Rect.fromLTWH(100, 16, 600, 4), dark: 245), greaterThan(.2), reason: 'the frame follows the displayed page');
   });
 }

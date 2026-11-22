@@ -470,6 +470,15 @@ class VaultSync {
     final contentChangedHere = await _contentChanged(d, known!);
     final metaChangedHere = d.metaSignature != known.meta;
     final contentChangedThere = meta['h'] != known.hash;
+    if (contentChangedHere && contentChangedThere && await File(d.path).exists() && await _sha(File(d.path)) == meta['h']) {
+      // This device's own commit whose answer was lost (timeout, app killed before the state was saved): the vault
+      // already holds these exact bytes. Adopted, not kept twice as a "(conflict …)" copy (audit 2026-11-21).
+      final now = metaChangedHere ? d : await library.applyMeta(d.id, meta);
+      final rec = await _record(now, r, meta);
+      if (metaChangedHere) rec.meta = known.meta; // still to upload
+      _docs[d.id] = rec;
+      return;
+    }
     if (contentChangedHere && contentChangedThere) {
       // Changed on both devices: keep both. This device's version becomes a separate "conflict" document
       // (uploaded as a new item), the other device's version takes the original's place.
@@ -489,7 +498,7 @@ class VaultSync {
     // Metadata (name, folder, tags…): the other device's change is applied; a change made only here stays and
     // is uploaded by the push. Changed on both: the other device's wins.
     final metaChangedThere = meta['sig'] != known.remoteMeta;
-    final now = metaChangedThere ? await library.applyMeta(d.id, meta) : d;
+    final now = metaChangedThere ? await library.applyMeta(d.id, meta) : (await library.byId(d.id) ?? d);
     final rec = await _record(now, r, meta);
     if (!metaChangedThere && metaChangedHere) rec.meta = known.meta; // still to upload
     if (contentChangedHere) {

@@ -42,6 +42,19 @@ void main() {
       expect(side(DiffOp.removed), b.join(' '));
     });
 
+    test('pages are aligned before diffing: an inserted cover page is one added page, not every page changed', () async {
+      // Audit 2026-11-21: page i was diffed with page i.
+      const a = ['Introduction to the annual report of the company', 'Revenue grew by ten percent this year overall', 'Outlook for next year remains positive'];
+      final b = ['Confidential draft cover page', ...a];
+      final r = await diffAligned(a, b, ignoreFormatting: true);
+      expect([for (final x in r) (x.a, x.b)], [(null, 0), (0, 1), (1, 2), (2, 3)]);
+      expect(r.where((x) => changeCount(x.parts) > 0), hasLength(1), reason: 'only the cover page differs');
+      // A removed page and an edited one: the edited page still pairs with its old version.
+      final c = [a[0], 'Revenue grew by twelve percent this year overall', a[2]];
+      expect(alignPages(a, [c[0], c[1]]), [(0, 0), (1, 1), (2, null)]);
+      expect(alignPages(a, c), [(0, 0), (1, 1), (2, 2)]);
+    });
+
     test('diffPages runs off-isolate and matches diffWords', () async {
       final r = await diffPages(['a b c', 'x'], ['a c'], ignoreFormatting: true);
       expect(r.length, 2);

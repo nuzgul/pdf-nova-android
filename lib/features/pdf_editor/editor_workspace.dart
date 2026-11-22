@@ -307,6 +307,14 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       return;
     }
     setState(() {
+      // A new reading numbers its lines afresh: edits of the previous reading's lines (keyed by that order) would apply
+      // to other lines (audit 2026-11-21). They go, in one undoable step, with their previews.
+      final stale = [
+        for (final e in _history.items)
+          if (e is TextObjectEdit && e.ocr != null && found.containsKey(e.page)) e,
+      ];
+      if (stale.isNotEmpty) _history.set([for (final e in _history.items) if (!stale.contains(e)) e]);
+      _textPreviews.removeWhere((k, _) => found.keys.any((pg) => k.startsWith('ocr:$pg/')));
       for (final MapEntry(key: page, value: lines) in found.entries) {
         _existing[page] = [for (final ln in lines) ExistingText(-(ln.order + 1), ln.text, ln.box, _recognizedStyle(ln), ocr: ln)];
         _ocrRead.add(page);
@@ -620,10 +628,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   Future<void> _swapImage(ImageItem sel) async {
     final paths = await pickImagesToWork(context, ref);
     if (paths.isEmpty || !mounted) return;
-    final image = await decodeImageFromList(await File(paths.first).readAsBytes());
-    final aspect = image.width / image.height;
-    image.dispose();
-    if (mounted) setState(() => _history.replace(sel.swapped(paths.first, aspect)));
+    final size = await _pictureSize(paths.first);
+    if (size == null) return;
+    if (mounted) setState(() => _history.replace(sel.swapped(paths.first, size.w / size.h)));
   }
 
   /// Everything added on this page, to find, select or delete an item that is hard to tap.
@@ -698,13 +705,22 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     _ => '',
   };
 
+  /// [pictureSize], or null after telling the user why (a picture too large to place, an unreadable file).
+  Future<({int w, int h})?> _pictureSize(String path) async {
+    try {
+      return await pictureSize(path);
+    } catch (e) {
+      if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
+      return null;
+    }
+  }
+
   Future<void> _addImage() async {
     final paths = await pickImagesToWork(context, ref);
     if (paths.isEmpty || !mounted) return;
-    final image = await decodeImageFromList(await File(paths.first).readAsBytes());
-    final w = 180.0, h = w * image.height / image.width;
-    image.dispose();
-    if (!mounted) return;
+    final size = await _pictureSize(paths.first);
+    if (size == null || !mounted) return;
+    final w = 180.0, h = w * size.h / size.w;
     final item = ImageItem(page: _page, box: Rect.fromLTWH(60, 80, w, h), path: paths.first);
     setState(() {
       _history.add(item);
@@ -819,7 +835,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
         return;
       }
       final sel = _selectedItem;
-      if (!mounted || sel is! TextItem || sel.id != it.id) return;
+      // Applied only to the item as it was when tapped: a Bold whose face loaded after a quicker Italic undid the Italic.
+      if (!mounted || sel is! TextItem || sel.id != it.id || sel.fontWeight != it.fontWeight || sel.italic != it.italic || sel.family != it.family) return;
       setState(() => _history.replace(_fitted(sel.copy(family: fam.name, weight: next.weight, bold: next.weight >= 600, italic: next.italic))));
     };
   }

@@ -98,6 +98,7 @@ class _ReaderState extends ConsumerState<_Reader> {
   @override
   void initState() {
     super.initState();
+    unawaited(WakelockPlus.enabled.then((on) => _wakeBefore = on).catchError((_) => false));
     _tts.awaitSpeakCompletion(true);
     _tts.setProgressHandler((text, start, end, word) {
       if (!mounted || _sentences.isEmpty) return;
@@ -107,12 +108,18 @@ class _ReaderState extends ConsumerState<_Reader> {
     _loadPage(_page).then((_) => _applyVoiceType());
   }
 
+  /// Whether the screen underneath kept the device awake (the reading view): Read Aloud gives it back as it found it;
+  /// disabling it let the reading view time out afterwards (audit 2026-11-21).
+  bool _wakeBefore = false;
+
+  void _restoreWake() => unawaited((_wakeBefore ? WakelockPlus.enable() : WakelockPlus.disable()).catchError((_) {}));
+
   @override
   void dispose() {
     _run++;
     _sleep?.cancel();
     _tts.stop();
-    WakelockPlus.disable().catchError((_) {});
+    _restoreWake();
     _word.dispose();
     super.dispose();
   }
@@ -231,7 +238,7 @@ class _ReaderState extends ConsumerState<_Reader> {
   }
 
   void _stopUi() {
-    WakelockPlus.disable().catchError((_) {});
+    _restoreWake();
     if (mounted) setState(() => _playing = false);
   }
 
@@ -1023,7 +1030,12 @@ class _ReaderState extends ConsumerState<_Reader> {
     Timer? ticker;
     final pages = widget.pdf.pages.length;
 
-    Future<void> generate(StateSetter set) async {
+    var closed = false; // the sheet is gone (a swipe-down closes it even while PopScope blocks Back)
+    Future<void> generate(StateSetter sheetSet) async {
+      void set(VoidCallback f) {
+        if (!closed) sheetSet(f);
+      }
+
       List<int> chosen;
       try {
         chosen = switch (scope) {
@@ -1058,7 +1070,7 @@ class _ReaderState extends ConsumerState<_Reader> {
             ocr: ref.read(scanOcrProvider),
             only: missing,
             onOcr: (d, t) => set(() => status = l.readExportReading(d, t)),
-            isCancelled: () => cancel || !mounted,
+            isCancelled: () => cancel || closed || !mounted,
           );
           for (final i in missing) {
             _exportTexts[i + 1] = got[i];
@@ -1080,7 +1092,7 @@ class _ReaderState extends ConsumerState<_Reader> {
         await exportSpeechMp3(
           parts: texts,
           out: file,
-          provider: DeviceTtsAudioProvider(),
+          provider: DeviceTtsAudioProvider(_tts),
           languageFor: (t) => speechLanguageFor(t, _preferredLang),
           voice: _voice,
           rate: rate,
@@ -1097,8 +1109,12 @@ class _ReaderState extends ConsumerState<_Reader> {
             final left = from == null || d < 2 ? null : (now.difference(started).inMilliseconds / d + now.difference(from).inMilliseconds / (d - 1)) / 2 * (t - d) / 1000;
             eta = left == null || d >= t ? null : (left < 60 ? l.readExportEtaSec(math.max(5, (left / 5).ceil() * 5)) : l.readExportEtaMin((left / 60).ceil()));
           }),
-          cancelled: () => cancel || !mounted,
+          cancelled: () => cancel || closed || !mounted,
         );
+        if (closed) {
+          if (await file.exists()) await file.delete();
+          return;
+        }
         final st = await AudioPreview.play(file.path);
         await AudioPreview.pause();
         set(() {
@@ -1271,6 +1287,7 @@ class _ReaderState extends ConsumerState<_Reader> {
         },
       ),
     );
+    closed = true;
     ticker?.cancel();
     await AudioPreview.stop().catchError((_) {});
     range.dispose();

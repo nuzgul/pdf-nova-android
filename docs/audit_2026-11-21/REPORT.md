@@ -9,9 +9,7 @@ document tools A and B, PDF engine, editor state — plus a stricter analyzer pa
 below was traced in the code by its audit; "FIXED" ones were re-read and have a test. Status legend: FIXED (test) ·
 OPEN (not started) · DECISION (needs the owner).
 
-**Status 2026-11-22:** 39 of 73 rows FIXED (all 10 High), 1 PARTIAL (S4), 33 OPEN. Owner decisions were taken under
-the owner's "full permission": S2 (no screen lock = the lock lets the user in; platform errors fail closed), W9 (60
-guest tokens per network per hour). Android fixes compiled with Gradle; their device checks are still to do.
+**Status 2026-11-22 (second session):** 72 of 73 rows FIXED, 1 PARTIAL (P7: the TOC tool still writes a bookmark that opens a web page as a page bookmark; Compress Light keeps such an outline). Owner decisions taken under the owner's "full permission": S2, W9, T7 (outputs of a protected document keep its password). Android fixes compiled with Gradle; their device checks are still to do. Worker changes need a deploy (W1, W2, W4, W6, W8, W9, W10).
 
 Instruments: stricter lints (`unawaited_futures`, `discarded_futures`, `cancel_subscriptions`, `close_sinks`,
 `use_build_context_synchronously`, strict casts, 20 more) → 300 infos, 0 errors, no real defect in the reviewed
@@ -44,27 +42,27 @@ focus nodes): all released.
 | N3 | OCR (Arabic) | The Tesseract job catches `Exception` only: an OutOfMemoryError on a large page, or a native load error, kills the app. | Catch `Throwable`, constructor inside the try. | FIXED (compiles) |
 | N5 | Startup | Startup work (ads, entitlement, vault, update check) waits for the cold-start "Open with" import; a stalled provider stream blocks it and every later import. | Don't await the incoming file; one thread per import. | FIXED |
 | S2 | App lock | Lock on, then the phone's screen lock removed: the check can never pass, the app is closed with no explanation (Settings shows the switch off). | Treat as off, or show "set a screen lock". | FIXED (decided: no screen lock = no app lock; platform errors fail closed) |
-| S4 | Library | File and row can drift: `rename` moves the file before the DB update (no rollback); a kill mid-import leaves a rowless placeholder / full file / `.vault` file that nothing cleans. | Rename back on DB failure; startup reconcile. | PARTIAL (rename rolls back; startup reconcile of orphan files not done) |
+| S4 | Library | File and row can drift: `rename` moves the file before the DB update (no rollback); a kill mid-import leaves a rowless placeholder / full file / `.vault` file that nothing cleans. | Rename back on DB failure; startup reconcile. | FIXED (rename rolls back; startup removes .part / .vault / empty placeholders; a full rowless file is left) |
 | E3 | Editor (OCR) | An unchanged OCR-line edit (Apply without a change) drops that line from the saved search layer and forces a full page rewrite. | Build the edited sets from changed edits only. | FIXED |
 | E4 | Editor | Clearing a native line's text and Apply makes the whole Save fail with a generic error. | A blank result = delete the line. | FIXED (no test) |
-| E5 | Editor (OCR) | "Run OCR again" keeps the old edits keyed by line order: they apply to different lines. | Drop that page's OCR edits (undoable) on re-read. | OPEN |
-| E6 | Editor | Adding / swapping / cropping a picture decodes it at full size to read its aspect ratio (≈ 800 MB for 200 MP; no header check). | `imageHeaderSize` + the pixel cap; `cacheWidth` in the crop sheet. | OPEN |
+| E5 | Editor (OCR) | "Run OCR again" keeps the old edits keyed by line order: they apply to different lines. | Drop that page's OCR edits (undoable) on re-read. | FIXED (no test) |
+| E6 | Editor | Adding / swapping / cropping a picture decodes it at full size to read its aspect ratio (≈ 800 MB for 200 MP; no header check). | `imageHeaderSize` + the pixel cap; `cacheWidth` in the crop sheet. | FIXED (also: header checked before the image package decoder in decodeBgra) |
 | P2 | Find & Replace | Replacing a whole run with nothing (remove "DRAFT"), or with text no font can write, counts as replaced: success, credit taken, file unchanged. | Count only written edits; an empty result removes the object. | FIXED |
-| P3 / T4 | Letterhead | Ignores /Rotate: on a page turned in Organize the band lands on a side edge (preview shows the top). | Place in view space (`viewToPage`). | OPEN |
+| P3 / T4 | Letterhead | Ignores /Rotate: on a page turned in Organize the band lands on a side edge (preview shows the top). | Place in view space (`viewToPage`). | FIXED |
 | P4 | Images → PDF | Transparent PNG (logo, signature) comes out on black: alpha dropped without compositing. | Composite on white when the image has alpha. | FIXED |
-| P5 | Remove EXIF | Pictures inside form XObjects are not scanned: "0 found", GPS data stays. | Visit forms; report what cannot be removed. | OPEN |
-| P6 | Page geometry | Origin from the raw CropBox, size from CropBox ∩ MediaBox: a CropBox larger than the MediaBox shifts every placement. PLAUSIBLE (PDFium behaviour not run). | Origin from the bounding box. | OPEN |
-| T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | OPEN |
-| T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | OPEN |
+| P5 | Remove EXIF | Pictures inside form XObjects are not scanned: "0 found", GPS data stays. | Visit forms; report what cannot be removed. | FIXED (nested pictures counted and reported; PDFium cannot rewrite them) |
+| P6 | Page geometry | Origin from the raw CropBox, size from CropBox ∩ MediaBox: a CropBox larger than the MediaBox shifts every placement. PLAUSIBLE (PDFium behaviour not run). | Origin from the bounding box. | FIXED (confirmed: 50 pt off before) |
+| T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | FIXED (XMP stream rewritten from the cleaned properties) |
+| T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | FIXED (confirmed: 762 vs 100 pt before) |
 | T6 | Table of contents | `List.sort` is not stable above 32 rows: chapter / sub-chapter on one page can swap, bookmarks nest wrongly. | Sort with the original index as tie-break. | FIXED (no test) |
-| T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | OPEN (recommended: re-protect the output with the same password; not implemented yet) |
+| T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | FIXED (decided: outputs of a protected document keep its password; not for Protect / Unlock / certificate signing / PDF/A; Merge of several protected files not covered) |
 | U4 | Compare | Swap or re-pick during a running compare: A vs A "0 changes", or the old diff under the new name. | Snapshot the inputs; disable Swap / slots while running. | FIXED (no test) |
 | U5 | Watermark | A WEBP / GIF / BMP logo previews but fails on Apply (Syncfusion reads PNG / JPEG only). | Convert to PNG in `applyDesign`. | FIXED |
-| U6 | Watermark / footer | A string with any Arabic letter is drawn wholly in Noto Naskh (no Latin): Latin letters vanish (URL stamp, "#REF-0001"). PLAUSIBLE. | Split into runs per script. | OPEN |
+| U6 | Watermark / footer | A string with any Arabic letter is drawn wholly in Noto Naskh (no Latin): Latin letters vanish (URL stamp, "#REF-0001"). PLAUSIBLE. | Split into runs per script. | FIXED (confirmed on the rendered page; mixed text uses the bundled Noto Sans Arabic, which has Latin) |
 | U7 | Tables → CSV | Negative numbers and "+33…" get an apostrophe (formula guard): text in Excel, sums break. | No apostrophe when the cell is a number. | FIXED |
-| U8 | Compare | Page i against page i: one inserted cover page marks every page changed. | Align pages first (LCS on page hashes). | OPEN |
+| U8 | Compare | Page i against page i: one inserted cover page marks every page changed. | Align pages first (LCS on page hashes). | FIXED |
 | R1 | Read aloud | While the next page loads the old sentences stay live: "next sentence" then a shorter page → RangeError (grey screen). | Clear text / sentences when loading; drop a stale load. | FIXED (no test) |
-| R2 | Forms | Leaving to "Form builder" or "Sign this document" ignores unsaved field values (lost / signed empty). | Ask first; sign the saved document. | OPEN |
+| R2 | Forms | Leaving to "Form builder" or "Sign this document" ignores unsaved field values (lost / signed empty). | Ask first; sign the saved document. | FIXED (asks first; no test) |
 | R3 | Viewer | Every open of a password-protected PDF rewrites its row (`modifiedAt`) and starts a Vault Sync run. | Write the page count only. | FIXED (no test) |
 | D1 | Reading view | Dark theme + light paper: the notes badge is white on a light accent (≈ 2.5:1; was 4.8:1). | Label colour from the fill. | FIXED (no test) |
 
@@ -73,38 +71,38 @@ focus nodes): all released.
 | ID | Area | Defect | Status |
 |---|---|---|---|
 | W5 | Rewards | Any 4xx on a claim forgets the pending nonce (401 / 429 are not final): reward lost, new ad asked. | FIXED |
-| W6 | Vault feed | Sequence number taken before the commit batch: with 3+ devices a reader can skip a commit. Worker. | OPEN |
-| W7 | Vault | Commit applied but its answer lost → the next pull makes a "(conflict …)" copy of the user's own edit. | OPEN |
-| W8 | AI Worker | Worst case 95–127 s against the app's 90 s timeout (strict retry + 429 wait + Workers AI). | OPEN |
+| W6 | Vault feed | Sequence number taken before the commit batch: with 3+ devices a reader can skip a commit. Worker. | FIXED (Worker tests; deploy) |
+| W7 | Vault | Commit applied but its answer lost → the next pull makes a "(conflict …)" copy of the user's own edit. | FIXED |
+| W8 | AI Worker | Worst case 95–127 s against the app's 90 s timeout (strict retry + 429 wait + Workers AI). | FIXED (no timing test; deploy) |
 | W9 | Rewards | New guest tokens: 10 an hour per IPv4 (carrier NAT) → "Ad isn't available". | FIXED (decided: 60 an hour per network; deploy) |
-| W10 | Convert (off) | Budget charged before validation; no identity sent. Latent (engine is "none"). | OPEN |
+| W10 | Convert (off) | Budget charged before validation; no identity sent. Latent (engine is "none"). | FIXED (Worker test; deploy; the app still sends no identity there, engine off) |
 | N6 | Open with | `0@authority` passes the own-provider guard. | FIXED (compiles) |
 | N7 | Open with | `safeName` caps 120 characters, not 255 bytes: long CJK / Thai names fail. | FIXED (compiles) |
-| N8 | Pickers | Pending result lost on activity recreation: 0-byte file left by "Save as". | OPEN |
+| N8 | Pickers | Pending result lost on activity recreation: 0-byte file left by "Save as". | FIXED (compiles; an empty new document is removed, a replaced file is left) |
 | N9 | Scanner | `Bitmap.compress` result ignored: a truncated work JPEG on a full disk. | FIXED (compiles) |
 | S6 | Quick actions | Cold start: the tool can be asked for before the navigator is mounted (round 23 first-frame change) → nothing opens. PLAUSIBLE. | FIXED |
 | S7 | Rename | Save without changing the name renames to "name (2).pdf". | FIXED |
-| S8 | First launch | "Open with" before onboarding: imported but never opened. | OPEN |
-| S9 | Vault | Rename / delete during a pull's content replace: rowless file, old content pushed over the other device's edit. | OPEN |
-| E7 | Font picker | Slow face loads apply out of order (older choice wins). | OPEN |
-| E8 | Editor | Preview caps the exact engine at 16 MB, Save at 48 MB: preview differs for 16–48 MB files. | OPEN |
-| P7 | Bookmarks | Outline entries with a URL action become "page 1" after the TOC tool / Compress Light. | OPEN |
-| P8 | Import | `checkPdfStreams` refuses a valid PDF whose attachment inflates past the cap. | OPEN |
-| P9 | Fonts | Unchecked reads / no cap in the embedded-font parser: a truncated or crafted font breaks the editor on that page. | OPEN |
-| T8 | Insert pages | From a password PDF: "Insert 0 pages", size match skipped, range unchecked. | OPEN |
+| S8 | First launch | "Open with" before onboarding: imported but never opened. | FIXED (no test) |
+| S9 | Vault | Rename / delete during a pull's content replace: rowless file, old content pushed over the other device's edit. | FIXED (no test) |
+| E7 | Font picker | Slow face loads apply out of order (older choice wins). | FIXED (no test) |
+| E8 | Editor | Preview caps the exact engine at 16 MB, Save at 48 MB: preview differs for 16–48 MB files. | FIXED |
+| P7 | Bookmarks | Outline entries with a URL action become "page 1" after the TOC tool / Compress Light. | PARTIAL (Compress Light keeps such an outline; the TOC tool still writes those entries as page bookmarks) |
+| P8 | Import | `checkPdfStreams` refuses a valid PDF whose attachment inflates past the cap. | FIXED (no test) |
+| P9 | Fonts | Unchecked reads / no cap in the embedded-font parser: a truncated or crafted font breaks the editor on that page. | FIXED |
+| T8 | Insert pages | From a password PDF: "Insert 0 pages", size match skipped, range unchecked. | FIXED (no test) |
 | T9 | Resize pages | Custom size ≤ 2 × margin: content scaled to nothing, success reported. | FIXED (no test) |
 | T10 | Find & Replace | A slow search for the previous term lands on the new term. | FIXED (no test) |
 | U9 | All tools | Double tap on the action for a Free user can run the job twice (await before the phase switch). PLAUSIBLE. | FIXED (no test) |
-| R4 | Sheets | Swipe-down closes sheets that block Back (MP3 export mid-run, vault code, AI gate). | OPEN |
-| R5 | Read aloud | After an MP3 export the word highlight is dead (a second `FlutterTts` takes the handler). | OPEN |
-| R6 | Read aloud | Turns the wakelock off for the reading view underneath. | OPEN |
-| R7 | Viewer | "Lock orientation" is saved but not applied on the next open. | OPEN |
-| R8 | Sign | A placed vault signature deleted before Apply → generic failure. | OPEN |
-| R9 | Print | A password-protected PDF is sent encrypted to the print spooler. PLAUSIBLE. | OPEN |
-| R10 | Go to page | Arabic-Indic digits are filtered out. PLAUSIBLE. | OPEN |
+| R4 | Sheets | Swipe-down closes sheets that block Back (MP3 export mid-run, vault code, AI gate). | FIXED (MP3 sheet stops cleanly when swiped away; vault code sheet not swipeable first time; AI gate left as is) |
+| R5 | Read aloud | After an MP3 export the word highlight is dead (a second `FlutterTts` takes the handler). | FIXED (no test) |
+| R6 | Read aloud | Turns the wakelock off for the reading view underneath. | FIXED (no test) |
+| R7 | Viewer | "Lock orientation" is saved but not applied on the next open. | FIXED (no test) |
+| R8 | Sign | A placed vault signature deleted before Apply → generic failure. | FIXED (no test) |
+| R9 | Print | A password-protected PDF is sent encrypted to the print spooler. PLAUSIBLE. | FIXED (no test) |
+| R10 | Go to page | Arabic-Indic digits are filtered out. PLAUSIBLE. | FIXED (no test) |
 | D2 | Templates | `AnimatedSize` with a zero duration under reduced motion (debug assertion only). | FIXED (no test) |
-| D3 | Add image | Reduced motion: zoom applied during build (debug assertion only). PLAUSIBLE. | OPEN |
-| D4 | Search | The search-bar morph also flies from Home's hidden bar when Search opens from another tab. | OPEN |
+| D3 | Add image | Reduced motion: zoom applied during build (debug assertion only). PLAUSIBLE. | FIXED (no test) |
+| D4 | Search | The search-bar morph also flies from Home's hidden bar when Search opens from another tab. | FIXED (no test) |
 
 ## Optimisations (measurable; none started)
 

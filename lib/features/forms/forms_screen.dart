@@ -18,6 +18,7 @@ import '../tables/tables_screen.dart' show csvBytes;
 import '../tools/document_canvas.dart' show DocumentFullscreenControl;
 import '../tools/tool_document.dart';
 import '../tools/tool_scaffold.dart';
+import '../tools/workspace_ui.dart' show UnsavedChoice, askUnsavedChanges;
 import 'autofill_profile.dart';
 
 /// Stitch "Fill Forms & Builder" (design_reference/v2/forms.png). Fills the PDF's real AcroForm fields (text,
@@ -191,13 +192,20 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
     }
   }
 
+  /// To the form builder or Sign: typed values not saved yet are asked about first (the route is replaced or the
+  /// original opened, so they were lost or signed empty; audit 2026-11-21). "Save" stays here: the action saves.
+  Future<void> _leave(VoidCallback go) async {
+    if (_values.isNotEmpty && await askUnsavedChanges(context) != UnsavedChoice.discard) return;
+    if (mounted) go();
+  }
+
   Widget _tabs(List<FormFieldInfo>? fields) {
     final l = context.l10n;
     return PdfNovaSegmented<int>(
       value: _export ? 2 : 0,
       onChanged: (v) {
         if (v == 1) {
-          context.pushReplacement('/create-form?doc=${widget.doc.id}');
+          _leave(() => context.pushReplacement('/create-form?doc=${widget.doc.id}'));
         } else {
           setState(() => _export = v == 2);
         }
@@ -437,7 +445,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
               icon: Icons.draw_outlined,
               selected: false,
               trailingIcon: Icons.chevron_right_rounded,
-              onTap: () => context.push('/sign?doc=${widget.doc.id}'),
+              onTap: () => _leave(() => context.push('/sign?doc=${widget.doc.id}')),
             ),
           ]),
         ] else ...[
@@ -576,7 +584,7 @@ class _FormsBodyState extends ConsumerState<_FormsBody> {
                   for (final (icon, t) in [(Icons.title_rounded, l.formsAddText), (Icons.check_box_outlined, l.formsAddCheckbox), (Icons.draw_outlined, l.formsAddSignature)])
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: StitchSmallButton(label: t, icon: icon, onPressed: () => context.pushReplacement('/create-form?doc=${widget.doc.id}')),
+                      child: StitchSmallButton(label: t, icon: icon, onPressed: () => _leave(() => context.pushReplacement('/create-form?doc=${widget.doc.id}'))),
                     ),
                 ],
               ),

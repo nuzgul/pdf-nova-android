@@ -12,6 +12,7 @@ import 'package:pdf_nova/core/pdf/image_pdf.dart';
 import 'package:pdf_nova/core/pdf/page_ranges.dart';
 import 'package:pdf_nova/core/pdf/pdf_ops.dart';
 import 'package:pdf_nova/core/pdf/pdf_tools.dart';
+import 'package:pdf_nova/core/pdf/pdfium_edit.dart' show pdfiumEditResult;
 import 'package:pdf_nova/core/pdf/sf_ops.dart';
 import 'package:pdf_nova/features/page_organizer/crop_screen.dart' show cropPdf;
 import 'package:pdf_nova/features/pdf_editor/edit_items.dart';
@@ -179,6 +180,15 @@ void main() {
     final one = await pageInfo(await cropPdf(report3, const Rect.fromLTRB(.1, .1, .9, .9), pages: const [1]));
     expect(one[0].h, closeTo(841.89, 1));
     expect(one[1].h, closeTo(841.89 * .8, 1));
+  });
+
+  test('a CropBox reaching past the MediaBox: edits land where placed (origin of the box PDFium shows)', () async {
+    // Audit 2026-11-21: the origin came from the raw CropBox (-50, -50) while the size was the visible box: 50 pt off.
+    final wide = save('wide_crop.pdf', (await pdfiumEditResult(report3, (e) => e.withPage(0, (p) => p.setCropBox(const Rect.fromLTRB(-50, -50, 650, 900))))).pdf);
+    final edited = await applyEdits(wide, [TextItem(page: 0, box: const Rect.fromLTWH(20, 30, 220, 20), text: 'WIDECROP', size: 14)]);
+    final at = (await wordRect(edited, 'WIDECROP'))!;
+    expect(at.left, closeTo(20, 4));
+    expect(at.bottom, closeTo(30 + 14 * .9, 5));
   });
 
   test('resize pages: A4 -> Letter with margin, A5, and Legal; text and photo kept and inside the page', () async {

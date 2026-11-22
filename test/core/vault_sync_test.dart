@@ -201,6 +201,30 @@ void main() {
     }
   });
 
+  test('a commit applied on the server whose answer was lost: the next sync adopts it, no "(conflict …)" copy', () async {
+    // Audit 2026-11-21: this device's own edit came back as a change made on both devices.
+    final server = _FakeVaultServer();
+    final tmp = await Directory.systemTemp.createTemp('vault_lost');
+    final lib = MemoryLibrary(await Directory(p.join(tmp.path, 'a')).create());
+    final a = VaultSync(dir: Directory(p.join(tmp.path, 'sa')), library: lib, wrapper: XorWrapper(), baseUrl: 'https://vault.test', client: MockClient(server.handle));
+    try {
+      final doc = await lib.put('Report.pdf', _bytes(3000, 1));
+      await a.create('A');
+      await a.sync();
+      await File(doc.path).writeAsBytes(_bytes(3200, 2)); // edited here
+      server.loseNextCommitAnswer = true;
+      await a.sync();
+      expect(a.status.value.phase, isNot(VaultPhase.idle), reason: 'the answer never arrived');
+      await a.sync();
+      expect(a.status.value.phase, VaultPhase.idle, reason: '${a.status.value.error}');
+      expect(lib.docs.values.map((d) => d.name), ['Report.pdf'], reason: 'no conflict copy of our own edit');
+      expect(a.status.value.conflicts, 0);
+    } finally {
+      a.dispose();
+      await tmp.delete(recursive: true);
+    }
+  });
+
   // End-to-end test against a real Vault API. Vault Sync needs the PDF NOVA account, so the server must accept the
   // account tokens: run the Worker locally with the Firebase Auth emulator (docs/VAULT_SYNC.md → "Verify"):
   //   PDFNOVA_VAULT_E2E=http://127.0.0.1:8787 PDFNOVA_AUTH_EMULATOR=127.0.0.1:9099 flutter test test/core/vault_sync_test.dart
@@ -332,6 +356,7 @@ class _FakeVaultServer {
   final items = <String, _FakeItem>{};
   final uploads = <String, Map<int, Uint8List>>{};
   final chunkGets = <String, int>{};
+  var loseNextCommitAnswer = false;
   var maxChunk = 1 << 30; // a sealed chunk over this is refused with 413 ("vault full")
   var _seq = 0, _devices = 0;
 
@@ -373,6 +398,10 @@ class _FakeVaultServer {
         item.chunks = uploads.remove(up)!;
         item.size = item.chunks.values.fold(0, (n, c) => n + c.length);
       }
+    }
+    if (loseNextCommitAnswer) {
+      loseNextCommitAnswer = false;
+      throw http.ClientException('connection reset'); // applied here, the answer lost on the way
     }
     return ok({'version': item.version});
   }
