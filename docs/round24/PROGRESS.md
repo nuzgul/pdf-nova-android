@@ -49,14 +49,7 @@ editing UX is tap-a-line → bottom sheet with a TextField (native cursor, handl
   scenarios had not reported yet at the pause
   (log: `%TEMP%/splice1.log`, numbers also in `build/fidelity/splice_*/result.json`).
 
-## Next steps ("proceed")
+## Done (2026-11-22)
 
-1. `flutter analyze` (whole project: the sealed `EditItem` gained `ImageObjectEdit`); fix errors.
-2. `flutter test test/e2e/splice_save_fidelity_test.dart` — every scenario must be `spliced` with 0 px outside
-   (incl. the new picture move / delete / replace test).
-3. Regression: `flutter test test/e2e/exact_edit_fidelity_test.dart test/e2e/editor_e2e_test.dart
-   test/e2e/edit_style_e2e_test.dart test/e2e/redaction_annotations_e2e_test.dart` + the edit-related unit tests
-   (`python tool/affected_tests.py` if useful).
-4. Image editing (Engine C): an `ImageObjectEdit` item (move / resize / delete / replace an existing picture) using
-   `pictures()` / `transformPicture()` / `replacePicture()`; the splice already removes the picture's Do.
-5. Report (`REPORT.md`), HANDOFF, QA APK.
+All steps finished on the branch: see `REPORT.md` and HANDOFF "proceed" item 00000000000000 for what is left
+(hands-on device check, merge after the owner's OK).

@@ -513,9 +513,16 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
-00000000000000. **Round 24 (edit fidelity: splice save; branch `claude/pdf-nova-android-editing-eb5078`, worktree
-   `.claude/worktrees/pdf-nova-android-editing-eb5078`) — IN PROGRESS.** Follow `docs/round24/PROGRESS.md` "Next steps".
-   The worktree has a junction `test_assets` → the main checkout's (remove it before deleting the worktree).
+00000000000000. **Round 24 (splice save + editing existing pictures; branch `claude/pdf-nova-android-editing-eb5078`,
+   worktree `.claude/worktrees/pdf-nova-android-editing-eb5078`) — DONE on the branch, NOT merged.** Report
+   `docs/round24/REPORT.md`. Tests pass (analyze clean; splice 18/18; round 22 exact suite; 48 editor / engine files).
+   QA APK `dist/PDF-NOVA-1.0.0-qa-arm64-r24.apk` in the worktree (89.6 MB). Next: (1) hands-on check on a phone or a
+   non-starved emulator (QA flavor): Edit PDF → Edit Text → tap a picture → move / resize / Replace / delete → Save,
+   then delete a line and move another, and compare the saved file (the emulator could not run: the PC was at 100 % CPU,
+   Windows `CrossDeviceService` / Phone Link using most of it); (2) owner OK → merge to master + push; (3) next
+   improvements in the report §6 (exact moves that keep a moved line's kerning; subset new fonts). The worktree holds
+   git-ignored copies: junction `test_assets` → the main checkout's, `config/firebase_qa.json`, `android/key.properties`,
+   `test/fixtures/test_signer*.p12` — remove the junction (and these files) before deleting the worktree.
 0000000000000. **Round 23 (production quality pass; branch `claude/pdf-nova-production-quality-07b85a`):** done + committed,
    not merged. Before merging: the owner reads `docs/round23/REPORT.md`; decisions there (§5: Firebase init after the
    first frame needs an auth-readiness gate; deferring the Mobile Ads init provider is an ads change → owner OK).
@@ -750,6 +757,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Status 2026-10-26: `flutter test` skips the 19 known quality goals (tag `goal`, `dart_test.yaml`; run them with
   `flutter test --run-skipped --tags goal`), so a red suite is a regression. CI (`.github/workflows/ci.yml`): analyze +
   migration test + Worker tests on every push.
+- Status (2026-11-22, round 24, branch only): `flutter analyze` no issues; `splice_save_fidelity_test` 18/18,
+  `exact_edit_fidelity_test` pass; the 48 other editor / PDFium-engine test files pass (341 in one batch, the 12 batch
+  failures — an intermediate build's widget-test hang cascade, 2 load timeouts, a missing git-ignored fixture — pass on
+  rerun, 55/55). QA APK built (arm64, obfuscated, 89.6 MB). No device run.
 - Status (2026-10-12, round 16): `flutter analyze` clean on the changed areas; OCR-edit, editor-preview and inspector
   suites pass (`docs/round16/PROGRESS.md`). Full host suite last run 2026-10-11 (round 13): 1068 passed / 46 skipped / 18 failed — all 18
   are the strict scanner real-photo / synthetic-object goals in `scanner_planar_test` (progress_scan.md, not regressions).

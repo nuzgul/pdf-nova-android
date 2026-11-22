@@ -61,7 +61,17 @@ decode, no re-encode, no resampling); a replaced one gets a new image object; a 
 ## 4. Tests
 
 `test/e2e/splice_save_fidelity_test.dart` — zero tolerance outside the allowed boxes, on the exported file, 144 and
-300 dpi; other pages compared too. Results: section "Result in one table"; `REGRESSION` below.
+300 dpi; other pages compared too. **18 / 18 pass**: the baseline (splice off: 3,809 px outside), the designed invoice
+× plain / Flate (delete, move, restyle, add text + picture + white-out, picture move / delete / replace, retype + move),
+real Microsoft Word / Excel / PowerPoint exports (delete one line + move another: spliced, 0 px), and the Inter
+subset's missing glyph and two-word change.
+
+Regression (2026-11-22, this checkout): `flutter analyze` — no issues. Round 22's `exact_edit_fidelity_test.dart`
+(149 scenarios) passes, its missing-glyph test now asserting the splice (0 px outside the line). The 48 other test files
+that touch the editor or the PDFium engine: 341 passed in one batch; the 12 that failed there (a 10-minute hang
+cascade in the text-wrap audits from an intermediate build that waited for the picture list under the widget tests'
+fake clock — fixed: pictures are read in the background; two 30 s load timeouts; the git-ignored signing fixture
+missing in the worktree) pass when their 5 files are run again: **55 / 55**.
 
 ## 5. Supported / not (splice)
 
@@ -80,4 +90,15 @@ ends inside BT; an operator split across content streams; anything the check doe
 
 ## 7. Build and device status
 
-See HANDOFF "Builds and test status" for the final numbers of this round.
+- QA release APK (arm64, obfuscated) builds: `dist/PDF-NOVA-1.0.0-qa-arm64-r24.apk`, 89.6 MB.
+- **Not run on a device.** The emulator was started but could not run the app (the PC sat at 100 % CPU, most of it
+  Windows' CrossDeviceService / Phone Link); no phone was connected. The picture-editing screens (tap, handles,
+  Replace, delete, PDFium preview) are analyzer-clean and their save path is covered by the host tests above, but
+  have not been seen on a screen yet.
+- Not merged to master.
+
+## 8. Engineering scope and models
+
+Implemented in the main session (Opus 5.5); one read-only Sonnet subagent mapped the save pipeline. No Fable run,
+no paid service, no new dependency (pure Dart + the app's PDFium). Scanned-text (engine B) work was not redone:
+rounds 13–21 already edit OCR lines in the scan's own pixels; those edits now also go through the splice.
