@@ -47,8 +47,8 @@ focus nodes): all released.
 | S4 | Library | File and row can drift: `rename` moves the file before the DB update (no rollback); a kill mid-import leaves a rowless placeholder / full file / `.vault` file that nothing cleans. | Rename back on DB failure; startup reconcile. | PARTIAL (rename rolls back; startup reconcile of orphan files not done) |
 | E3 | Editor (OCR) | An unchanged OCR-line edit (Apply without a change) drops that line from the saved search layer and forces a full page rewrite. | Build the edited sets from changed edits only. | FIXED |
 | E4 | Editor | Clearing a native line's text and Apply makes the whole Save fail with a generic error. | A blank result = delete the line. | FIXED (no test) |
-| E5 | Editor (OCR) | "Run OCR again" keeps the old edits keyed by line order: they apply to different lines. | Drop that page's OCR edits (undoable) on re-read. | OPEN |
-| E6 | Editor | Adding / swapping / cropping a picture decodes it at full size to read its aspect ratio (≈ 800 MB for 200 MP; no header check). | `imageHeaderSize` + the pixel cap; `cacheWidth` in the crop sheet. | OPEN |
+| E5 | Editor (OCR) | "Run OCR again" keeps the old edits keyed by line order: they apply to different lines. | Drop that page's OCR edits (undoable) on re-read. | FIXED (no test) |
+| E6 | Editor | Adding / swapping / cropping a picture decodes it at full size to read its aspect ratio (≈ 800 MB for 200 MP; no header check). | `imageHeaderSize` + the pixel cap; `cacheWidth` in the crop sheet. | FIXED (also: header checked before the image package decoder in decodeBgra) |
 | P2 | Find & Replace | Replacing a whole run with nothing (remove "DRAFT"), or with text no font can write, counts as replaced: success, credit taken, file unchanged. | Count only written edits; an empty result removes the object. | FIXED |
 | P3 / T4 | Letterhead | Ignores /Rotate: on a page turned in Organize the band lands on a side edge (preview shows the top). | Place in view space (`viewToPage`). | OPEN |
 | P4 | Images → PDF | Transparent PNG (logo, signature) comes out on black: alpha dropped without compositing. | Composite on white when the image has alpha. | FIXED |
@@ -86,8 +86,8 @@ focus nodes): all released.
 | S7 | Rename | Save without changing the name renames to "name (2).pdf". | FIXED |
 | S8 | First launch | "Open with" before onboarding: imported but never opened. | OPEN |
 | S9 | Vault | Rename / delete during a pull's content replace: rowless file, old content pushed over the other device's edit. | OPEN |
-| E7 | Font picker | Slow face loads apply out of order (older choice wins). | OPEN |
-| E8 | Editor | Preview caps the exact engine at 16 MB, Save at 48 MB: preview differs for 16–48 MB files. | OPEN |
+| E7 | Font picker | Slow face loads apply out of order (older choice wins). | FIXED (no test) |
+| E8 | Editor | Preview caps the exact engine at 16 MB, Save at 48 MB: preview differs for 16–48 MB files. | FIXED |
 | P7 | Bookmarks | Outline entries with a URL action become "page 1" after the TOC tool / Compress Light. | OPEN |
 | P8 | Import | `checkPdfStreams` refuses a valid PDF whose attachment inflates past the cap. | OPEN |
 | P9 | Fonts | Unchecked reads / no cap in the embedded-font parser: a truncated or crafted font breaks the editor on that page. | OPEN |
@@ -103,7 +103,7 @@ focus nodes): all released.
 | R9 | Print | A password-protected PDF is sent encrypted to the print spooler. PLAUSIBLE. | OPEN |
 | R10 | Go to page | Arabic-Indic digits are filtered out. PLAUSIBLE. | OPEN |
 | D2 | Templates | `AnimatedSize` with a zero duration under reduced motion (debug assertion only). | FIXED (no test) |
-| D3 | Add image | Reduced motion: zoom applied during build (debug assertion only). PLAUSIBLE. | OPEN |
+| D3 | Add image | Reduced motion: zoom applied during build (debug assertion only). PLAUSIBLE. | FIXED (no test) |
 | D4 | Search | The search-bar morph also flies from Home's hidden bar when Search opens from another tab. | OPEN |
 
 ## Optimisations (measurable; none started)

@@ -55,6 +55,7 @@ class _FontPickerState extends State<FontPicker> {
   late FontChoice? _choice = widget.current;
   String _query = '';
   final _progress = <String, double>{}; // family → download progress while its face is fetched
+  int _requests = 0;
 
   FontFamilyInfo? get _family => _choice == null ? null : _lib.family(_choice!.family);
 
@@ -63,13 +64,14 @@ class _FontPickerState extends State<FontPicker> {
     final l = context.l10n;
     final face = fam.face(weight: weight ?? _choice?.weight ?? 400, italic: (italic ?? _choice?.italic ?? false) && fam.hasItalic);
     if (_progress.containsKey(fam.name)) return;
+    final mine = ++_requests; // a slower download of an earlier choice must not replace a later one (audit 2026-11-21)
     setState(() => _progress[fam.name] = _lib.isAvailable(face) ? 1 : 0);
     try {
       await _lib.loadFace(face, onProgress: (p) => mounted ? setState(() => _progress[fam.name] = p) : null);
       await _lib.flutterFamily(face);
       final choice = (family: fam.name, weight: face.weight, italic: face.italic);
       unawaited(_lib.markUsed(fam.name));
-      if (!mounted) return;
+      if (!mounted || mine != _requests) return;
       setState(() => _choice = choice);
       widget.onChanged(choice);
     } on FontLoadException catch (e) {

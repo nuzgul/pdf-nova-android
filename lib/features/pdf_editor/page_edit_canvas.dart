@@ -301,7 +301,9 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     } else if (old.focusId != widget.focusId) {
       _animFrom = _vp.value.clone();
       _anim
-        ..duration = PMotion.of(context, const Duration(milliseconds: 280)) // reduced motion: the zoom jumps
+        // Reduced motion: 1 ms, so the jump lands on the next frame, never synchronously during this build (audit
+        // 2026-11-21: Add Image's viewport listener was dirtied mid-build).
+        ..duration = PMotion.size(context, const Duration(milliseconds: 280))
         ..forward(from: 0);
     }
   }
