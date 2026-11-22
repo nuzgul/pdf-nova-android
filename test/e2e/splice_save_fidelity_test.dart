@@ -86,6 +86,29 @@ void main() {
         expectClean(f);
       });
 
+      test('$v / a moved kerned line is exact: the same pixels at its new place, nothing else changes', () async {
+        final pdf = designedInvoice(flate: flate);
+        final src = save('splice_kmove_$v.pdf', pdf);
+        final u = await unitOf(src, 'Project status');
+        const d = Offset(250, 0);
+        final f = await itemsAndMeasure('splice_kerned_move_$v', pdf, [editOf(u, delta: d)], allowed: [u.viewRect, u.viewRect.shift(d)], present: ['Project status']);
+        expectClean(f);
+        expect(f.how, 'exact', reason: 'the line keeps its own operators (TJ kerning), not redrawn by PDFium');
+        // Its own glyphs, unchanged: the original line's pixels and the moved line's are the same, pixel for pixel.
+        final a = await render(pdf, dpi: 144), b = await render(f.edited, dpi: 144);
+        final r = u.viewRect.inflate(3);
+        final x0 = (r.left * 2).floor(), y0 = (r.top * 2).floor(), w = (r.width * 2).ceil(), h = (r.height * 2).ceil(), dx = (d.dx * 2).round();
+        var differ = 0;
+        for (var y = y0; y < y0 + h; y++) {
+          for (var x = x0; x < x0 + w; x++) {
+            for (var ch = 0; ch < 3; ch++) {
+              if (a.bgra[(y * a.width + x) * 4 + ch] != b.bgra[(y * b.width + x + dx) * 4 + ch]) differ++;
+            }
+          }
+        }
+        expect(differ, 0, reason: 'the moved line is drawn with its own kerning and font, unchanged');
+      });
+
       test('$v / make a table cell bold and red', () async {
         final pdf = designedInvoice(flate: flate);
         final src = save('splice_style_$v.pdf', pdf);
