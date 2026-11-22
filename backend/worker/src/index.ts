@@ -65,8 +65,11 @@ function extractJson(text: string): unknown {
 
 // --------------------------------------------------------------------------------------------- Groq (OpenAI-compatible)
 
-async function groq(env: Env, task: string, system: string, user: string, strict: boolean): Promise<string> {
+async function groq(env: Env, task: string, system: string, user: string, strict: boolean, deadline: number): Promise<string> {
   const schema = schemas[SCHEMA_FOR[task]];
+  // What is left before the Workers AI fallback's own share of the task's deadline.
+  const left = deadline - Date.now() - WORKERS_AI_RESERVE_MS;
+  if (left < 3_000) throw new Upstream(504);
   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${env.GROQ_API_KEY}` },
@@ -83,9 +86,9 @@ async function groq(env: Env, task: string, system: string, user: string, strict
       response_format: strict && schema ? { type: "json_schema", json_schema: { name: task, strict: true, schema } } : { type: "json_object" },
     }),
     // A stalled provider must not hold the request: the app gives up after 90 s (groq + one 429 wait + Workers AI fit).
-    signal: AbortSignal.timeout(GROQ_TIMEOUT_MS),
+    signal: AbortSignal.timeout(Math.min(GROQ_TIMEOUT_MS, left)),
   });
-  if (r.status === 400 && strict) return groq(env, task, system, user, false); // schema not accepted → plain JSON mode
+  if (r.status === 400 && strict) return groq(env, task, system, user, false, deadline); // schema not accepted → plain JSON mode
   if (!r.ok) {
     // Groq's error code and short message go to the log, never its failed_generation (that can quote the document).
     const text = await r.text().catch(() => "");
@@ -122,10 +125,15 @@ function textFromWorkersAi(r: unknown): string {
 
 const GROQ_TIMEOUT_MS = 20_000;
 const WORKERS_AI_TIMEOUT_MS = 55_000;
+// One deadline for a whole AI task (strict Groq, its plain-JSON retry, a 429 wait, Workers AI): the app gives up at
+// 90 s, and the steps added up to 95-127 s in the worst case (audit 2026-11-21). The fallback keeps at least 20 s.
+const TASK_DEADLINE_MS = 85_000;
+const WORKERS_AI_RESERVE_MS = 20_000;
 
-async function workersAi(env: Env, system: string, user: string): Promise<string> {
+async function workersAi(env: Env, system: string, user: string, deadline: number): Promise<string> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Upstream(504)), WORKERS_AI_TIMEOUT_MS)));
+  const budget = Math.max(1_000, Math.min(WORKERS_AI_TIMEOUT_MS, deadline - Date.now()));
+  const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Upstream(504)), budget)));
   try {
     const r = await Promise.race([
       env.AI.run(env.WORKERS_AI_MODEL || "@cf/openai/gpt-oss-120b", {
@@ -148,16 +156,17 @@ async function workersAi(env: Env, system: string, user: string): Promise<string
 
 async function runTask(env: Env, task: string, payload: string): Promise<{ result: unknown; via: string }> {
   const system = prompts[task];
+  const deadline = Date.now() + TASK_DEADLINE_MS;
   if (env.GROQ_API_KEY) {
     try {
-      return { result: extractJson(await groq(env, task, system, payload, true)), via: "groq" };
+      return { result: extractJson(await groq(env, task, system, payload, true, deadline)), via: "groq" };
     } catch (e) {
       if (e instanceof Refused) throw e;
       // 429 (free-tier minute/day budget) with a short wait: wait once and retry; otherwise use Workers AI.
-      if (e instanceof Upstream && e.status === 429 && e.retryAfter > 0 && e.retryAfter <= 12) {
+      if (e instanceof Upstream && e.status === 429 && e.retryAfter > 0 && e.retryAfter <= 12 && Date.now() + e.retryAfter * 1000 + 5_000 < deadline - WORKERS_AI_RESERVE_MS) {
         await new Promise((r) => setTimeout(r, e.retryAfter * 1000));
         try {
-          return { result: extractJson(await groq(env, task, system, payload, true)), via: "groq" };
+          return { result: extractJson(await groq(env, task, system, payload, true, deadline)), via: "groq" };
         } catch {
           // fall through to Workers AI
         }
@@ -165,7 +174,7 @@ async function runTask(env: Env, task: string, payload: string): Promise<{ resul
       console.log(`[pdf-nova] groq unavailable (${e instanceof Upstream ? `${e.status}${e.code ? ` ${e.code}` : ""}` : (e as Error).name}) → workers-ai`);
     }
   }
-  return { result: extractJson(await workersAi(env, system, payload)), via: "workers-ai" };
+  return { result: extractJson(await workersAi(env, system, payload, deadline)), via: "workers-ai" };
 }
 
 // --------------------------------------------------------------------------------------------- conversion (Adobe PDF Services)
@@ -265,8 +274,6 @@ async function convert(req: Request, env: Env, url: URL): Promise<Response> {
   // Refuse a declared oversize body before parsing it into memory (the post-parse check below covers a missing header).
   const maxBytes = Number(env.MAX_CONVERT_BYTES || 50_000_000);
   if (Number(req.headers.get("content-length") ?? 0) > maxBytes) return json(413, { error: "file too large" });
-  const budget = await convertBudget(req, env);
-  if (budget !== "ok") return json(429, { error: budget === "user" ? "rate limited" : "conversion quota reached" });
   const form = await req.formData();
   const file = form.get("files");
   if (!file || typeof file === "string") return json(400, { error: "file required" });
@@ -274,6 +281,9 @@ async function convert(req: Request, env: Env, url: URL): Promise<Response> {
   const ok = (to === "pdf" && toPdfFormats(env).includes(from)) || (from === "pdf" && fromPdfFormats(env).includes(to));
   if (!ok) return json(415, { error: "unsupported conversion" });
   if (file.size > maxBytes) return json(413, { error: "file too large" });
+  // Charged only for a request that will be converted: junk requests emptied the 30-day budget (audit 2026-11-21).
+  const budget = await convertBudget(req, env);
+  if (budget !== "ok") return json(429, { error: budget === "user" ? "rate limited" : "conversion quota reached" });
   const engine = to === "pdf" && gotenbergConfigured(env) ? "libreoffice" : "adobe";
   try {
     const out = engine === "libreoffice" ? await gotenbergConvert(env, file) : await adobeConvert(env, await file.arrayBuffer(), from, to);

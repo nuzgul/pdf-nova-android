@@ -752,6 +752,18 @@ Future<({List<TocEntry> entries, int pageCount})> readToc(Uint8List pdf, {String
   }
 }
 
+/// Whether an outline entry of [pdf] has no page destination (it opens a web page or runs another action): the TOC
+/// round trip (readToc / writeToc) would turn it into "page 1" (audit 2026-11-21).
+Future<bool> outlineHasActions(Uint8List pdf, {String? password}) async {
+  final doc = await PdfDocument.openData(pdf, passwordProvider: passwordOnce(password), firstAttemptByEmptyPassword: password == null);
+  try {
+    bool any(List<PdfOutlineNode> nodes, int depth) => nodes.any((n) => n.dest == null || (depth < 6 && any(n.children, depth + 1)));
+    return any(await doc.loadOutline(), 0);
+  } finally {
+    await doc.dispose();
+  }
+}
+
 /// Replaces the outline with [entries] (levels nest under the nearest previous entry one level up).
 Future<Uint8List> writeToc(Uint8List pdf, List<TocEntry> entries, {String? password}) => sfJob(() {
   final doc = _open(pdf, password);
