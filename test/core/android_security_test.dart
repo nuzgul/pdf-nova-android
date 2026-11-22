@@ -83,6 +83,7 @@ void main() {
   test('incoming files: the native side copies content:// streams of other apps only', () {
     final kt = File('android/app/src/main/kotlin/com/pdfnova/app/MainActivity.kt').readAsStringSync();
     expect(kt, contains('uri.scheme != "content" || isOwnProvider(uri)'));
-    expect(kt, contains('resolveContentProvider(uri.authority ?: return true, 0)?.packageName == packageName'));
+    // A user-qualified authority ("0@<own provider>") resolves through the part after '@' (audit 2026-11-21).
+    expect(kt, contains("resolveContentProvider((uri.authority ?: return true).substringAfterLast('@'), 0)?.packageName == packageName"));
   });
 }
