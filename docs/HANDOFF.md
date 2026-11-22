@@ -6,6 +6,20 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**Round 24 — splice save (2026-11-22; merged to master and pushed 2026-11-22; report
+`docs/round24/REPORT.md`, request `OWNER_REQUEST.md`).** Owner's second "ultimate PDF editing engine" prompt. Diagnosis:
+every edit other than a plain retype (delete, move, restyle, Fit / Wrap, a glyph the font lacks, a change across word
+objects, new text / pictures / shapes / white-out, scan-line edits) made PDFium regenerate the whole page, losing
+kerning, Tc / Tw, clips and CMYK colours on every other line (3,809 px changed outside the edit @144 dpi on the test
+invoice); annotations regenerated the page too. Fix: PDFium runs in splice mode (draws only the new / changed objects),
+`lib/core/pdf/exact_splice.dart` takes the edited objects' operators out of the page's own content stream and appends
+the new drawing as an incremental update (resources reused when identical), PDFium checks the result, any doubt falls
+back to the old save (`spliceEnabled`). Annotations no longer regenerate. New: pictures already in the PDF can be moved,
+resized, replaced and deleted from Edit Text (`ImageObjectEdit`; image data kept as is when moved). Measured on the
+exported file: every scenario (incl. real Word / Excel / PowerPoint exports) 0 px changed outside the edit at 144 and
+300 dpi. Limits: new text / substitute faces still embedded whole (~220 KB Inter); a moved line is redrawn by PDFium
+(its own kerning not kept). Tests / build: see "Builds and test status".
+
 **Second code review 2026-11-21/22 (owner: "/be-ambitious review the app code … I want this app bug free", then "u do whatever u recommand, u have full permission"; branch `claude/app-code-review-optimize-0016a0`; report + backlog with a status per finding `docs/audit_2026-11-21/REPORT.md`).** Nine read-only audits by failure class (Android native layer, Worker + client contract, changes since 2026-11-18, startup / persistence failure drills, reader screens, document tools A and B, PDF engine, editor state) plus a stricter analyzer pass (300 infos, no defect): 73 findings (10 High). Fixed (owner 2026-11-22: "why not fix all?"): 72 of the 73 rows, 1 partial (P7, TOC tool and web-link bookmarks), each with a test that fails on the old code where a host test is possible — app lock relocking on every notification-shade pull and locking out a phone without a screen lock (platform errors now fail closed, vault code screen too); AI summary / tasks over the 30-per-hour budget on long documents; owner-password-only PDFs unopenable; invoice decimal comma (19,99 → 1999); OCR-line edits dropped or removed from the search layer; Compress Light dropping attachments / catalog data; template text taller than a page (endless pages in release); editor saving existing-text edits into a file Vault Sync replaced; Android "Save as" over an existing file (corrupt tail, original deleted on failure), Web → PDF printing the WebView error page, restored activity re-importing the launch intent, Tesseract Errors fatal, 255-byte names, `0@authority` guard, scan JPEG write; startup waiting on the incoming file; vault deletions before uploads and a too-big document skipped; reward claims kept on 401 / 429; Find & Replace counting unwritten runs; CSV numbers; transparent images; GIF / BMP / WEBP watermark logos; TOC sort stability; stale Read Aloud / Compare / search results; rename to the same name; badge contrast; reduced-motion AnimatedSize. Worker (78/78): "vault full" drops the refused upload's chunks, Pro-on-device AI budget key, rejected entitlements re-checked daily, 60 guest tokens per network per hour. Decisions taken under the owner's full permission: S2 (no screen lock = the app lock lets the user in), W9 (60). Kotlin compiled with Gradle; **device checks pending** for "Save as" replace, Web → PDF offline, Recents restore after process death. Decisions taken under the owner's full permission: S2, W9, T7 (outputs of a password-protected document keep its password, except Protect / Unlock / certificate signing / PDF/A). Worktree notes: `test_assets` is a junction to the main checkout and `android/gradlew*` + wrapper jar were copied in (all git-ignored; remove the junction before deleting the worktree); `flutter pub get` rewrites `lib/l10n/generated` line endings (`git checkout -- lib/l10n/generated` before committing).
 Merged to master and pushed 2026-11-22 in two steps (25179aa, then the remaining fixes); final full suite 1,475 passed / 68 skipped / 0 failed; Worker 78/78. **Worker deploy by the owner** (the session's permission check blocked `npx wrangler deploy`): run it from `backend/worker` after `npm test`; the second step adds W6 / W8 / W10 to what the first deploy carried.
 **On "proceed":** deploy the Worker if not done; device pass on the S24 / Redmi (QA flavor) for the three Android fixes above; then T7 and the Medium items in the report's order; full suite before the next Play build.
@@ -503,6 +517,16 @@ workflow added (first run not yet checked in GitHub Actions). Audit report `docs
 licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
+00000000000000. **Round 24 (splice save + editing existing pictures; branch `claude/pdf-nova-android-editing-eb5078`,
+   worktree `.claude/worktrees/pdf-nova-android-editing-eb5078`) — DONE, merged to master and pushed 2026-11-22 (owner: "Merge and push").** Report
+   `docs/round24/REPORT.md`. Tests pass (analyze clean; splice 18/18; round 22 exact suite; 48 editor / engine files).
+   QA APK `dist/PDF-NOVA-1.0.0-qa-arm64-r24.apk` in the worktree (89.6 MB). Next: (1) hands-on check on a phone or a
+   non-starved emulator (QA flavor): Edit PDF → Edit Text → tap a picture → move / resize / Replace / delete → Save,
+   then delete a line and move another, and compare the saved file (the emulator could not run: the PC was at 100 % CPU,
+   Windows `CrossDeviceService` / Phone Link using most of it); (2) DONE: merged + pushed; (3) next
+   improvements in the report §6 (exact moves that keep a moved line's kerning; subset new fonts). The worktree holds
+   git-ignored copies: junction `test_assets` → the main checkout's, `config/firebase_qa.json`, `android/key.properties`,
+   `test/fixtures/test_signer*.p12` — remove the junction (and these files) before deleting the worktree.
 0000000000000. **Round 23 (production quality pass; branch `claude/pdf-nova-production-quality-07b85a`):** done + committed,
    not merged. Before merging: the owner reads `docs/round23/REPORT.md`; decisions there (§5: Firebase init after the
    first frame needs an auth-readiness gate; deferring the Mobile Ads init provider is an ads change → owner OK).
@@ -737,6 +761,10 @@ while `flutter test` runs; `--split-per-abi` fails (build each `--target-platfor
 - Status 2026-10-26: `flutter test` skips the 19 known quality goals (tag `goal`, `dart_test.yaml`; run them with
   `flutter test --run-skipped --tags goal`), so a red suite is a regression. CI (`.github/workflows/ci.yml`): analyze +
   migration test + Worker tests on every push.
+- Status (2026-11-22, round 24, branch only): `flutter analyze` no issues; `splice_save_fidelity_test` 18/18,
+  `exact_edit_fidelity_test` pass; the 48 other editor / PDFium-engine test files pass (341 in one batch, the 12 batch
+  failures — an intermediate build's widget-test hang cascade, 2 load timeouts, a missing git-ignored fixture — pass on
+  rerun, 55/55). QA APK built (arm64, obfuscated, 89.6 MB). No device run.
 - Status (2026-10-12, round 16): `flutter analyze` clean on the changed areas; OCR-edit, editor-preview and inspector
   suites pass (`docs/round16/PROGRESS.md`). Full host suite last run 2026-10-11 (round 13): 1068 passed / 46 skipped / 18 failed — all 18
   are the strict scanner real-photo / synthetic-object goals in `scanner_planar_test` (progress_scan.md, not regressions).

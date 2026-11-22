@@ -84,6 +84,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   // Changed existing text drawn by PDFium as Save will write it (edit id → preview; round 12), rendered shortly after
   // an edit settles (Apply, end of a drag, undo / redo): the canvas otherwise approximates the PDF's font.
   final _textPreviews = <String, TextEditPreview>{};
+  final _pictures = <int, List<({int index, Rect view})>>{}; // round 24: each read page's own pictures
   final _previewsRendering = <String>{};
   Timer? _previewTimer;
 
@@ -96,6 +97,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     _previewTimer?.cancel();
     _previewTimer = Timer(const Duration(milliseconds: 150), () async {
       if (!mounted) return;
+      for (final e in _history.items.whereType<ImageObjectEdit>()) {
+        await _renderPicturePreview(e);
+      }
       for (final e in _history.items.whereType<TextObjectEdit>()) {
         // A recognised line on a scan is rendered deleted too (the paper grown back) and unchanged (its scanned letters,
         // ready to move live).
@@ -103,6 +107,47 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
         await _renderTextPreview(e);
       }
     });
+  }
+
+  Future<void> _renderPicturePreview(ImageObjectEdit e) async {
+    final path = _docPath, password = _password, key = '${e.id}|${e.previewKey}';
+    if (!textPreviewsEnabled || path == null || !mounted || _textPreviews[e.id]?.key == e.previewKey || !_previewsRendering.add(key)) return;
+    try {
+      final p = await renderPicturePreview(path, e, password: password);
+      if (p != null && mounted && path == _docPath) setState(() => _textPreviews[e.id] = p);
+    } catch (_) {
+      // the outline stays; Save does not depend on the preview
+    } finally {
+      _previewsRendering.remove(key);
+    }
+  }
+
+  Future<void> _loadPictures(String path, String? password, int page) async {
+    try {
+      final pics = await readPictures(path, page, password: password);
+      if (mounted && path == _docPath) setState(() => _pictures[page] = pics);
+    } catch (_) {
+      // no picture editing on this page; text editing does not depend on it
+    }
+  }
+
+  /// Round 24: a tap on a picture of the PDF selects it as an edit (move / resize with the handles, Replace, delete).
+  void _editPicture(({int index, Rect view}) pic) {
+    final had = _history.items.whereType<ImageObjectEdit>().where((e) => e.page == _page && e.index == pic.index).firstOrNull;
+    final edit = had?.copy(deleted: false) ?? ImageObjectEdit(page: _page, index: pic.index, original: pic.view);
+    setState(() {
+      had == null ? _history.add(edit) : _history.replace(edit);
+      _selected = edit.id;
+    });
+    _queueTextPreviews();
+  }
+
+  /// Round 24: the selected picture of the PDF gets the pixels of another picture, in the same place and size.
+  Future<void> _replacePicture(ImageObjectEdit sel) async {
+    final paths = await pickImagesToWork(context, ref);
+    if (paths.isEmpty || !mounted) return;
+    setState(() => _history.replace(sel.copy(replacement: paths.first)));
+    _queueTextPreviews();
   }
 
   Future<void> _renderTextPreview(TextObjectEdit e) async {
@@ -134,7 +179,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
 
   Future<void> _checkUnchanged(String path) async {
     final before = _openedAs;
-    if (before == null || !_history.items.any((e) => e is TextObjectEdit)) return;
+    if (before == null || !_history.items.any((e) => e is TextObjectEdit || e is ImageObjectEdit)) return;
     final now = await File(path).stat();
     if (now.type == FileSystemEntityType.notFound) throw const PdfNovaFailure(FailureKind.fileNotFound);
     if (now.size != before.size || now.modified != before.modified) {
@@ -189,6 +234,9 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       final restored = units.isEmpty ? await _restoredOcr(path, password, page) : null;
       if (!mounted) return;
       setState(() => _existing[page] = restored ?? [for (final o in units) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)]);
+      // Round 24: the page's pictures, in the background (text editing never waits for them). Off under widget tests,
+      // as the previews: a background PDFium read there holds up the test's own PDFium work.
+      if (textPreviewsEnabled) unawaited(_loadPictures(path, password, page));
     } catch (e) {
       _existing[page] = const []; // no retry loop; the info bar then offers "Add text"
       if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
@@ -683,7 +731,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
   /// A real change (owner, round 9 #6 / #34): an added object, or an existing text actually moved, retyped, restyled
   /// or deleted. Opening, selecting, switching tools, turning pages, zooming and an inspector closed unchanged leave
   /// it false; undoing back to the start makes it false again. Save and the leave guard follow it.
-  bool get _dirty => _history.items.any((i) => i is! TextObjectEdit || i.changed);
+  bool get _dirty => _history.items.any(editChanges);
 
   EditItem? get _selectedItem => _history.items.where((i) => i.id == _selected).firstOrNull;
 
@@ -1009,7 +1057,7 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       ] else ...[
         btn(Icons.tune_rounded, l.editStyle, _styleSheet),
         if (it is ImageItem) ...[btn(Icons.swap_horiz_rounded, l.editSwapImage, () => _swapImage(it)), btn(Icons.rotate_90_degrees_cw_outlined, l.organizeRotateRight, () => set(it.rotated()))],
-        btn(Icons.copy_rounded, l.organizeDuplicate, () => setState(() => _selected = _history.duplicate(it.id).id)),
+        if (it is ImageObjectEdit) btn(Icons.swap_horiz_rounded, l.editSwapImage, () => _replacePicture(it)) else btn(Icons.copy_rounded, l.organizeDuplicate, () => setState(() => _selected = _history.duplicate(it.id).id)),
       ],
       btn(Icons.more_horiz_rounded, l.viewerMore, () => _moreSheet(it)),
     ];
@@ -1185,6 +1233,8 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
                                     onRequestText: ({String? initial, bool note = false}) => _askText(initial: initial, note: note),
                                     existingText: _existing[_page] ?? const [],
                                     onTapExisting: _editExisting,
+                                    pictures: _pictures[_page] ?? const [],
+                                    onTapPicture: _editPicture,
                                     onDragExisting: _renderTextPreview,
                                     viewport: _viewport,
                                     focusId: focus?.id,

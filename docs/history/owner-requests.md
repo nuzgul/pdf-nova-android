@@ -14626,4 +14626,10 @@ CASE → ONLY AFTER IT PASSES, MOVE TO THE NEXT TEST", final report docs/FULL_DE
   before / after renders); B1 foundation + B2 Home / Files / viewer done, not merged.
 - 2026-11-20/21: premium-ui follow-ups — "finish everything" (S3 + B3-B6), "use emulator" (device checks on the emulator; phone not connected), "make it expensive" via the skill session (before / after screenshots; owner: "Yes, run it now", "Vault closed, go", "finish ur work", "Yes, merge", "Yes, push"), "do whatever u recommand" (press overshoot removed), "update handoff" → consolidated premium-UI summary in HANDOFF.md.
 - 2026-11-21: `/premium-ui and expensive-mode-reference` → expensive-mode B9 completed: every movement animation and app-started scroll (AI assistant, translate, onboarding, editor zoom included) is instant under "Remove animations"; fades kept.
+- 2026-11-21/22: round 24 — pasted "MASTER PROMPT — FABLE 5.2 EXTRA / PDF NOVA ANDROID — ULTIMATE PROFESSIONAL PDF EDITING
+  ENGINE" (native text, scanned text, images, golden rule "only the final character changes", exported file is the
+  measure; condensed in `docs/round24/OWNER_REQUEST.md`), then "procceed" after a usage-limit pause → splice save
+  (non-retype edits no longer regenerate the page, 3,809 → 0 px outside the edit) + editing pictures already in the
+  PDF; branch `claude/pdf-nova-android-editing-eb5078`, `docs/round24/REPORT.md`. "Merge and push" → merged
+  (with the second code review's master) and pushed 2026-11-22.
 - 2026-11-21/22: "/be-ambitious review the app code and analyse its funcions and tell me what should be fix and optimise , plus i want this app bug free" → second code review (nine audits by failure class + stricter analyzer), report and backlog `docs/audit_2026-11-21/REPORT.md`; paused once at the usage limit, then "Proceed"; mid-run: "dont wait for my decision , u do whatever u recommand , u have full permission" → open decisions taken (S2, W9), Worker fixes, merge + push + Worker deploy.

@@ -283,7 +283,7 @@ Future<Fidelity> editAndMeasure(
   f.saveMs = sw.elapsedMilliseconds;
   f.edited = saved.pdf;
   final outcome = saved.report.exact[edit.id];
-  f.how = outcome?.mode?.name ?? 'regenerated';
+  f.how = outcome?.mode?.name ?? (saved.report.spliced.contains(page) ? 'spliced' : 'regenerated');
   f.why = saved.report.declined[edit.id];
   f.growth = outcome?.growth ?? 0;
   f.signed = saved.report.signed;
@@ -310,8 +310,10 @@ Future<Fidelity> editAndMeasure(
   final lineAfter = u.viewRect.inflate(f.growth.abs() + 2);
   final now = _boxesOf(after, replace, lineAfter, a, math.max(a + 1, replace.length - (find.length - b)));
   allowedView.addAll([...was, ...now]);
-  if (allowLine || f.how == 'regenerated') {
-    allowedView.add(lineAfter);
+  if (allowLine || f.how == 'regenerated' || f.how == 'spliced') {
+    // The line is set again (in a substitute face when its own lacks a glyph): it may grow by what was added.
+    final extra = math.max(0, replace.length - find.length) * u.style.size;
+    allowedView.add(Rect.fromLTRB(lineAfter.left - extra, lineAfter.top, lineAfter.right + extra, lineAfter.bottom));
   } else if (f.how == 'flowed') {
     final changeLeft = [...was, ...now].map((r) => r.left).fold(u.viewRect.right, math.min), changeRight = [...was, ...now].map((r) => r.right).fold(u.viewRect.left, math.max);
     allowedView.add(switch (u.style.align) {
@@ -341,6 +343,58 @@ Future<Fidelity> editAndMeasure(
     if (i == page) continue;
     f.otherPagesChecked++;
     final o = await render(pdf, page: i, dpi: 96, password: password), e = await render(f.edited, page: i, dpi: 96, password: password);
+    if (!_same(o.bgra, e.bgra)) f.otherPagesDiffer++;
+  }
+  File('${out.path}/result.json').writeAsStringSync(jsonEncode(f.toJson()));
+  fidelityLog.add(f);
+  return f;
+}
+
+/// Round 24: saves [items] (any editor edits) on [page] through the editor's Save and measures the exported page: a
+/// change is allowed only inside [allowed] (view rects, points); every other page must render as before. [present]:
+/// words the page must read afterwards; [gone]: words it must no longer read. [Fidelity.how]: "spliced" when the page
+/// kept its own content stream (edited objects taken out, new ones appended), "regenerated" when PDFium wrote it again.
+Future<Fidelity> itemsAndMeasure(String name, Uint8List pdf, List<EditItem> items, {int page = 0, required List<Rect> allowed, List<String> present = const [], List<String> gone = const [], List<int> dpis = const [144, 300]}) async {
+  final f = Fidelity(name)..sizeBefore = pdf.length;
+  final src = save('$name.pdf', pdf);
+  final sw = Stopwatch()..start();
+  final saved = await applyEditsReport(src, items);
+  f.saveMs = sw.elapsedMilliseconds;
+  f.edited = saved.pdf;
+  f.how = saved.report.regenerated.contains(page) ? 'regenerated' : (saved.report.spliced.contains(page) ? 'spliced' : (saved.report.exact.isNotEmpty ? 'exact' : 'other'));
+  f.why = saved.report.spliceDeclined[page];
+  f.signed = saved.report.signed;
+  f.sizeAfter = f.edited.length;
+  f.editedPath = save('${name}_edited.pdf', f.edited);
+  if (f.edited.length >= pdf.length) {
+    f.sourceBytesChanged = 0;
+    for (var i = 0; i < pdf.length; i++) {
+      if (pdf[i] != f.edited[i]) f.sourceBytesChanged++;
+    }
+  }
+  final before = (await pageChars(pdf, page)).text, after = (await pageChars(f.edited, page)).text;
+  f.textAfter = after;
+  String flat(String s) => s.replaceAll(RegExp(r'\s+'), '');
+  f.textOk = present.every((w) => flat(after).contains(flat(w))) && gone.every((w) => flat(before).contains(flat(w)) && !flat(after).contains(flat(w)));
+  final out = Directory('${fidelityDir.path}/$name')..createSync(recursive: true);
+  for (final dpi in dpis) {
+    final o = await render(pdf, page: page, dpi: dpi.toDouble()), e = await render(f.edited, page: page, dpi: dpi.toDouble());
+    if (o.width != e.width || o.height != e.height) throw StateError('$name: page size changed');
+    final k = dpi / 72;
+    final px = [for (final r in allowed) Rect.fromLTRB((r.left * k).floorToDouble() - 2, (r.top * k).floorToDouble() - 2, (r.right * k).ceilToDouble() + 2, (r.bottom * k).ceilToDouble() + 2)];
+    final mark = dpi == dpis.first ? _toImage(e.bgra, e.width, e.height, faint: true) : null;
+    f.diffs[dpi] = pixelDiff(o.bgra, e.bgra, o.width, o.height, px, mark: mark);
+    if (mark != null) {
+      File('${out.path}/original.png').writeAsBytesSync(img.encodePng(_toImage(o.bgra, o.width, o.height)));
+      File('${out.path}/edited.png').writeAsBytesSync(img.encodePng(_toImage(e.bgra, e.width, e.height)));
+      File('${out.path}/diff.png').writeAsBytesSync(img.encodePng(mark));
+    }
+  }
+  final n = (await pageInfo(pdf)).length;
+  for (var i = 0; i < n && i < 60; i++) {
+    if (i == page) continue;
+    f.otherPagesChecked++;
+    final o = await render(pdf, page: i, dpi: 96), e = await render(f.edited, page: i, dpi: 96);
     if (!_same(o.bgra, e.bgra)) f.otherPagesDiffer++;
   }
   File('${out.path}/result.json').writeAsStringSync(jsonEncode(f.toJson()));

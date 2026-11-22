@@ -440,6 +440,46 @@ class NoteItem extends EditItem {
 /// Opaque cover. [grain] adds scan-like luminance noise and [feather] (points) a soft edge fading out *beyond* the
 /// box, so the box itself always stays fully covered; either one writes the mask as an image instead of a vector
 /// rectangle. [strip] marks masks snapped to text lines (Whiteout → Text strip).
+/// Round 24: a picture already in the PDF (an image object, [index] on its page as PDFium lists it): moved / resized to
+/// [box], [deleted], or its pixels replaced by the picture at [replacement] (same place and size). Saved by the splice:
+/// the picture's own Do is taken out of the page's content and the picture drawn again from the SAME image data —
+/// nothing is decoded or encoded again unless it is replaced; nothing else on the page is written again.
+class ImageObjectEdit extends EditItem {
+  ImageObjectEdit({super.id, required super.page, required this.index, required this.original, Rect? box, this.deleted = false, this.replacement}) : box = box ?? original;
+  final int index;
+  final Rect original, box;
+  final bool deleted;
+  final String? replacement;
+  bool get changed => deleted || replacement != null || box != original;
+
+  /// What its preview shows (the place is the canvas's business).
+  String get previewKey => 'picture|$index|${replacement ?? ''}';
+
+  @override
+  Rect get bounds => box;
+  @override
+  bool get canResize => true;
+  @override
+  bool get keepAspect => true;
+  ImageObjectEdit copy({Rect? box, bool? deleted, String? replacement}) =>
+      ImageObjectEdit(id: id, page: page, index: index, original: original, box: box ?? this.box, deleted: deleted ?? this.deleted, replacement: replacement ?? this.replacement);
+  @override
+  ImageObjectEdit moved(Offset d) => copy(box: box.shift(d));
+  @override
+  ImageObjectEdit resized(Rect r) => copy(box: r);
+
+  /// A picture of the document is not duplicated: the same edit.
+  @override
+  ImageObjectEdit cloned() => this;
+}
+
+/// Whether [i] changes the document: an added item always does; an edit of existing content once it changes it.
+bool editChanges(EditItem i) => switch (i) {
+  TextObjectEdit() => i.changed,
+  ImageObjectEdit() => i.changed,
+  _ => true,
+};
+
 class WhiteoutItem extends EditItem {
   WhiteoutItem({super.id, required super.page, required this.box, this.color = 0xFFFFFFFF, this.grain = false, this.feather = 0, this.strip = false});
   final Rect box;
@@ -1214,6 +1254,55 @@ class TextEditPreview {
   final Rect? target, upright;
 }
 
+/// Round 24: the pictures (image objects) of [page] of the PDF at [path]: object index and view rect.
+Future<List<({int index, Rect view})>> readPictures(String path, int page, {String? password}) => pdfiumRead(path, password: password, (e) => e.withPage(page, (p) => p.pictures()));
+
+/// One layer of a picture edit's preview, on a copy PDFium never saves: the page region [r] without picture [index]
+/// ([alone] false), or the picture alone over white ([alone] true). Null on a rotated page.
+({Uint8List bgra, int w, int h})? _pictureLayer(PdfiumEditor ed, int page, int index, Rect r, double scale, bool alone) => ed.withPage(page, (p) {
+  if (p.rotation != 0) return null;
+  if (alone) {
+    for (var i = p.objectCount - 1; i >= 0; i--) {
+      if (i != index) p.removeObject(i);
+    }
+  } else {
+    p.removeObject(index);
+  }
+  final px = p.renderView(r, scale);
+  p.dirty = false; // a preview: nothing is generated or saved
+  return px;
+});
+
+/// Round 24: the editor's view of an edit of a picture already in the PDF, drawn by PDFium — [TextEditPreview.image]:
+/// the page at the picture's original place without it; [TextEditPreview.letters]: the picture alone (its own pixels,
+/// or the replacement), which the canvas lays over [ImageObjectEdit.box]. Null on a rotated page.
+Future<TextEditPreview?> renderPicturePreview(String path, ImageObjectEdit e, {String? password, double scale = 3}) async {
+  final page = e.page, index = e.index, r = e.original;
+  final paper = await pdfiumRead(path, password: password, (ed) => _pictureLayer(ed, page, index, r, scale, false));
+  if (paper == null) return null;
+  final rep = e.replacement;
+  final pic = rep == null ? await pdfiumRead(path, password: password, (ed) => _pictureLayer(ed, page, index, r, scale, true)) : await decodeBgra(rep, 1200);
+  if (pic == null) return null;
+  if (rep != null) {
+    // Flutter takes raw pixels premultiplied; a decoded picture's alpha is straight.
+    final b = pic.bgra;
+    for (var i = 0; i < b.length; i += 4) {
+      final a = b[i + 3];
+      if (a == 255) continue;
+      for (var c = 0; c < 3; c++) {
+        b[i + c] = (b[i + c] * a + 127) ~/ 255;
+      }
+    }
+  }
+  Future<Image> image(({Uint8List bgra, int w, int h}) px) {
+    final done = Completer<Image>();
+    decodeImageFromPixels(px.bgra, px.w, px.h, PixelFormat.bgra8888, done.complete);
+    return done.future;
+  }
+
+  return TextEditPreview(e.previewKey, r, await image(paper), letters: await image(pic));
+}
+
 /// [multiplyMarkers]: marker strokes are written into the page with the Multiply blend mode (text beneath stays
 /// crisp) instead of as semi-transparent ink annotations.
 /// [inkAsContent]: pen and marker strokes become page content instead of ink annotations (Annotate → Flatten on save:
@@ -1230,10 +1319,17 @@ Future<Uint8List> applyEdits(String path, List<EditItem> items, {String? passwor
 /// pages PDFium wrote again for the other edits and for new content (its known losses on such a page: TJ kerning,
 /// clips, CMYK colours); [signed] — the source carries a digital signature, which the change invalidates.
 class EditReport {
-  const EditReport({this.exact = const {}, this.declined = const {}, this.regenerated = const {}, this.signed = false});
+  const EditReport({this.exact = const {}, this.declined = const {}, this.regenerated = const {}, this.spliced = const {}, this.spliceDeclined = const {}, this.signed = false});
   final Map<String, ExactOutcome> exact;
   final Map<String, String> declined;
   final Set<int> regenerated;
+
+  /// Round 24: pages whose other edits were written without regenerating the page — the edited objects' operators
+  /// taken out of the page's own content stream, the new / changed objects appended in a stream of their own.
+  final Set<int> spliced;
+
+  /// Why a page with other edits could not be spliced (it was regenerated instead), by page.
+  final Map<int, String> spliceDeclined;
   final bool signed;
 }
 
@@ -1363,9 +1459,122 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   // content) goes through PDFium on top of that result.
   final exact = await exactEdits(path, allItems.whereType<TextObjectEdit>().toList(), password: password);
   final done = exact.report.exact;
-  final items = [for (final i in allItems) if (!done.containsKey(i.id)) i];
+  final items = [for (final i in allItems) if (!done.containsKey(i.id) && (i is! ImageObjectEdit || i.changed)) i];
   final data = exact.pdf;
   if (data != null && ocrLayer.isEmpty && items.every((i) => i is TextObjectEdit && !i.changed)) return (pdf: data, report: exact.report);
+
+  // Round 24: the rest is spliced — PDFium draws only the new / changed objects, their originals' operators are taken
+  // out of the page's own content stream, nothing else on the page is written again (exact_splice.dart).
+  // Annotations (markup, notes, ink) never touch the page content: they are added afterwards.
+  bool annotation(EditItem i) => i is MarkupItem || i is NoteItem || (i is InkItem && !(inkAsContent || (i.highlighter && multiplyMarkers)));
+  final content = [for (final i in items) if (!annotation(i)) i];
+  final annots = [for (final i in items) if (annotation(i)) i];
+  var spliceDeclined = const <int, String>{};
+  if (password == null && exactEditsEnabled && spliceEnabled && (ocrLayer.isNotEmpty || content.any(editChanges))) {
+    final s = await _spliceSave(path, data, content, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent);
+    if (s.pdf != null) {
+      var out = s.pdf!;
+      if (annots.isNotEmpty) out = (await _pdfiumPass(path, data: out, items: annots, ocrLayer: const {}, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent)).pdf;
+      return (pdf: out, report: EditReport(exact: done, declined: exact.report.declined, spliced: s.pages, signed: exact.report.signed));
+    }
+    spliceDeclined = s.declined;
+  }
+
+  // The pages PDFium writes again: those with new content or an existing-text edit the exact engine did not take.
+  final regenerated = {
+    for (final i in content)
+      if (i is! TextObjectEdit) i.page else if (i.changed) i.page,
+    ...ocrLayer.keys,
+  };
+  final r = await _pdfiumPass(path, password: password, data: data, items: items, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent);
+  // A retyped line no face could write used to be dropped without a word while Save reported success: refuse instead
+  // (the editor's Apply is disabled for such text, so this is the backstop). Nothing is saved; the edits stay.
+  if (r.failed.isNotEmpty) {
+    throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${r.failed.length}');
+  }
+  return (pdf: r.pdf, report: EditReport(exact: done, declined: exact.report.declined, regenerated: regenerated, spliceDeclined: spliceDeclined, signed: exact.report.signed));
+}
+
+/// Off: edits other than plain retypes are written by regenerating their pages, as before round 24 (the tests measure
+/// that baseline with it).
+bool spliceEnabled = true;
+
+/// Round 24: [items] written by the PDFium engine in splice mode on [data] (else the file at [path]), then spliced into
+/// it ([exactSplice]) and checked through PDFium ([_spliceCheck]). [pdf] is null when that could not be done for every
+/// page ([declined] says why; -1: not page-specific) — the caller then regenerates the pages, as before round 24.
+Future<({Uint8List? pdf, Set<int> pages, Map<int, String> declined})> _spliceSave(
+  String path,
+  Uint8List? data,
+  List<EditItem> items, {
+  required Map<int, List<RecognizedLine>> ocrLayer,
+  required bool multiplyMarkers,
+  required bool inkAsContent,
+}) async {
+  ({Uint8List? pdf, Set<int> pages, Map<int, String> declined}) no(Map<int, String> why) => (pdf: null, pages: const {}, declined: why);
+  if ((data?.length ?? await File(path).length()) > exactEditMaxBytes) return no(const {-1: 'file too large'});
+  final pass = await _pdfiumPass(path, data: data, items: items, ocrLayer: ocrLayer, multiplyMarkers: multiplyMarkers, inkAsContent: inkAsContent, splice: true);
+  if (pass.failed.isNotEmpty) throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${pass.failed.length}');
+  final pages = pass.spliced.values.toList()..sort((a, b) => a.page - b.page);
+  if (pages.isEmpty) return no(const {-1: 'nothing to splice'});
+  final overlay = pass.pdf;
+  final SpliceResult r;
+  try {
+    r = await Isolate.run(() => exactSplice(data ?? File(path).readAsBytesSync(), overlay, pages));
+  } catch (e) {
+    return no(const {-1: 'engine error'});
+  }
+  if (!r.ok) return no(r.declined);
+  final bad = await _spliceCheck(path, data, overlay, r.pdf!, pages);
+  if (bad != null) return no({bad.$1: bad.$2});
+  return (pdf: r.pdf, pages: {for (final p in pages) p.page}, declined: const <int, String>{});
+}
+
+/// The proof of a splice: on every spliced page PDFium reads exactly the page's own objects, less the ones taken out,
+/// plus the overlay's (by kind and text). The first page that does not, and why; null when all do.
+Future<(int, String)?> _spliceCheck(String path, Uint8List? data, Uint8List overlay, Uint8List result, List<SplicePage> pages) async {
+  final idx = [for (final p in pages) p.page];
+  List<List<String>> read(PdfiumEditor e) => [for (final i in idx) e.withPage(i, (p) => p.spliceSignatures())];
+  final List<List<String>> base, over, out;
+  try {
+    base = await pdfiumRead(path, data: data, read);
+    over = await pdfiumRead('', data: overlay, read);
+    out = await pdfiumRead('', data: result, read);
+  } catch (e) {
+    return (idx.first, 'the spliced file does not open');
+  }
+  for (final (i, p) in pages.indexed) {
+    final count = <String, int>{};
+    void add(Iterable<String> sigs, int d) {
+      for (final s in sigs) {
+        if (s != 't:') count[s] = (count[s] ?? 0) + d;
+      }
+    }
+
+    add(base[i], 1);
+    add(p.remove.map((o) => o.sig), -1);
+    if (p.overlay) add(over[i], 1);
+    add(out[i], -1);
+    final off = count.entries.where((e) => e.value != 0).toList();
+    if (off.isNotEmpty) {
+      debugPrint('splice check, page ${p.page}: ${off.take(6).map((e) => '${e.key} ${e.value > 0 ? 'missing' : 'extra'} ${e.value.abs()}').join('; ')}');
+      return (p.page, 'the spliced page does not read back as expected');
+    }
+  }
+  return null;
+}
+
+/// The PDFium engine's pass over [items] (existing-text edits, recognised lines, new content) on [data] (else the file
+/// at [path]); [splice]: in splice mode ([PdfiumEditor.spliceMode]). [failed]: retypes no face could write.
+Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pdfiumPass(
+  String path, {
+  String? password,
+  Uint8List? data,
+  required List<EditItem> items,
+  required Map<int, List<RecognizedLine>> ocrLayer,
+  required bool multiplyMarkers,
+  required bool inkAsContent,
+  bool splice = false,
+}) async {
   // Decode images up front (off the UI isolate); PDFium work then runs synchronously.
   final images = <String, ({Uint8List bgra, int w, int h})>{};
   for (final i in items.whereType<ImageItem>()) {
@@ -1379,6 +1588,9 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
     }
     images[i.id] = im;
   }
+  for (final i in items.whereType<ImageObjectEdit>().where((i) => i.replacement != null && !i.deleted)) {
+    images[i.id] = await decodeBgra(i.replacement!, 2000);
+  }
   for (final i in items.whereType<WhiteoutItem>().where((i) => i.textured)) {
     images[i.id] = whiteoutBitmap(i);
   }
@@ -1390,23 +1602,26 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
   final objectEdits = [for (final e in items.whereType<TextObjectEdit>()) _objectEditOf(e)];
   final newItems = items.where((i) => i is! TextObjectEdit).toList();
   final pages = {...newItems.map((i) => i.page), ...objectEdits.map((e) => e.page), ...ocrLayer.keys};
-  // The pages PDFium writes again: those with new content or an existing-text edit the exact engine did not take.
-  final regenerated = {
-    ...newItems.map((i) => i.page),
-    for (final o in objectEdits)
-      if (o.text != null || o.delete || o.delta != Offset.zero || !o.ov.isEmpty || o.ocr != null) o.page,
-    ...ocrLayer.keys,
-  };
 
-  final (:pdf, result: unwritten) = await pdfiumEditResult(path, password: password, data: data, (e) {
+  final (:pdf, :result) = await pdfiumEditResult(path, password: password, data: data, (e) {
     final failed = <String>[];
     e
+      ..spliceMode = splice
       ..latinFontBytes = latin
       ..latinBoldFontBytes = latinBold
       ..arabicFontBytes = arabic
       ..arabicLayerFontBytes = arabicLayer;
     for (final pageIndex in pages) {
       e.withPage(pageIndex, (p) {
+        // -1. The page's own pictures (round 24): replaced / moved first, while the indices are the ones the editor read;
+        //     a deleted one is taken off last, found by its handle.
+        final pictures = [for (final i in newItems) if (i is ImageObjectEdit && i.page == pageIndex && i.changed) i];
+        final goneAt = [for (final i in pictures) if (i.deleted) p.objectAddress(i.index)];
+        for (final i in pictures.where((i) => !i.deleted)) {
+          final im = images[i.id];
+          if (im != null) p.replacePicture(i.index, im.bgra, im.w, im.h);
+          if (i.box != i.original) p.transformPicture(i.index, i.original, i.box);
+        }
         // 0. A page Edit Text read (its lines in [ocrLayer]): its old invisible layer goes; the editor's reading — the
         //    newest, e.g. after "Run OCR again" on a sideways scan whose layer an older build wrote across the lines —
         //    is written again below (round 18, phone: the old layer came back on reopening).
@@ -1418,6 +1633,9 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
         // 1. Existing objects: move, then replace, removals last.
         for (final (id, r) in _applyExistingEdits(p, objectEdits.where((o) => o.page == pageIndex && o.ocr == null).toList())) {
           if (!r.ok) failed.add(id);
+        }
+        for (final a in goneAt) {
+          p.removeObjectAt(a);
         }
         // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
@@ -1482,20 +1700,15 @@ Future<({Uint8List pdf, EditReport report})> applyEditsReport(String path, List<
               ); // pdfrx rects are relative to the page box
             case NoteItem():
               p.addShape(pd.FPDF_ANNOT_TEXT, p.rectFromView(item.bounds), item.color, 1, contents: item.text);
-            case TextObjectEdit():
+            case TextObjectEdit() || ImageObjectEdit():
               break; // handled above
           }
         }
       });
     }
-    return failed;
+    return (failed: failed, spliced: e.spliced);
   });
-  // A retyped line no face could write used to be dropped without a word while Save reported success: refuse instead
-  // (the editor's Apply is disabled for such text, so this is the backstop). Nothing is saved; the edits stay.
-  if (unwritten.isNotEmpty) {
-    throw PdfNovaFailure(FailureKind.processingFailed, detail: 'text edit could not be written: ${unwritten.length}');
-  }
-  return (pdf: pdf, report: EditReport(exact: done, declined: exact.report.declined, regenerated: regenerated, signed: exact.report.signed));
+  return (pdf: pdf, failed: result.failed, spliced: result.spliced);
 }
 
 /// Approximate advance width of [line] at [size] (preview and export use the same estimate for alignment).

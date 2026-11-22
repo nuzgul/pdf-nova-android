@@ -169,6 +169,8 @@ class PageEditCanvas extends StatefulWidget {
     this.onRequestText,
     this.existingText = const [],
     this.onTapExisting,
+    this.pictures = const [],
+    this.onTapPicture,
     this.viewport,
     this.focusId,
     this.panOffObject = false,
@@ -228,6 +230,10 @@ class PageEditCanvas extends StatefulWidget {
 
   final List<ExistingText> existingText;
   final void Function(ExistingText)? onTapExisting;
+
+  /// Round 24: the page's own pictures (Edit Text): a tap on one not yet edited calls [onTapPicture].
+  final List<({int index, Rect view})> pictures;
+  final void Function(({int index, Rect view}))? onTapPicture;
 
   /// The pinch-zoom / pan view of the page, when the host controls it (focus zoom, reset on page change).
   /// Without one the canvas keeps its own and takes the page's proportions.
@@ -416,6 +422,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
 
   EditItem? _hit(Offset p) {
     for (final i in _items.reversed) {
+      if (i is ImageObjectEdit && i.deleted) continue;
       if (itemContains(i, p, tolerance: 6 / _kv + 2)) return i;
     }
     return null;
@@ -488,6 +495,11 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
       widget.onTapExisting?.call(existing);
       return;
     }
+    final picture = widget.tool == CanvasTool.editText ? widget.pictures.where((x) => x.view.contains(p) && !_items.any((i) => i is ImageObjectEdit && i.index == x.index && !i.deleted)).lastOrNull : null;
+    if (picture != null) {
+      widget.onTapPicture?.call(picture);
+      return;
+    }
     if (widget.selectedId != null) {
       widget.onSelect(null); // first tap on empty page just deselects
       return;
@@ -554,7 +566,8 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
 
   /// The delete corner: the selected item (and the rest of a multi-selection) go in one undo step.
   void _delete(EditItem sel) {
-    _h.removeAll({sel.id, ...widget.group});
+    // A picture of the PDF is deleted by its edit (undo brings it back); added items are taken away.
+    sel is ImageObjectEdit ? _h.replace(sel.copy(deleted: true)) : _h.removeAll({sel.id, ...widget.group});
     widget.onSelect(null);
     widget.onChanged();
   }
@@ -1090,6 +1103,26 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
     return Text(text, softWrap: false, style: style);
   }
 
+  /// Round 24: an edited picture of the PDF, drawn by PDFium — the page without it at its original place, the picture
+  /// at its box (nothing over a deleted one); an outline until the preview is rendered.
+  Widget _pictureEdit(ImageObjectEdit i, double k, Rect Function(Rect) px) {
+    final pv = widget.textPreviews[i.id];
+    Widget at(Rect r, Widget child) => Positioned.fromRect(rect: px(r), child: child);
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Stack(
+          children: [
+            if (pv != null && pv.key == i.previewKey) ...[
+              at(i.original, RawImage(image: pv.image, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
+              if (!i.deleted && pv.letters != null) at(i.box, RawImage(image: pv.letters, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
+            ] else if (!i.deleted)
+              at(i.box, DecoratedBox(decoration: BoxDecoration(border: Border.all(color: context.pc.brand, width: 2)))),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _itemWidget(EditItem i, double k, Rect Function(Rect) px) {
     Widget rotated(Rect b, double deg, Widget child) {
       final r = px(b);
@@ -1139,6 +1172,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
         ),
       ),
       ImageItem() => rotated(i.box, i.rotation, PictureView(item: i, k: k)),
+      ImageObjectEdit() => _pictureEdit(i, k, px),
       _ => Positioned.fill(
         child: IgnorePointer(
           child: RepaintBoundary(child: CustomPaint(painter: _ItemPainter(i, k))),
@@ -1428,7 +1462,7 @@ class _ItemPainter extends CustomPainter {
         final c = Offset(i.at.dx * k, i.at.dy * k);
         canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: 22 * k, height: 22 * k), Radius.circular(4 * k)), Paint()..color = Color(i.color));
         canvas.drawRect(Rect.fromCenter(center: c, width: 12 * k, height: 2 * k), Paint()..color = Colors.white);
-      case TextItem() || ImageItem() || TextObjectEdit():
+      case TextItem() || ImageItem() || TextObjectEdit() || ImageObjectEdit():
         break;
     }
   }
