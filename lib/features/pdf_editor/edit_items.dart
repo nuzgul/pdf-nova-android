@@ -1610,7 +1610,10 @@ Future<({Uint8List pdf, List<String> failed, Map<int, SplicePage> spliced})> _pd
         }
         // 1b. Lines recognised by OCR on a scan: the scan's letters taken out / moved / replaced in its own style.
         for (final o in objectEdits.where((o) => o.page == pageIndex && o.ocr != null)) {
-          p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
+          final r = p.applyRecognized(o.ocr!, text: o.text, delta: o.delta, delete: o.delete, fit: o.fit, overrides: o.ov);
+          // A changed line that could not be written (no face has the typed characters) is refused like a native
+          // one, never dropped while Save reports success (audit 2026-11-21). A deletion writes no words.
+          if (identical(r, TextEdit.failed) && !o.delete && (o.text != null || o.delta != Offset.zero || !o.ov.isEmpty)) failed.add(o.id);
         }
         // 1c. The page's other recognised lines as its invisible OCR layer.
         for (final l in ocrLayer[pageIndex] ?? const <RecognizedLine>[]) {

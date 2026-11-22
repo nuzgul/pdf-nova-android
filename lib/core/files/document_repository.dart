@@ -321,6 +321,7 @@ class DocumentRepository {
   Future<Document> rename(Document doc, String newName) async {
     var name = sanitizeFileName(newName.trim());
     if (p.extension(name).toLowerCase() != p.extension(doc.path).toLowerCase()) name = '$name${p.extension(doc.path)}';
+    if (name == p.basename(doc.path)) return doc; // unchanged: its own name is not a collision
     final dest = await _uniquePath(name);
     try {
       await File(doc.path).rename(dest);
@@ -328,7 +329,14 @@ class DocumentRepository {
       await _dropPlaceholder(dest);
       rethrow;
     }
-    await (_db.update(_db.documents)..where((t) => t.id.equals(doc.id))).write(DocumentsCompanion(path: Value(dest), displayName: Value(p.basename(dest)), modifiedAt: Value(DateTime.now())));
+    try {
+      await (_db.update(_db.documents)..where((t) => t.id.equals(doc.id))).write(DocumentsCompanion(path: Value(dest), displayName: Value(p.basename(dest)), modifiedAt: Value(DateTime.now())));
+    } catch (_) {
+      // The row still names the old path (disk full, database error): the file goes back there, or the document showed
+      // as "file not found" with its bytes under the new name (audit 2026-11-21).
+      await File(dest).rename(doc.path);
+      rethrow;
+    }
     return (await byId(doc.id))!;
   }
 
@@ -349,6 +357,10 @@ class DocumentRepository {
     if (await f.exists()) await f.delete();
     await (_db.delete(_db.documents)..where((t) => t.id.equals(doc.id))).go();
   }
+
+  /// The page count the viewer read (a password-protected file is stored without one). Not a change of the document.
+  Future<void> setPageCount(String id, int pages) =>
+      _db.customUpdate('UPDATE documents SET page_count = ? WHERE id = ?', variables: [Variable.withInt(pages), Variable.withString(id)], updates: {_db.documents});
 
   /// Re-reads size/pages after an in-place change (e.g. unlock).
   Future<void> refreshFileInfo(String id) async {

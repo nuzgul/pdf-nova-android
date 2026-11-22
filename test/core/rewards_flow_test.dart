@@ -33,6 +33,7 @@ class _Server {
   int intentStatus = 200;
   int claimCalls = 0;
   int dropClaims = 0; // the next claims are answered by the server, then the connection drops (answer lost)
+  int claimStatus = 200; // an error status for every claim (rate limit, auth) while not 200
   Future<void> Function()? onClaim; // runs before each claim answer (checks "nothing granted yet")
 
   late final client = MockClient((r) async {
@@ -54,6 +55,7 @@ class _Server {
           dropClaims--;
           throw http.ClientException('connection reset');
         }
+        if (claimStatus != 200) return http.Response('{"error":"rate_limited"}', claimStatus);
         return http.Response(jsonEncode(answer), 200);
     }
     return http.Response('{}', 404);
@@ -218,6 +220,20 @@ void main() {
       expect((await credits.read()).credits, 0);
       final noBackend = RewardsApi(idToken: ({forceRefresh = false}) async => null, store: _Store(), client: server.client, base: '');
       expect((await flow(withApi: noBackend).run(RewardKind.documents)).status, RewardStatus.offline);
+    });
+
+    test('a 429 / 401 on the claim keeps the verified reward pending: the next try claims it, no new ad', () async {
+      // Audit 2026-11-21: any 4xx forgot the nonce; "Check again" then started a new ad and the reward was lost.
+      server
+        ..claims.add({'status': 'granted', 'kind': 'documents', 'credits': 3})
+        ..claimStatus = 429;
+      final f = flow();
+      expect((await f.run(RewardKind.documents)).status, RewardStatus.verifying);
+      expect((await credits.read()).credits, 0);
+      server.claimStatus = 200;
+      expect((await f.run(RewardKind.documents)).status, RewardStatus.granted, reason: 'the same ad, re-checked');
+      expect(ads.rewardedShows, 1, reason: 'no second ad');
+      expect((await credits.read()).credits, 3);
     });
 
     test('server rejected: nothing granted', () async {

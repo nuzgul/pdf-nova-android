@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:pdf_nova/core/pdf/header_footer.dart';
 import 'package:pdf_nova/core/pdf/letterhead_gen.dart';
 import 'package:pdf_nova/core/pdf/pdf_ops.dart';
@@ -49,6 +50,10 @@ void main() {
     final logoPath = save('wm_logo.pdf', logo);
     expect(await imageCounts(logoPath), [2, 2, 2], reason: 'photo + logo on every page');
     expect(await inkShare(logo, Rect.fromCenter(center: const Offset(a4w / 2, a4h / 2), width: 40, height: 20), color: 0xBCCDF8, tol: 80), greaterThan(.5), reason: 'light blue logo at 25 %');
+    // Audit 2026-11-21: a GIF / BMP / WEBP logo (the picker offers them) previewed, then failed on Apply.
+    final gif = img.encodeGif(img.Image(width: 60, height: 30)..clear(img.ColorRgb8(37, 99, 235)));
+    final gifLogo = save('wm_gif.pdf', await applyDesign(File(report).readAsBytesSync(), fonts, DesignSpec(kind: DesignKind.watermark, image: gif, imageScale: .4)));
+    expect(await imageCounts(gifLogo), [2, 2, 2], reason: 'a GIF logo is drawn too');
     final ranged = await applyDesign(File(report).readAsBytesSync(), fonts, const DesignSpec(kind: DesignKind.watermark, text: 'COPY', pages: {1, 3}, underlay: true));
     final rt = await texts(ranged);
     expect([for (final p in rt) p.contains('COPY')], [true, false, true]);

@@ -47,7 +47,9 @@ object ScanImages {
         if (bmp !== src) src.recycle()
         val t2 = SystemClock.elapsedRealtime()
         try {
-            if (jpegOut != null) FileOutputStream(jpegOut).use { bmp.compress(Bitmap.CompressFormat.JPEG, quality, it) }
+            // compress() reports a full disk by returning false (the IOException is swallowed natively): a truncated
+            // work JPEG must not become the page's picture (audit 2026-11-21); the Dart side then decodes it itself.
+            if (jpegOut != null) FileOutputStream(jpegOut).use { check(bmp.compress(Bitmap.CompressFormat.JPEG, quality, it)) { "jpeg write failed" } }
             val t3 = SystemClock.elapsedRealtime()
             // ARGB_8888 pixels lie in memory as R, G, B, A bytes (opaque photos: alpha 255, nothing premultiplied).
             val rgba = ByteArray(bmp.byteCount)

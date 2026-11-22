@@ -58,10 +58,16 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
         }
         if (!_covered) setState(() => _covered = true);
       case AppLifecycleState.resumed:
-        final wall = _leftAt == null ? Duration.zero : DateTime.now().difference(_leftAt!);
-        final away = wall > _away.elapsed ? wall : _away.elapsed; // the stopwatch stops in deep sleep, the wall clock doesn't
+        // Only a real trip away counts (hidden / paused started both clocks). A mere inactive → resumed (notification
+        // shade, permission dialog, the system prompt closing) must not read the previous trip's time and lock again.
+        final left = _leftAt != null;
+        final wall = left ? DateTime.now().difference(_leftAt!) : Duration.zero;
+        final ticked = left ? _away.elapsed : Duration.zero;
+        final away = wall > ticked ? wall : ticked; // the stopwatch stops in deep sleep, the wall clock doesn't
         _leftAt = null;
-        _away.stop();
+        _away
+          ..stop()
+          ..reset();
         final relock = wall.isNegative || away >= widget.grace;
         setState(() {
           _covered = false;
@@ -78,7 +84,14 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   Future<void> _unlock() async {
     if (_asking || !mounted) return;
     _asking = true;
-    final ok = await ref.read(appLockAuthProvider).authenticate(context.l10n.appLockReason);
+    final auth = ref.read(appLockAuthProvider), reason = context.l10n.appLockReason;
+    // The phone's screen lock was removed after the app lock was turned on: the check can never pass, and every
+    // document was out of reach with no explanation (audit 2026-11-21). Settings already shows the lock as off then,
+    // and anyone could add a screen lock and pass, so letting the user in gives nothing away. Only on a clear answer:
+    // when the platform can't say, the check is asked as before.
+    final support = await auth.support().then<LockSupport?>((s) => s, onError: (Object _) => null);
+    final noScreenLock = support == LockSupport.unavailable || support == LockSupport.notEnrolled;
+    final ok = noScreenLock || await auth.authenticate(reason);
     _asking = false;
     if (ok && mounted) setState(() => _locked = false);
   }

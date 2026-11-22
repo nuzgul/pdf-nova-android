@@ -70,7 +70,10 @@ const RECHECK_MS = 24 * 3600_000;
 // ponytail: polled re-check on read; Real-time developer notifications (Pub/Sub) + Voided Purchases API if refunds must end Pro within the day.
 export async function freshEntitlement(db: D1Database, env: AccountEnv, uid: string, now = Date.now()): Promise<EntRow | null> {
   const row = await db.prepare('SELECT product_id, purchase_token, status, expires_at, checked_at FROM account_entitlements WHERE uid = ?').bind(uid).first<EntRow>();
-  if (!row || row.status === 'rejected' || !env.PLAY_SERVICE_ACCOUNT_JSON || !env.PLAY_PACKAGE_NAME) return row;
+  if (!row || !env.PLAY_SERVICE_ACCOUNT_JSON || !env.PLAY_PACKAGE_NAME) return row;
+  // Rejected is asked again once a day too: a subscription back from account hold (payment fixed) keeps its purchase
+  // token, and was never checked again (audit 2026-11-21).
+  if (row.status === 'rejected' && now - row.checked_at < RECHECK_MS) return row;
   if (now - row.checked_at < RECHECK_MS && (row.expires_at == null || row.expires_at > now)) return row;
   const check = await verifyPlayPurchase(env.PLAY_SERVICE_ACCOUNT_JSON, env.PLAY_PACKAGE_NAME, row.product_id, row.purchase_token);
   if (check.status === 'error') return row;

@@ -174,6 +174,33 @@ void main() {
     }
   });
 
+  test('a document too big for the vault: deletions still go out and the other documents upload; "full" is reported', () async {
+    // Audit 2026-11-21: the push sent deletions last and stopped at the first 413, so deleting documents to make room
+    // never reached the server and nothing else synced again.
+    final server = _FakeVaultServer();
+    final tmp = await Directory.systemTemp.createTemp('vault_full');
+    final lib = MemoryLibrary(await Directory(p.join(tmp.path, 'a')).create());
+    final a = VaultSync(dir: Directory(p.join(tmp.path, 'sa')), library: lib, wrapper: XorWrapper(), baseUrl: 'https://vault.test', client: MockClient(server.handle));
+    try {
+      final old = await lib.put('Old.pdf', _bytes(3000, 1));
+      await a.create('A');
+      await a.sync();
+      expect(server.items.length, 1);
+      await lib.put('Huge.pdf', _bytes(9000, 2)); // listed first: refused by the server
+      await lib.put('Small.pdf', _bytes(1000, 3));
+      await lib.delete(old.id);
+      server.maxChunk = 5000;
+      await a.sync();
+      expect(a.status.value.phase, VaultPhase.error);
+      expect((a.status.value.error as VaultHttpError).full, isTrue, reason: 'the user is told the vault is full');
+      expect(server.items.values.where((i) => i.deleted), hasLength(1), reason: 'the deletion reached the server');
+      expect(server.items.values.where((i) => !i.deleted), hasLength(1), reason: 'Small.pdf uploaded despite Huge.pdf');
+    } finally {
+      a.dispose();
+      await tmp.delete(recursive: true);
+    }
+  });
+
   // End-to-end test against a real Vault API. Vault Sync needs the PDF NOVA account, so the server must accept the
   // account tokens: run the Worker locally with the Firebase Auth emulator (docs/VAULT_SYNC.md → "Verify"):
   //   PDFNOVA_VAULT_E2E=http://127.0.0.1:8787 PDFNOVA_AUTH_EMULATOR=127.0.0.1:9099 flutter test test/core/vault_sync_test.dart
@@ -305,6 +332,7 @@ class _FakeVaultServer {
   final items = <String, _FakeItem>{};
   final uploads = <String, Map<int, Uint8List>>{};
   final chunkGets = <String, int>{};
+  var maxChunk = 1 << 30; // a sealed chunk over this is refused with 413 ("vault full")
   var _seq = 0, _devices = 0;
 
   Future<http.Response> handle(http.Request req) async {
@@ -323,6 +351,7 @@ class _FakeVaultServer {
     }
     final id = seg[1];
     if (req.method == 'PUT') {
+      if (req.bodyBytes.length > maxChunk) return http.Response('{"error":"vault full"}', 413);
       (uploads[seg[3]] ??= {})[int.parse(seg[5])] = req.bodyBytes;
       return ok({});
     }

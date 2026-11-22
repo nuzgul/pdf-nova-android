@@ -27,7 +27,7 @@ Future<({Uint8List pdf, String? title})> webPageToPdf(Uri url, {bool letter = fa
     final title = (r?['title'] as String?)?.trim();
     return (pdf: pdf, title: title == null || title.isEmpty || title == url.toString() ? null : title);
   } on PlatformException catch (e) {
-    throw PdfNovaFailure(e.code == 'timeout' ? FailureKind.networkUnavailable : FailureKind.conversionFailed, detail: e.code);
+    throw PdfNovaFailure(e.code == 'timeout' || e.code == 'network' ? FailureKind.networkUnavailable : FailureKind.conversionFailed, detail: e.code);
   }
 }
 

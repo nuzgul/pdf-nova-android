@@ -3,6 +3,7 @@ package com.pdfnova.app
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.StatFs
@@ -10,6 +11,10 @@ import android.print.PdfConvert
 import android.print.PrintAttributes
 import android.provider.OpenableColumns
 import android.view.ViewGroup
+import android.net.http.SslError
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -38,6 +43,8 @@ class MainActivity : FlutterFragmentActivity() {
     // Incoming files are copied here, never on the UI thread (a slow or endless provider stream would freeze the app);
     // single thread, so consumeInitialFile runs after the start-up copy.
     private val importExecutor = Executors.newSingleThreadExecutor()
+    private val saveExecutor = Executors.newSingleThreadExecutor() // "Save as" never waits behind an OCR job
+    private var restored = false // recreated by Android (process death, config change): the launch intent was handled
     @Volatile private var pendingPath: String? = null
     private var pendingTool: String? = null // quick-actions notification tap that started the app (QuickActions.kt)
     private var pendingPick: MethodChannel.Result? = null
@@ -62,17 +69,31 @@ class MainActivity : FlutterFragmentActivity() {
         pendingSave = null
         val uri = r.data?.data
         if (r.resultCode != RESULT_OK || uri == null) return@registerForActivityResult result.success(null)
-        ocrExecutor.execute {
+        saveExecutor.execute {
+            // Replacing a file the user picked in the system dialog: the picker returns the EXISTING document. Its size
+            // is read first, so a failure deletes only a document this save created, never the user's file (audit
+            // 2026-11-21: a missing source deleted the original before a byte was written).
+            val existed = try {
+                contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c -> c.moveToFirst() && !c.isNull(0) && c.getLong(0) > 0 } ?: false
+            } catch (_: Exception) { true }
             try {
-                (contentResolver.openOutputStream(uri, "w") ?: throw java.io.IOException("no stream")).use { out ->
-                    src.inputStream().use { it.copyTo(out, 1 shl 16) }
+                src.inputStream().use { input ->
+                    // "wt" truncates; "w" may keep the old tail after a shorter copy (a corrupt PDF reported as saved).
+                    val out = (try { contentResolver.openOutputStream(uri, "wt") } catch (_: Exception) { null })
+                        ?: contentResolver.openOutputStream(uri, "w") ?: throw java.io.IOException("no stream")
+                    out.use { input.copyTo(it, 1 shl 16) }
                 }
                 runOnUiThread { result.success(uri.toString()) }
             } catch (e: Exception) {
-                try { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) } catch (_: Exception) {} // no half-written copy
+                if (!existed) try { android.provider.DocumentsContract.deleteDocument(contentResolver, uri) } catch (_: Exception) {} // no half-written copy
                 runOnUiThread { result.error("save", e.javaClass.simpleName, null) }
             }
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        restored = savedInstanceState != null
+        super.onCreate(savedInstanceState)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -300,8 +321,12 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         val startIntent = intent
-        importExecutor.execute { pendingPath = importFrom(startIntent) }
-        pendingTool = QuickActions.toolOf(intent)
+        // Android hands the same launch intent again when it recreates the activity (back from Recents after the
+        // process was killed, some configuration changes): that file was imported then, so it is not imported again
+        // (audit 2026-11-21: duplicates, a deleted document coming back, the viewer reopening over the user's work).
+        val replay = restored || (startIntent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (!replay) importExecutor.execute { pendingPath = importFrom(startIntent) }
+        pendingTool = if (replay) null else QuickActions.toolOf(intent)
 
         // On-device Tesseract OCR (hOCR with word boxes). Runs off the main thread; data never leaves the app.
         // Web page -> PDF with Android's own print pipeline. The phone loads the page itself.
@@ -319,8 +344,9 @@ class MainActivity : FlutterFragmentActivity() {
             val lang = call.argument<String>("language") ?: "eng"
             if (image == null || dataPath == null) return@setMethodCallHandler result.error("args", "missing", null)
             ocrExecutor.execute {
-                val api = TessBaseAPI()
+                var api: TessBaseAPI? = null
                 try {
+                    api = TessBaseAPI()
                     if (!api.init(dataPath, lang)) {
                         runOnUiThread { result.error("init", "tesseract init failed", null) }
                         return@execute
@@ -347,10 +373,10 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     full.recycle()
                     runOnUiThread { result.success(mapOf("hocr" to best.first, "scale" to best.second)) }
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     runOnUiThread { result.error("ocr", e.javaClass.simpleName, null) }
                 } finally {
-                    api.recycle()
+                    api?.recycle()
                 }
             }
         }
@@ -377,6 +403,21 @@ class MainActivity : FlutterFragmentActivity() {
         main.postDelayed({ finish { result.error("timeout", "page did not finish loading", null) } }, 45_000)
         web.webViewClient = object : WebViewClient() {
             private var printed = false
+
+            // Offline, unknown host, refused connection: the WebView shows its own error page and still calls
+            // onPageFinished, which printed that page as the user's PDF (audit 2026-11-21).
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) finish { result.error("network", "load failed", null) }
+            }
+
+            override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+                handler.cancel()
+                finish { result.error("network", "ssl", null) }
+            }
+
+            // Only web pages: an intent:, file: or other link out of the page is not followed.
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                request.url.scheme != "https" && request.url.scheme != "http"
             override fun onPageFinished(view: WebView, loadedUrl: String) {
                 if (printed || finished) return
                 printed = true
@@ -464,7 +505,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     @Suppress("DEPRECATION")
     private fun isOwnProvider(uri: Uri): Boolean =
-        packageManager.resolveContentProvider(uri.authority ?: return true, 0)?.packageName == packageName
+        // "0@authority" (user-qualified, e.g. a work-profile share): the provider is the part after '@'.
+        packageManager.resolveContentProvider((uri.authority ?: return true).substringAfterLast('@'), 0)?.packageName == packageName
 
     private fun displayName(uri: Uri): String {
         if (uri.scheme == "content") {
@@ -489,7 +531,16 @@ class MainActivity : FlutterFragmentActivity() {
         val base = raw.substringAfterLast('/').substringAfterLast('\\')
             .replace(Regex("[\\u0000-\\u001f<>:\"|?*]"), "_").trim().trimStart('.')
             .take(120).ifEmpty { "document" }
-        return if (base.lowercase().endsWith(".$ext")) base else "$base.$ext"
+        var name = if (base.lowercase().endsWith(".$ext")) base else "$base.$ext"
+        // The file system's limit is 255 bytes: 120 CJK characters are 360. Cut before the extension, never inside a
+        // surrogate pair.
+        while (name.toByteArray().size > 255) {
+            val stem = name.removeSuffix(".$ext")
+            if (stem.length <= 1) break
+            val cut = if (Character.isLowSurrogate(stem.last())) 2 else 1
+            name = stem.dropLast(cut) + ".$ext"
+        }
+        return name
     }
 
     /** [src] scaled by [k] < 1 in halving steps, so each bilinear pass averages its pixels (one big bilinear step

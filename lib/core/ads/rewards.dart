@@ -311,6 +311,9 @@ class RewardedFlow {
         return const RewardResult(RewardStatus.offline); // kept pending: checked again on the next try
       } on RewardsApiError catch (e) {
         adsLog('reward claim refused (${e.status})');
+        // 401 (token / App Check), 403, 429 (rate limit), an unreadable answer: the server still holds the verified
+        // reward, so the claim stays pending and is checked again; forgetting it lost the reward (audit 2026-11-21).
+        if (e.status != 400 && e.status != 404) return const RewardResult(RewardStatus.verifying);
         _pending.remove(kind);
         Analytics.log(AnalyticsEvent.rewardRejected);
         return const RewardResult(RewardStatus.rejected);

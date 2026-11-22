@@ -126,6 +126,50 @@ void main() {
     expect(text, contains(r'$6,048.00'));
   });
 
+  test('a block of text taller than a page flows on to the next pages (report body, letter body, CV entry)', () async {
+    // Audit 2026-11-21: one text block taller than a page could not be split: release builds added empty pages until
+    // memory ran out (the live preview re-rendered while typing), debug builds and the letter threw.
+    final en = lookupAppLocalizations(const Locale('en'));
+    final longLines = List.filled(140, 'A fairly long line of text written into the template body').join('\n');
+    for (final (c, values) in [
+      (TemplateCategory.report, {'body': 'Findings\n$longLines'}),
+      (TemplateCategory.letter, {'body': 'word ' * 9000}),
+      (TemplateCategory.cv, {'experience': 'Engineer at Nimbus\n$longLines'}),
+    ]) {
+      for (final s in [TemplateStyle.minimal, TemplateStyle.atelier]) {
+        final doc = await PdfDocument.openData(await renderTemplatePdf(DocTemplate(c, s), {...templateSamples[c]!, ...values}, templateLabels(en, const [])));
+        final pages = doc.pages.length;
+        final last = (await doc.pages.last.loadText())?.fullText ?? '';
+        await doc.dispose();
+        expect(pages, inInclusiveRange(2, 30), reason: '$c.$s: $pages pages');
+        expect(last.trim(), isNotEmpty, reason: '$c.$s: no empty pages at the end');
+      }
+    }
+  });
+
+  test('amounts typed with a decimal comma mean the same in the editor and in the PDF', () async {
+    // Audit 2026-11-21: the PDF dropped commas ("19,99" → 1999, tax "8,5" → 85 %) while the editor's totals were right.
+    expect(parseAmount('19,99'), 19.99);
+    expect(parseAmount('8,5'), 8.5);
+    expect(parseAmount('1.234,50'), 1234.5);
+    expect(parseAmount('1 234,50 €'), 1234.5);
+    expect(parseAmount('1,234.50'), 1234.5);
+    expect(parseAmount(r'$1,234'), 1234);
+    expect(parseAmount('1,234,567'), 1234567);
+    expect(parseAmount('19.99'), 19.99);
+    expect(parseAmount('0.125'), .125);
+    expect(parseAmount('-12,5'), -12.5);
+    expect(parseAmount('4'), 4);
+    expect(parseAmount(''), isNull);
+    expect(parseAmount('n/a'), isNull);
+    final en = lookupAppLocalizations(const Locale('en'));
+    final values = {...templateSamples[TemplateCategory.invoice]!, 'items': 'Consulting | 2 | 19,99', 'taxRate': '8,5'};
+    final text = await _text(await renderTemplatePdf(const DocTemplate(TemplateCategory.invoice, TemplateStyle.classic), values, templateLabels(en, const [])));
+    expect(text, contains(r'$39.98'), reason: '2 × 19.99');
+    expect(text, contains(r'$3.40'), reason: '8.5 % tax');
+    expect(text, contains(r'$43.38'));
+  });
+
   test('Arabic: headings are translated in the PDF', () async {
     final ar = lookupAppLocalizations(const Locale('ar'));
     final values = {...templateSamples[TemplateCategory.letter]!, 'subject': 'طلب وظيفة'};

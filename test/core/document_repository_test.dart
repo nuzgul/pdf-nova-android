@@ -84,6 +84,11 @@ void main() {
     final renamed = await repo.rename(d, 'report copy');
     expect(renamed.displayName, 'report copy (2).txt', reason: 'name collision gets a suffix');
     expect(File(renamed.path).existsSync(), isTrue);
+
+    // Audit 2026-11-21: Save in the Rename sheet without a change renamed it to "… (3)".
+    final same = await repo.rename(renamed, 'report copy (2)');
+    expect(same.path, renamed.path, reason: 'its own name is not a collision');
+    expect(File(same.path).existsSync(), isTrue);
   });
 
   test('delete removes file and metadata (bookmarks cascade)', () async {

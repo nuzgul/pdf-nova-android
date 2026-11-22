@@ -3393,6 +3393,15 @@ class PdfiumEditor {
 
   int get pageCount => _lib.FPDF_GetPageCount(doc);
 
+  /// Document-level data a page-only rebuild ([assemblePdf]) loses: file attachments (e.g. a Factur-X invoice's XML),
+  /// named destinations (internal links), a structure tree (tagged PDF), page labels, a form (AcroForm / XFA).
+  bool get hasCatalogData =>
+      _lib.FPDFDoc_GetAttachmentCount(doc) > 0 ||
+      _lib.FPDF_CountNamedDests(doc) > 0 ||
+      _lib.FPDFCatalog_IsTagged(doc) != 0 ||
+      _lib.FPDF_GetFormType(doc) != 0 ||
+      _lib.FPDF_GetPageLabel(doc, 0, ffi.nullptr, 0) > 0;
+
   /// Digital signatures in the document (round 22: any saved change invalidates them; the editor says so).
   int get signatureCount => _lib.FPDF_GetSignatureCount(doc);
 

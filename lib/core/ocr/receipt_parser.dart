@@ -17,7 +17,15 @@ class ReceiptFields {
   String toCsv() => '${headers.join(',')}\n${values.map(csvEscape).join(',')}\n';
 }
 
-String csvEscape(String v) => RegExp(r'[",\n\r]').hasMatch(v) || v.startsWith(RegExp(r'[=+\-@]')) ? '"${(v.startsWith(RegExp(r'[=+\-@]')) ? "'" : '')}${v.replaceAll('"', '""')}"' : v;
+/// A CSV cell: quoted when needed; a value a spreadsheet would run as a formula (= + - @ first) gets a leading
+/// apostrophe, unless it is a plain number ("-1,234.00", "+33612345678"): those stay numbers (audit 2026-11-21:
+/// negative amounts became text and broke sums).
+String csvEscape(String v) {
+  final formula = v.startsWith(RegExp(r'[=+\-@]')) && !_plainNumber.hasMatch(v);
+  return RegExp(r'[",\n\r]').hasMatch(v) || formula ? '"${formula ? "'" : ''}${v.replaceAll('"', '""')}"' : v;
+}
+
+final _plainNumber = RegExp(r'^[+-]?\d+([.,]\d+)*$');
 
 final _amount = RegExp(r'(?<![\d.,])(\d{1,3}(?:[ ,. ]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2}))(?![\d])');
 final _date = RegExp(

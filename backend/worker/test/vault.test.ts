@@ -182,6 +182,17 @@ test('staged uploads count against the vault quota; the database size limit stop
   assert.deepEqual(left, ['upload0e5']);
 });
 
+test('an upload refused as "vault full" frees its staged chunks: a smaller document fits at once (audit 2026-11-21)', async () => {
+  const id = vaultId();
+  const dev = (await call('POST', '/v1/vault/create', { uid: 'quota2', body: { vault_id: id, auth: authKey(7) } })).body.token;
+  const small = { ...env, VAULT_MAX_BYTES: '10000' };
+  const put = (item: string, upload: string, idx: number, n: number) => call('PUT', `/v1/vault/items/${item}/uploads/${upload}/chunks/${idx}`, { uid: 'quota2', device: dev, bytes: rnd(n), env: small });
+  assert.equal((await put('item0031', 'upload3a1', 0, 4000)).status, 204);
+  assert.equal((await put('item0031', 'upload3a1', 1, 4000)).status, 204);
+  assert.equal((await put('item0031', 'upload3a1', 2, 4000)).status, 413, 'the big document does not fit');
+  assert.equal((await put('item0032', 'upload3b2', 0, 3000)).status, 204, 'its staged chunks no longer count');
+});
+
 test('an account\'s vaults share one byte cap; other accounts are unaffected (audit SEC2-2)', async () => {
   const mk = async (uid: string, seed: number) => {
     const id = vaultId();

@@ -348,6 +348,12 @@ async function budgetSubject(req: Request, env: RewardsEnv, secret: string): Pro
     } catch {
       // unreadable token (or JWKS unreachable): anonymous
     }
+  } else {
+    // Pro on this device sends its Play purchase, not an account token: that purchase is its own budget key (audit
+    // 2026-11-21: Pro users shared 30 requests an hour with every anonymous caller of their carrier NAT). Not checked
+    // here, but like a fresh guest token it gains nothing: the per-network cap still applies.
+    const pro = req.headers.get('x-pdfnova-pro-token');
+    if (pro && pro.length <= 4096) who = `pro:${await hmac(secret, `pro:${pro}`)}`;
   }
   return { net, who };
 }
@@ -420,7 +426,9 @@ export async function handleRewards(req: Request, env: RewardsEnv, url: URL): Pr
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   if (path === '/v1/rewards/guest') {
-    if (!(await allow(db, `guest:${await hmac(secret, `ip:${ipKey(req)}`)}`, 10))) return json({ error: 'rate_limited' }, 429);
+    // 60 an hour per network: a carrier NAT puts many phones behind one IPv4 (10 refused real installs, audit 2026-11-21);
+    // the AI and intent caps per network bound what extra tokens could get.
+    if (!(await allow(db, `guest:${await hmac(secret, `ip:${ipKey(req)}`)}`, 60))) return json({ error: 'rate_limited' }, 429);
     const body = b64url(enc.encode(JSON.stringify({ g: randomId(), iat: Math.floor(Date.now() / 1000) })));
     return json({ guestToken: `${body}.${await hmac(secret, body)}` });
   }

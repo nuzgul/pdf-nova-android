@@ -505,7 +505,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     _ => null,
   };
 
-  static double _num(String v) => double.tryParse(v.replaceAll(RegExp(r'[^0-9.,-]'), '').replaceAll(',', '.')) ?? 0;
+  static double _num(String v) => parseAmount(v) ?? 0;
 
   static IconData? _iconFor(String key) => switch (key) {
     'invoiceNo' => Icons.tag_rounded,
@@ -967,7 +967,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
           ),
           const SizedBox(height: 12),
           AnimatedSize(
-            duration: PMotion.of(context, PMotion.expand),
+            duration: PMotion.size(context, PMotion.expand),
             curve: PMotion.expandCurve,
             alignment: Alignment.topCenter,
             child: _showPreview

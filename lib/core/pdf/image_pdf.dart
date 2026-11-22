@@ -120,7 +120,13 @@ img.Image? decodeImageChecked(Uint8List bytes) {
         ? img.copyResize(im, width: maxLongEdgePx, interpolation: img.Interpolation.average)
         : img.copyResize(im, height: maxLongEdgePx, interpolation: img.Interpolation.average);
   }
-  return (jpeg: img.encodeJpg(im.numChannels == 4 ? im.convert(numChannels: 3) : im, quality: quality), width: im.width, height: im.height);
+  // Transparent areas on white paper: dropping the alpha channel kept the stored colour, black for most PNG logos and
+  // signatures (audit 2026-11-21).
+  if (im.hasAlpha) {
+    final flat = img.Image(width: im.width, height: im.height)..clear(img.ColorRgb8(255, 255, 255));
+    im = img.compositeImage(flat, im);
+  }
+  return (jpeg: img.encodeJpg(im, quality: quality), width: im.width, height: im.height);
 }
 
 /// Builds a PDF with one image per page. Runs page preparation in a background isolate.

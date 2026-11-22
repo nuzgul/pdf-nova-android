@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf_nova/app/app_lock_gate.dart';
 import 'package:pdf_nova/core/design_system/design_system.dart';
 import 'package:pdf_nova/core/providers.dart';
+import 'package:pdf_nova/core/security/app_lock.dart';
 import 'package:pdf_nova/core/services/platform_bridge.dart';
 import 'package:pdf_nova/core/settings/app_settings.dart';
 import 'package:pdf_nova/l10n/generated/app_localizations.dart';
@@ -33,6 +34,12 @@ Future<void> _pump(WidgetTester t, FakeLock lock, {bool enabled = true}) async {
 }
 
 void _lifecycle(WidgetTester t, AppLifecycleState s) => t.binding.handleAppLifecycleStateChanged(s);
+
+class _ThrowingLock extends FakeLock {
+  _ThrowingLock() : super(passes: false);
+  @override
+  Future<LockSupport> support() async => throw PlatformException(code: 'error');
+}
 
 void main() {
   testWidgets('on launch: nothing shows until the device check passes', (t) async {
@@ -78,6 +85,15 @@ void main() {
     await t.pump();
     expect(lock.prompts, 2, reason: 'away longer than the grace period: asked again');
     expect(find.text('My documents').hitTestable(), findsOneWidget, reason: 'the fake check passed');
+
+    // Audit 2026-11-21: the notification shade or a permission dialog (inactive → resumed, never hidden) read the
+    // previous trip's time away and locked again, every time.
+    _lifecycle(t, AppLifecycleState.inactive);
+    _lifecycle(t, AppLifecycleState.resumed);
+    await t.pump();
+    await t.pump();
+    expect(lock.prompts, 2, reason: 'not away at all: no new prompt');
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a cancelled prompt does not come straight back; the lock screen waits for Unlock', (t) async {
@@ -92,6 +108,22 @@ void main() {
     expect(lock.prompts, 1, reason: 'no prompt loop');
     expect(find.text('PDF NOVA is locked'), findsOneWidget);
     expect(find.text('My documents').hitTestable(), findsNothing);
+  });
+
+  testWidgets('lock on but the phone has no screen lock any more: the app opens instead of locking the user out', (t) async {
+    // Audit 2026-11-21: the check could never pass, every document was out of reach.
+    final lock = FakeLock(supports: LockSupport.notEnrolled, passes: false);
+    await _pump(t, lock);
+    expect(find.text('PDF NOVA is locked'), findsNothing);
+    expect(find.text('My documents').hitTestable(), findsOneWidget);
+    expect(lock.prompts, 0);
+  });
+
+  testWidgets('the platform cannot say what the device supports: the check is still asked (fails closed)', (t) async {
+    final lock = _ThrowingLock();
+    await _pump(t, lock);
+    expect(lock.prompts, 1);
+    expect(find.text('PDF NOVA is locked'), findsOneWidget);
   });
 
   testWidgets('switched off: never asks', (t) async {

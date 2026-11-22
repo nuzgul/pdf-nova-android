@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import '../../core/design_system/design_system.dart';
 import '../../core/errors/pdf_nova_failure.dart';
 import '../../core/files/document_repository.dart';
 import '../../core/pdf/pdf_ops.dart';
+import '../../core/pdf/pdfium_edit.dart' show PdfiumEditor, pdfiumRead;
 import '../../core/pdf/sf_ops.dart';
 import '../../core/providers.dart';
 import '../../core/settings/app_settings.dart';
@@ -59,7 +61,9 @@ Future<Uint8List> compressPdf(String path, CompressionLevel level, {String? pass
 Future<Uint8List> _lossless(String path, {String? password, required bool stripMetadata}) async {
   final bytes = await File(path).readAsBytes();
   var best = await recompressPdf(bytes, password: password, stripMetadata: stripMetadata);
-  if (password == null && (await readFormFields(bytes)).isEmpty) {
+  // The rebuild keeps only pages, outline and properties: never for a file whose catalog holds more (audit 2026-11-21:
+  // a Factur-X invoice lost its XML attachment and was smaller *because* of it, so the rebuild was chosen).
+  if (password == null && !await keepsCatalog(path, bytes)) {
     var rebuilt = await resavePdf(path);
     final toc = await readToc(bytes);
     if (toc.entries.isNotEmpty) rebuilt = await writeToc(rebuilt, toc.entries);
@@ -71,6 +75,27 @@ Future<Uint8List> _lossless(String path, {String? password, required bool stripM
     if (rebuilt.length < best.length) best = rebuilt;
   }
   return best;
+}
+
+/// Whether [path] holds document-level data a page-only rebuild would lose: what PDFium reports
+/// ([PdfiumEditor.hasCatalogData]), plus layers (/OCProperties: hidden layers would show) and PDF/A identification
+/// (its XMP is never compressed), found in the raw bytes.
+// ponytail: the raw markers miss a catalog stored in a compressed object stream; parse the catalog if that matters.
+Future<bool> keepsCatalog(String path, Uint8List bytes) async {
+  if (await pdfiumRead(path, (e) => e.hasCatalogData)) return true;
+  return Isolate.run(() => _hasAscii(bytes, '/OCProperties') || _hasAscii(bytes, 'pdfaid:part'));
+}
+
+bool _hasAscii(Uint8List b, String needle) {
+  final n = needle.codeUnits;
+  outer:
+  for (var i = b.indexOf(n[0]); i >= 0 && i <= b.length - n.length; i = b.indexOf(n[0], i + 1)) {
+    for (var k = 1; k < n.length; k++) {
+      if (b[i + k] != n[k]) continue outer;
+    }
+    return true;
+  }
+  return false;
 }
 
 /// Stitch "Compress PDF". No estimates are shown up front — only real sizes after the file is written.

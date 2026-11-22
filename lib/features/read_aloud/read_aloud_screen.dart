@@ -145,6 +145,10 @@ class _ReaderState extends ConsumerState<_Reader> {
       _page = page;
       _sentence = 0;
       _word.value = null;
+      // The previous page's sentences go now: "next sentence" during the load indexed them, then a shorter page
+      // threw a RangeError (grey screen) and the new page was never read (audit 2026-11-21).
+      _text = null;
+      _sentences = const [];
     });
     PdfPageText? text;
     try {
@@ -152,7 +156,7 @@ class _ReaderState extends ConsumerState<_Reader> {
     } catch (_) {
       text = null;
     }
-    if (!mounted) return;
+    if (!mounted || page != _page) return; // another page was asked for meanwhile
     setState(() {
       _text = text;
       _sentences = _fullText.trim().isEmpty ? const [] : splitSentences(_fullText);

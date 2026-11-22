@@ -200,11 +200,17 @@ export async function vault(req: Request, env: VaultEnv, url: URL): Promise<Resp
     // Everything the vault stores, staged uploads included: uploads that are never committed must count too.
     // ponytail: sums the vault's chunk rows per PUT (D1 rows read); keep a running total if vaults get large.
     const s = await db.prepare("SELECT COALESCE(SUM(LENGTH(data)), 0) AS bytes FROM chunks WHERE vault_id = ?").bind(v).all<{ bytes: number }>();
-    if ((s.results[0]?.bytes ?? 0) + data.length > maxBytes) return json(413, { error: "vault full" });
+    // An upload that can't finish: its staged chunks go now. They counted against the quota for a day, and every other
+    // upload was refused meanwhile, small ones included (audit 2026-11-21).
+    const full = async () => {
+      await db.prepare("DELETE FROM chunks WHERE vault_id = ? AND item_id = ? AND upload_id = ?").bind(v, m![1], m![2]).run();
+      return json(413, { error: "vault full" });
+    };
+    if ((s.results[0]?.bytes ?? 0) + data.length > maxBytes) return full();
     // All vaults of the owning account. ponytail: SUM-then-INSERT is not atomic; parallel chunk uploads can overshoot
     // by up to (parallel PUTs) x 2 MB. Exact accounting would need a counter row updated in the same batch.
     const a = await db.prepare("SELECT COALESCE(SUM(LENGTH(c.data)), 0) AS bytes FROM chunks c JOIN vaults o ON o.id = c.vault_id WHERE o.owner_uid = ?").bind(uid).first<{ bytes: number }>();
-    if ((a?.bytes ?? 0) + data.length > Number(env.ACCOUNT_VAULT_MAX_BYTES || 150_000_000)) return json(413, { error: "vault full" });
+    if ((a?.bytes ?? 0) + data.length > Number(env.ACCOUNT_VAULT_MAX_BYTES || 150_000_000)) return full();
     if ((s.meta?.size_after ?? 0) + data.length > Number(env.VAULT_DB_MAX_BYTES || 400_000_000)) {
       console.log("[pdf-nova] vault upload refused: database near its size limit");
       return json(413, { error: "storage full" });

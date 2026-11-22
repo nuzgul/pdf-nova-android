@@ -49,6 +49,12 @@ Total TTC 12,00 €
     expect(f.total, '7.50');
     expect(csvEscape('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
     expect(csvEscape('a,b'), '"a,b"');
+    // Audit 2026-11-21: plain numbers are not formulas; the apostrophe made them text in Excel.
+    expect(csvEscape('-12.50'), '-12.50');
+    expect(csvEscape('-1,234.00'), '"-1,234.00"');
+    expect(csvEscape('+33612345678'), '+33612345678');
+    expect(csvEscape('-2+3'), '"\'-2+3"', reason: 'not a plain number: still guarded');
+    expect(csvEscape('@SUM(A1)'), '"\'@SUM(A1)"');
     expect(ReceiptFields(vendor: 'A').toCsv(), 'vendor,date,total,tax,currency,invoice_number\nA,,,,,\n');
   });
 

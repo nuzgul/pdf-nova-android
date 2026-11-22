@@ -6,7 +6,7 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
-**Round 24 — splice save (2026-11-22; branch `claude/pdf-nova-android-editing-eb5078`, NOT merged; report
+**Round 24 — splice save (2026-11-22; merged to master and pushed 2026-11-22; report
 `docs/round24/REPORT.md`, request `OWNER_REQUEST.md`).** Owner's second "ultimate PDF editing engine" prompt. Diagnosis:
 every edit other than a plain retype (delete, move, restyle, Fit / Wrap, a glyph the font lacks, a change across word
 objects, new text / pictures / shapes / white-out, scan-line edits) made PDFium regenerate the whole page, losing
@@ -19,6 +19,10 @@ resized, replaced and deleted from Edit Text (`ImageObjectEdit`; image data kept
 exported file: every scenario (incl. real Word / Excel / PowerPoint exports) 0 px changed outside the edit at 144 and
 300 dpi. Limits: new text / substitute faces still embedded whole (~220 KB Inter); a moved line is redrawn by PDFium
 (its own kerning not kept). Tests / build: see "Builds and test status".
+
+**Second code review 2026-11-21/22 (owner: "/be-ambitious review the app code … I want this app bug free", then "u do whatever u recommand, u have full permission"; branch `claude/app-code-review-optimize-0016a0`; report + backlog with a status per finding `docs/audit_2026-11-21/REPORT.md`).** Nine read-only audits by failure class (Android native layer, Worker + client contract, changes since 2026-11-18, startup / persistence failure drills, reader screens, document tools A and B, PDF engine, editor state) plus a stricter analyzer pass (300 infos, no defect): 73 findings (10 High). Fixed: 39 of the 73 rows (all 10 High), each with a test that fails on the old code where a host test is possible — app lock relocking on every notification-shade pull and locking out a phone without a screen lock (platform errors now fail closed, vault code screen too); AI summary / tasks over the 30-per-hour budget on long documents; owner-password-only PDFs unopenable; invoice decimal comma (19,99 → 1999); OCR-line edits dropped or removed from the search layer; Compress Light dropping attachments / catalog data; template text taller than a page (endless pages in release); editor saving existing-text edits into a file Vault Sync replaced; Android "Save as" over an existing file (corrupt tail, original deleted on failure), Web → PDF printing the WebView error page, restored activity re-importing the launch intent, Tesseract Errors fatal, 255-byte names, `0@authority` guard, scan JPEG write; startup waiting on the incoming file; vault deletions before uploads and a too-big document skipped; reward claims kept on 401 / 429; Find & Replace counting unwritten runs; CSV numbers; transparent images; GIF / BMP / WEBP watermark logos; TOC sort stability; stale Read Aloud / Compare / search results; rename to the same name; badge contrast; reduced-motion AnimatedSize. Worker (78/78): "vault full" drops the refused upload's chunks, Pro-on-device AI budget key, rejected entitlements re-checked daily, 60 guest tokens per network per hour. Decisions taken under the owner's full permission: S2 (no screen lock = the app lock lets the user in), W9 (60). Kotlin compiled with Gradle; **device checks pending** for "Save as" replace, Web → PDF offline, Recents restore after process death. Still open (report "OPEN"): T7 (protected inputs written unprotected by Split / Merge / Organize …: recommended to re-protect with the same password), 13 Medium (E5, E6, P3 letterhead on rotated pages, P5, P6, T3 XMP metadata, T5 links on rotated pages, U6 Arabic + Latin stamps, U8 compare page alignment, R2 forms hand-off, S4 startup reconcile) and ~20 Low, plus 9 measurable optimisations. Worktree notes: `test_assets` is a junction to the main checkout and `android/gradlew*` + wrapper jar were copied in (all git-ignored; remove the junction before deleting the worktree); `flutter pub get` rewrites `lib/l10n/generated` line endings (`git checkout -- lib/l10n/generated` before committing).
+Merged to master and pushed 2026-11-22 (25179aa); full suite on the branch 1,465 passed / 68 skipped / 1 failed (a source-pinning test of the changed guard line, fixed and re-run 5/5); Worker 78/78 on master. **Worker NOT deployed**: the session's permission check blocked `npx wrangler deploy`; the owner runs it from `backend/worker` (`npm test` first).
+**On "proceed":** deploy the Worker if not done; device pass on the S24 / Redmi (QA flavor) for the three Android fixes above; then T7 and the Medium items in the report's order; full suite before the next Play build.
 
 **Premium UI sessions (2026-11-20/21; all merged to master and pushed, last commit 452ac66; details
 `docs/ui-premium/` — AUDIT.md, PLAN.md, PROGRESS.md, AUDIT-expensive-2026-11-20.md, renders and emulator evidence;
@@ -514,12 +518,12 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
 
 ## ▶ When the owner says "proceed" (any chat)
 00000000000000. **Round 24 (splice save + editing existing pictures; branch `claude/pdf-nova-android-editing-eb5078`,
-   worktree `.claude/worktrees/pdf-nova-android-editing-eb5078`) — DONE on the branch, NOT merged.** Report
+   worktree `.claude/worktrees/pdf-nova-android-editing-eb5078`) — DONE, merged to master and pushed 2026-11-22 (owner: "Merge and push").** Report
    `docs/round24/REPORT.md`. Tests pass (analyze clean; splice 18/18; round 22 exact suite; 48 editor / engine files).
    QA APK `dist/PDF-NOVA-1.0.0-qa-arm64-r24.apk` in the worktree (89.6 MB). Next: (1) hands-on check on a phone or a
    non-starved emulator (QA flavor): Edit PDF → Edit Text → tap a picture → move / resize / Replace / delete → Save,
    then delete a line and move another, and compare the saved file (the emulator could not run: the PC was at 100 % CPU,
-   Windows `CrossDeviceService` / Phone Link using most of it); (2) owner OK → merge to master + push; (3) next
+   Windows `CrossDeviceService` / Phone Link using most of it); (2) DONE: merged + pushed; (3) next
    improvements in the report §6 (exact moves that keep a moved line's kerning; subset new fonts). The worktree holds
    git-ignored copies: junction `test_assets` → the main checkout's, `config/firebase_qa.json`, `android/key.properties`,
    `test/fixtures/test_signer*.p12` — remove the junction (and these files) before deleting the worktree.

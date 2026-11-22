@@ -317,9 +317,9 @@ test('guest tokens: tampered / foreign / malformed -> 401; missing secret -> 503
   assert.equal((await call('/v1/rewards/guest', null, undefined, {}, { ...env, GUEST_TOKEN_SECRET: undefined })).status, 503);
 });
 
-test('rate limits: 10 guest tokens per hour per IP, 30 intents per hour per subject', async () => {
+test('rate limits: 60 guest tokens per hour per IP (carrier NAT), 30 intents per hour per subject', async () => {
   const h = { 'cf-connecting-ip': '192.0.2.77' };
-  for (let i = 0; i < 10; i++) assert.equal((await call('/v1/rewards/guest', null, undefined, { ...h })).status, 200);
+  for (let i = 0; i < 60; i++) assert.equal((await call('/v1/rewards/guest', null, undefined, { ...h })).status, 200);
   assert.equal((await call('/v1/rewards/guest', null, undefined, { ...h })).status, 429);
   assert.equal((await call('/v1/rewards/guest', null, undefined, { 'cf-connecting-ip': '192.0.2.78' })).status, 200, 'other IP unaffected');
   const g = { guest: await guest() };
@@ -407,6 +407,18 @@ test('AI caps cannot be dodged: fresh guest tokens share one network cap, an unr
   const perUser = { AI_HOURLY_PER_USER: '1', AI_HOURLY_GLOBAL: '100' };
   assert.equal((await ai(forged, '198.51.100.7', perUser)).status, 200);
   assert.equal((await ai(forged, '198.51.100.7', perUser)).status, 429, 'counted under its network, not uncapped');
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+});
+
+test('Pro on this device (Play purchase headers, no account token) has its own AI budget, not the anonymous IP one (audit 2026-11-21)', async () => {
+  const AI = { run: async () => ({ response: '{"summary":"ok"}' }) };
+  const caps = { AI_HOURLY_PER_USER: '1', AI_HOURLY_PER_IP: '10', AI_HOURLY_GLOBAL: '100' };
+  const ai = (headers: Record<string, string>) =>
+    worker.fetch(new Request(`${BASE}/v1/ai/summarize`, { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '192.0.2.77', ...headers }, body: JSON.stringify({ chunks: ['x'] }) }), { ...env, AI, ...caps } as never);
+  raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
+  assert.equal((await ai({})).status, 200, 'an anonymous caller on the NAT used the IP budget');
+  assert.equal((await ai({ 'x-pdfnova-pro-product': 'pdf_nova_pro_yearly', 'x-pdfnova-pro-token': 'play-token-1' })).status, 200, 'the Pro user is not refused');
+  assert.equal((await ai({ 'x-pdfnova-pro-product': 'pdf_nova_pro_yearly', 'x-pdfnova-pro-token': 'play-token-1' })).status, 429, 'its own budget still has a cap');
   raw.prepare("DELETE FROM rate_limits WHERE key LIKE 'ai:%'").run();
 });
 

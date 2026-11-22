@@ -78,6 +78,37 @@ void main() {
     expect(s.keyPoints.single.source!.page, 11, reason: 'the last partial point came from page 12');
   });
 
+  test('a very long document: summary and tasks stay within the hourly request budget (sampled evenly)', () async {
+    // 400 pages of ~100 characters at 100 characters per request: one request per page would be 400 (the backend
+    // allows 30 an hour, so the summary could never finish).
+    final pages = [for (var i = 0; i < 400; i++) 'Page ${i + 1} covers subject ${i + 1} with enough distinct words to matter for the summary of it.'];
+    final corpus = AiCorpus(['book.pdf'], [pages]);
+    final t = MockAiTransport(
+      (task, p) => task == 'tasks'
+          ? {'tasks': []}
+          : {
+              'documentType': 'report',
+              'overview': 'x',
+              'fields': [],
+              'keyPoints': [
+                {'text': 'Point', 'chunk': 0},
+              ],
+            },
+    );
+    final ai = CloudAiProvider(t, maxChars: 100);
+    await ai.summarize(corpus, locale: 'en');
+    expect(t.calls.length, lessThanOrEqualTo(CloudAiProvider.summaryParts + 4), reason: 'map parts + one merge');
+    final sent = [
+      for (final c in t.calls.where((c) => c.$2['partials'] == null))
+        for (final ch in c.$2['chunks'] as List) (ch as Map)['page'] as int,
+    ];
+    expect(sent.first, lessThan(40), reason: 'the beginning is read');
+    expect(sent.last, greaterThan(360), reason: 'and the end as much as the beginning');
+    t.calls.clear();
+    await ai.extractTasks(corpus, locale: 'en');
+    expect(t.calls.length, lessThanOrEqualTo(CloudAiProvider.summaryParts + 3));
+  });
+
   test('tasks: deduplicated across parts; source only when the chunk was sent', () async {
     final t = MockAiTransport(
       (task, p) => {
