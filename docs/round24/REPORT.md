@@ -84,8 +84,8 @@ ends inside BT; an operator split across content streams; anything the check doe
 ## 6. Limits to know
 
 - New text and substitute faces are embedded whole by PDFium (+~220 KB for Inter) — as before this round.
-- A moved or restyled line is re-drawn by PDFium in the overlay: its own TJ kerning is not kept (the rest of the page
-  is). Exact moves (rewriting the operator's position) would keep it.
+- A restyled line (bold, colour, size, another face) is re-drawn by PDFium in the overlay: its own TJ kerning is not
+  kept (the rest of the page is). A MOVED line is exact (section 9).
 - Scanned-page edits (OCR lines) go through the same splice; their quality work is rounds 13–21.
 
 ## 7. Build and device status
@@ -102,3 +102,15 @@ ends inside BT; an operator split across content streams; anything the check doe
 Implemented in the main session (Opus 5.5); one read-only Sonnet subagent mapped the save pipeline. No Fable run,
 no paid service, no new dependency (pure Dart + the app's PDFium). Scanned-text (engine B) work was not redone:
 rounds 13–21 already edit OCR lines in the scan's own pixels; those edits now also go through the splice.
+
+## 9. Exact moves (follow-up, 2026-11-22)
+
+A line that is only moved (words and style unchanged) is now written by the exact engine: each of its operators is
+drawn at the new place with its own bytes — a `Tm` shifted by the move (mapped through the CTM), the original
+`Tj` / `TJ` (a `'` / `"` keeps its line move and spacing), then the text line matrix set back and, when the next
+operator continues from its pen, a TJ adjustment that puts the pen where the original left it. Kerning, spacing, font,
+colour and clip state of the moved line stay exactly as they were. Checked through PDFium (the line reads the same and
+sits where it was dragged, within a point), else the splice / PDFium path takes it as before.
+Measured: a kerned TJ line moved 250 pt — exact, 0 px changed elsewhere, and **pixel-identical** to the original line
+at its new place (plain and Flate); the heading move and the retype + move on one page are exact too (~40 ms per save).
+`exactMoveCandidate` (edit_items.dart), `ExactEdit.move`, `ExactMode.moved`.
