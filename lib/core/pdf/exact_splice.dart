@@ -212,6 +212,7 @@ class _Graft {
   final _memo = <(int, int), bool>{};
 
   static const _device = {'DeviceGray', 'DeviceRGB', 'DeviceCMYK', 'Pattern', 'G', 'RGB', 'CMYK'};
+  static const _encoding = {'Length', 'Filter', 'DecodeParms', 'DL'};
 
   void run(Uint8List src) {
     final lx = _Lex(src);
@@ -323,7 +324,15 @@ class _Graft {
       case (final Map<String, Object?> x, final Map<String, Object?> y):
         return _sameDict(x, da, y, db, depth, const {});
       case (final PdfStream x, final PdfStream y):
-        return _sameDict(x.dict, da, y.dict, db, depth, const {'Length'}) && _bytesEqual(Uint8List.sublistView(da.b, x.start, x.end), Uint8List.sublistView(db.b, y.start, y.end));
+        // The same data, however it is encoded (PDFium compresses a stream the source left uncompressed).
+        if (!_sameDict(x.dict, da, y.dict, db, depth, _encoding)) return false;
+        final coded = _same(x.dict['Filter'], da, y.dict['Filter'], db, depth + 1) && _same(x.dict['DecodeParms'], da, y.dict['DecodeParms'], db, depth + 1);
+        if (coded && _bytesEqual(Uint8List.sublistView(da.b, x.start, x.end), Uint8List.sublistView(db.b, y.start, y.end))) return true;
+        try {
+          return _bytesEqual(da.decode(x), db.decode(y));
+        } catch (e) {
+          return false; // a filter this engine does not decode: only identical bytes count
+        }
       default:
         return a == b;
     }

@@ -1114,7 +1114,7 @@ class _PageEditCanvasState extends State<PageEditCanvas> with SingleTickerProvid
               at(i.original, RawImage(image: pv.image, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
               if (!i.deleted && pv.letters != null) at(i.box, RawImage(image: pv.letters, fit: BoxFit.fill, filterQuality: FilterQuality.medium)),
             ] else if (!i.deleted)
-              at(i.box, DecoratedBox(decoration: BoxDecoration(border: Border.all(color: PdfNovaColors.of(context).brand, width: 2)))),
+              at(i.box, DecoratedBox(decoration: BoxDecoration(border: Border.all(color: context.pc.brand, width: 2)))),
           ],
         ),
       ),

@@ -311,7 +311,9 @@ Future<Fidelity> editAndMeasure(
   final now = _boxesOf(after, replace, lineAfter, a, math.max(a + 1, replace.length - (find.length - b)));
   allowedView.addAll([...was, ...now]);
   if (allowLine || f.how == 'regenerated' || f.how == 'spliced') {
-    allowedView.add(lineAfter);
+    // The line is set again (in a substitute face when its own lacks a glyph): it may grow by what was added.
+    final extra = math.max(0, replace.length - find.length) * u.style.size;
+    allowedView.add(Rect.fromLTRB(lineAfter.left - extra, lineAfter.top, lineAfter.right + extra, lineAfter.bottom));
   } else if (f.how == 'flowed') {
     final changeLeft = [...was, ...now].map((r) => r.left).fold(u.viewRect.right, math.min), changeRight = [...was, ...now].map((r) => r.right).fold(u.viewRect.left, math.max);
     allowedView.add(switch (u.style.align) {
