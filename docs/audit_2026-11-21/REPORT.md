@@ -50,10 +50,10 @@ focus nodes): all released.
 | E5 | Editor (OCR) | "Run OCR again" keeps the old edits keyed by line order: they apply to different lines. | Drop that page's OCR edits (undoable) on re-read. | FIXED (no test) |
 | E6 | Editor | Adding / swapping / cropping a picture decodes it at full size to read its aspect ratio (≈ 800 MB for 200 MP; no header check). | `imageHeaderSize` + the pixel cap; `cacheWidth` in the crop sheet. | FIXED (also: header checked before the image package decoder in decodeBgra) |
 | P2 | Find & Replace | Replacing a whole run with nothing (remove "DRAFT"), or with text no font can write, counts as replaced: success, credit taken, file unchanged. | Count only written edits; an empty result removes the object. | FIXED |
-| P3 / T4 | Letterhead | Ignores /Rotate: on a page turned in Organize the band lands on a side edge (preview shows the top). | Place in view space (`viewToPage`). | OPEN |
+| P3 / T4 | Letterhead | Ignores /Rotate: on a page turned in Organize the band lands on a side edge (preview shows the top). | Place in view space (`viewToPage`). | FIXED |
 | P4 | Images → PDF | Transparent PNG (logo, signature) comes out on black: alpha dropped without compositing. | Composite on white when the image has alpha. | FIXED |
-| P5 | Remove EXIF | Pictures inside form XObjects are not scanned: "0 found", GPS data stays. | Visit forms; report what cannot be removed. | OPEN |
-| P6 | Page geometry | Origin from the raw CropBox, size from CropBox ∩ MediaBox: a CropBox larger than the MediaBox shifts every placement. PLAUSIBLE (PDFium behaviour not run). | Origin from the bounding box. | OPEN |
+| P5 | Remove EXIF | Pictures inside form XObjects are not scanned: "0 found", GPS data stays. | Visit forms; report what cannot be removed. | FIXED (nested pictures counted and reported; PDFium cannot rewrite them) |
+| P6 | Page geometry | Origin from the raw CropBox, size from CropBox ∩ MediaBox: a CropBox larger than the MediaBox shifts every placement. PLAUSIBLE (PDFium behaviour not run). | Origin from the bounding box. | FIXED (confirmed: 50 pt off before) |
 | T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | OPEN |
 | T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | OPEN |
 | T6 | Table of contents | `List.sort` is not stable above 32 rows: chapter / sub-chapter on one page can swap, bookmarks nest wrongly. | Sort with the original index as tie-break. | FIXED (no test) |
@@ -89,8 +89,8 @@ focus nodes): all released.
 | E7 | Font picker | Slow face loads apply out of order (older choice wins). | FIXED (no test) |
 | E8 | Editor | Preview caps the exact engine at 16 MB, Save at 48 MB: preview differs for 16–48 MB files. | FIXED |
 | P7 | Bookmarks | Outline entries with a URL action become "page 1" after the TOC tool / Compress Light. | OPEN |
-| P8 | Import | `checkPdfStreams` refuses a valid PDF whose attachment inflates past the cap. | OPEN |
-| P9 | Fonts | Unchecked reads / no cap in the embedded-font parser: a truncated or crafted font breaks the editor on that page. | OPEN |
+| P8 | Import | `checkPdfStreams` refuses a valid PDF whose attachment inflates past the cap. | FIXED (no test) |
+| P9 | Fonts | Unchecked reads / no cap in the embedded-font parser: a truncated or crafted font breaks the editor on that page. | FIXED |
 | T8 | Insert pages | From a password PDF: "Insert 0 pages", size match skipped, range unchecked. | OPEN |
 | T9 | Resize pages | Custom size ≤ 2 × margin: content scaled to nothing, success reported. | FIXED (no test) |
 | T10 | Find & Replace | A slow search for the previous term lands on the new term. | FIXED (no test) |

@@ -83,7 +83,11 @@ class SfntFacts {
     final cmap = t['cmap'], head = t['head'], loca = t['loca'], maxp = t['maxp'];
     if (cmap == null) return null;
     final cff = head == null || loca == null || maxp == null; // OpenType CFF: no glyf / loca, outlines not checked
+    // Every read inside the font (audit 2026-11-21: a truncated head / maxp / cmap threw, and the editor could neither
+    // read nor save that page); a cmap describing more than ~1M characters is a crafted one: unknown, not walked.
+    if (!cff && (head.$1 + 52 > b.length || maxp.$1 + 6 > b.length)) return null;
     final long = cff ? false : d.getUint16(head.$1 + 50) != 0, numGlyphs = cff ? 0 : d.getUint16(maxp.$1 + 4);
+    var budget = 1 << 20;
     bool drawn(int gid) {
       if (cff) return gid > 0;
       if (gid <= 0 || gid >= numGlyphs) return false;
@@ -108,6 +112,7 @@ class SfntFacts {
       if (!(plat == 0 || (plat == 3 && (enc == 1 || enc == 10))) || off + 4 > b.length) continue;
       final format = d.getUint16(off);
       if (format == 4) {
+        if (off + 14 > b.length) continue;
         final segs = d.getUint16(off + 6) ~/ 2;
         final ends = off + 14, starts = ends + segs * 2 + 2, deltas = starts + segs * 2, ranges = deltas + segs * 2;
         if (ranges + segs * 2 > b.length) continue;
@@ -115,6 +120,7 @@ class SfntFacts {
           final end = d.getUint16(ends + s * 2), start = d.getUint16(starts + s * 2), delta = d.getUint16(deltas + s * 2), ro = d.getUint16(ranges + s * 2);
           if (start == 0xFFFF) continue;
           for (var c = start; c <= end && c != 0xFFFF; c++) {
+            if (--budget < 0) return null;
             int gid;
             if (ro == 0) {
               gid = (c + delta) & 0xFFFF;
@@ -130,6 +136,7 @@ class SfntFacts {
         }
         found = true;
       } else if (format == 12) {
+        if (off + 16 > b.length) continue;
         final groups = d.getUint32(off + 12);
         for (var g = 0; g < groups; g++) {
           final a = off + 16 + g * 12;
@@ -137,6 +144,7 @@ class SfntFacts {
           final start = d.getUint32(a), end = d.getUint32(a + 4), gid0 = d.getUint32(a + 8);
           if (gid0 == 0) return null; // a character mapped to .notdef: synthetic
           for (var c = start; c <= end && c - start < 0x10000; c++) {
+            if (--budget < 0) return null;
             seen(c, gid0 + c - start);
             if (drawn(gid0 + c - start)) out.add(c);
           }

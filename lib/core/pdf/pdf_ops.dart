@@ -55,7 +55,8 @@ void checkPdfStreams(Uint8List bytes, {int limit = maxPdfStreamBytes}) {
     start++;
     final head = latin1.decode(bytes.sublist(i < 2048 ? 0 : i - 2048, i));
     final dict = head.substring(head.lastIndexOf(' obj') < 0 ? 0 : head.lastIndexOf(' obj'));
-    if (!dict.contains('/FlateDecode') || dict.contains('/Image')) continue;
+    // Attachments too (a large CSV or log attached to a valid PDF was refused as corrupt, audit 2026-11-21).
+    if (!dict.contains('/FlateDecode') || dict.contains('/Image') || dict.contains('/EmbeddedFile')) continue;
     var stop = start;
     while (stop < end && !(streamAt(stop) && bytes[stop - 3] == 0x65 && bytes[stop - 2] == 0x6e && bytes[stop - 1] == 0x64)) {
       stop++;

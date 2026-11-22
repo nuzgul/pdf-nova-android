@@ -183,6 +183,9 @@ void main() {
     final stripped = save('exif_stripped.pdf', await stripExifImages(withExif));
     expect(await countExifImages(stripped), 0);
     expect(await imageCounts(stripped), [1], reason: 'the photo itself stays');
+    // Audit 2026-11-21: a photo inside a form XObject (here: the EXIF PDF used as a letterhead) was not counted.
+    final nested = save('exif_nested.pdf', await addLetterhead(report, letterheadPdf: File(withExif).readAsBytesSync()));
+    expect(await countExifImages(nested), greaterThanOrEqualTo(1), reason: 'counted, so the result says it is still there');
   });
 
   test('certificate signature: CAdES / SHA-256, visible box on the last page, ByteRange covers the file, OpenSSL verifies', () async {
