@@ -72,7 +72,14 @@ class RepositoryVaultLibrary implements VaultLibrary {
     if (d == null) return;
     final part = File('${d.path}.vault');
     await content.copy(part.path);
-    await part.rename(d.path); // atomic replace
+    // Renamed or deleted during the copy (a big file): the content goes to the document's current path, or nowhere
+    // (audit 2026-11-21: a file with no row, and later the old content pushed over the other device's edit).
+    final now = await repo.byId(id);
+    if (now == null) {
+      await part.delete();
+      return;
+    }
+    await part.rename(now.path); // atomic replace
     try {
       await content.delete();
     } on FileSystemException {

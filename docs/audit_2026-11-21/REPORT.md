@@ -64,7 +64,7 @@ focus nodes): all released.
 | U7 | Tables → CSV | Negative numbers and "+33…" get an apostrophe (formula guard): text in Excel, sums break. | No apostrophe when the cell is a number. | FIXED |
 | U8 | Compare | Page i against page i: one inserted cover page marks every page changed. | Align pages first (LCS on page hashes). | FIXED |
 | R1 | Read aloud | While the next page loads the old sentences stay live: "next sentence" then a shorter page → RangeError (grey screen). | Clear text / sentences when loading; drop a stale load. | FIXED (no test) |
-| R2 | Forms | Leaving to "Form builder" or "Sign this document" ignores unsaved field values (lost / signed empty). | Ask first; sign the saved document. | OPEN |
+| R2 | Forms | Leaving to "Form builder" or "Sign this document" ignores unsaved field values (lost / signed empty). | Ask first; sign the saved document. | FIXED (asks first; no test) |
 | R3 | Viewer | Every open of a password-protected PDF rewrites its row (`modifiedAt`) and starts a Vault Sync run. | Write the page count only. | FIXED (no test) |
 | D1 | Reading view | Dark theme + light paper: the notes badge is white on a light accent (≈ 2.5:1; was 4.8:1). | Label colour from the fill. | FIXED (no test) |
 
@@ -74,7 +74,7 @@ focus nodes): all released.
 |---|---|---|---|
 | W5 | Rewards | Any 4xx on a claim forgets the pending nonce (401 / 429 are not final): reward lost, new ad asked. | FIXED |
 | W6 | Vault feed | Sequence number taken before the commit batch: with 3+ devices a reader can skip a commit. Worker. | OPEN |
-| W7 | Vault | Commit applied but its answer lost → the next pull makes a "(conflict …)" copy of the user's own edit. | OPEN |
+| W7 | Vault | Commit applied but its answer lost → the next pull makes a "(conflict …)" copy of the user's own edit. | FIXED |
 | W8 | AI Worker | Worst case 95–127 s against the app's 90 s timeout (strict retry + 429 wait + Workers AI). | OPEN |
 | W9 | Rewards | New guest tokens: 10 an hour per IPv4 (carrier NAT) → "Ad isn't available". | FIXED (decided: 60 an hour per network; deploy) |
 | W10 | Convert (off) | Budget charged before validation; no identity sent. Latent (engine is "none"). | OPEN |
@@ -84,8 +84,8 @@ focus nodes): all released.
 | N9 | Scanner | `Bitmap.compress` result ignored: a truncated work JPEG on a full disk. | FIXED (compiles) |
 | S6 | Quick actions | Cold start: the tool can be asked for before the navigator is mounted (round 23 first-frame change) → nothing opens. PLAUSIBLE. | FIXED |
 | S7 | Rename | Save without changing the name renames to "name (2).pdf". | FIXED |
-| S8 | First launch | "Open with" before onboarding: imported but never opened. | OPEN |
-| S9 | Vault | Rename / delete during a pull's content replace: rowless file, old content pushed over the other device's edit. | OPEN |
+| S8 | First launch | "Open with" before onboarding: imported but never opened. | FIXED (no test) |
+| S9 | Vault | Rename / delete during a pull's content replace: rowless file, old content pushed over the other device's edit. | FIXED (no test) |
 | E7 | Font picker | Slow face loads apply out of order (older choice wins). | FIXED (no test) |
 | E8 | Editor | Preview caps the exact engine at 16 MB, Save at 48 MB: preview differs for 16–48 MB files. | FIXED |
 | P7 | Bookmarks | Outline entries with a URL action become "page 1" after the TOC tool / Compress Light. | OPEN |
@@ -95,16 +95,16 @@ focus nodes): all released.
 | T9 | Resize pages | Custom size ≤ 2 × margin: content scaled to nothing, success reported. | FIXED (no test) |
 | T10 | Find & Replace | A slow search for the previous term lands on the new term. | FIXED (no test) |
 | U9 | All tools | Double tap on the action for a Free user can run the job twice (await before the phase switch). PLAUSIBLE. | FIXED (no test) |
-| R4 | Sheets | Swipe-down closes sheets that block Back (MP3 export mid-run, vault code, AI gate). | OPEN |
-| R5 | Read aloud | After an MP3 export the word highlight is dead (a second `FlutterTts` takes the handler). | OPEN |
-| R6 | Read aloud | Turns the wakelock off for the reading view underneath. | OPEN |
-| R7 | Viewer | "Lock orientation" is saved but not applied on the next open. | OPEN |
-| R8 | Sign | A placed vault signature deleted before Apply → generic failure. | OPEN |
-| R9 | Print | A password-protected PDF is sent encrypted to the print spooler. PLAUSIBLE. | OPEN |
-| R10 | Go to page | Arabic-Indic digits are filtered out. PLAUSIBLE. | OPEN |
+| R4 | Sheets | Swipe-down closes sheets that block Back (MP3 export mid-run, vault code, AI gate). | FIXED (MP3 sheet stops cleanly when swiped away; vault code sheet not swipeable first time; AI gate left as is) |
+| R5 | Read aloud | After an MP3 export the word highlight is dead (a second `FlutterTts` takes the handler). | FIXED (no test) |
+| R6 | Read aloud | Turns the wakelock off for the reading view underneath. | FIXED (no test) |
+| R7 | Viewer | "Lock orientation" is saved but not applied on the next open. | FIXED (no test) |
+| R8 | Sign | A placed vault signature deleted before Apply → generic failure. | FIXED (no test) |
+| R9 | Print | A password-protected PDF is sent encrypted to the print spooler. PLAUSIBLE. | FIXED (no test) |
+| R10 | Go to page | Arabic-Indic digits are filtered out. PLAUSIBLE. | FIXED (no test) |
 | D2 | Templates | `AnimatedSize` with a zero duration under reduced motion (debug assertion only). | FIXED (no test) |
 | D3 | Add image | Reduced motion: zoom applied during build (debug assertion only). PLAUSIBLE. | FIXED (no test) |
-| D4 | Search | The search-bar morph also flies from Home's hidden bar when Search opens from another tab. | OPEN |
+| D4 | Search | The search-bar morph also flies from Home's hidden bar when Search opens from another tab. | FIXED (no test) |
 
 ## Optimisations (measurable; none started)
 

@@ -280,13 +280,17 @@ class PdfNovaSearchHero extends StatelessWidget {
   static const tag = 'pdfnova-search-field';
 
   @override
-  Widget build(BuildContext context) => Hero(
+  // Home kept offstage under another tab still takes part in Hero flights: not then (audit 2026-11-21).
+  Widget build(BuildContext context) => HeroMode(
+    enabled: TickerMode.valuesOf(context).enabled,
+    child: Hero(
     tag: tag,
     flightShuttleBuilder: (_, _, direction, from, to) => Material(
       type: MaterialType.transparency,
       child: IgnorePointer(child: ((direction == HeroFlightDirection.push ? from : to).widget as Hero).child),
     ),
     child: child,
+  ),
   );
 }
 

@@ -15,7 +15,7 @@ import '../../core/database/database.dart';
 import '../../core/files/document_repository.dart' show DocumentRepository;
 import '../../core/design_system/design_system.dart';
 import '../../core/config/app_config.dart';
-import '../../core/pdf/pdf_ops.dart' show pageText;
+import '../../core/pdf/pdf_ops.dart' show pageText, resavePdf;
 import '../../core/pdf/pdf_tools.dart' show detectHeadings;
 import '../../core/analytics/analytics.dart';
 import '../../core/providers.dart';
@@ -113,6 +113,13 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     }
     setState(() => _passwordResolved = true);
     _applyReadingMode();
+    // The saved lock, applied on open too (it was only applied when the switch was flipped; audit 2026-11-21).
+    if (ref.read(settingsProvider).lockOrientation) _lockOrientation(true);
+  }
+
+  void _lockOrientation(bool on) {
+    final o = MediaQuery.orientationOf(context);
+    SystemChrome.setPreferredOrientations(on ? (o == Orientation.portrait ? [DeviceOrientation.portraitUp] : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]) : []);
   }
 
   void _applyReadingMode() {
@@ -201,7 +208,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           controller: ctrl,
           autofocus: true,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: [_asciiDigits],
           decoration: InputDecoration(hintText: '1 – $_pageCount'),
           onSubmitted: (s) => Navigator.pop(ctx, int.tryParse(s)),
         ),
@@ -331,11 +338,25 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     if (target is PdfDest) await _controller.goToDest(target);
   }
 
+  /// Digits only, Arabic-Indic (٠-٩) and Persian (۰-۹) ones turned into 0-9: an Arabic keypad typed nothing before.
+  static final _asciiDigits = TextInputFormatter.withFunction((_, n) {
+    final t = n.text.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
+      final c = m[0]!.codeUnitAt(0);
+      return '${c >= 0x6F0 ? c - 0x6F0 : c - 0x660}';
+    }).replaceAll(RegExp('[^0-9]'), '');
+    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+  });
+
   Future<void> _print() async {
     final d = _doc;
     if (d == null) return;
     try {
-      await Printing.layoutPdf(name: d.displayName, onLayout: (_) => File(d.path).readAsBytes());
+      final pw = _password;
+      await Printing.layoutPdf(
+        name: d.displayName,
+        // Android's print preview can't open a password-protected PDF: it gets an unprotected copy, in memory only.
+        onLayout: (_) => pw == null || pw.isEmpty ? File(d.path).readAsBytes() : resavePdf(d.path, password: pw, removeSecurity: true),
+      );
     } catch (e) {
       if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
     }
@@ -478,8 +499,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                 value: s.lockOrientation,
                 onChanged: (v) {
                   ctl.update((s) => s.copyWith(lockOrientation: v));
-                  final o = MediaQuery.orientationOf(context);
-                  SystemChrome.setPreferredOrientations(v ? (o == Orientation.portrait ? [DeviceOrientation.portraitUp] : [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]) : []);
+                  _lockOrientation(v);
                   Navigator.pop(ctx);
                 },
               ),

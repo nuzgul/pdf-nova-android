@@ -145,6 +145,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     var saved = !firstTime;
     await showPdfNovaSheet<void>(
       context,
+      dismissible: !firstTime, // the code must be kept before the sheet goes (audit 2026-11-21: a swipe skipped it)
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) {
           final l = ctx.l10n;

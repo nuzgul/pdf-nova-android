@@ -201,6 +201,10 @@ class _PdfNovaAppState extends ConsumerState<PdfNovaApp> with WidgetsBindingObse
       } on FileSystemException {
         // best effort; cache is purged later
       }
+      if (!ref.read(settingsProvider).onboardingDone) {
+        openAfterOnboarding = doc.id; // OnboardingScreen opens it when the user is through
+        return;
+      }
       ref.read(routerProvider).push('/viewer?doc=${doc.id}');
     } catch (e) {
       if (ctx != null && ctx.mounted) showPdfNovaSnack(ctx, failureMessage(ctx.l10n, e));
