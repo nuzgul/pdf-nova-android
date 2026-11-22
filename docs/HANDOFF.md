@@ -6,6 +6,20 @@ configuration and test/build status — no micro UI changes. History: `docs/HIST
 `docs/roundN/` (requests, specs, logs, reports), every owner request `docs/history/owner-requests.md`, engineering
 gotchas `docs/history/engineering-notes.md`, the full previous handoff `docs/history/handoff_until_2026-10-11.md`.
 
+**Round 24 — splice save (2026-11-22; branch `claude/pdf-nova-android-editing-eb5078`, NOT merged; report
+`docs/round24/REPORT.md`, request `OWNER_REQUEST.md`).** Owner's second "ultimate PDF editing engine" prompt. Diagnosis:
+every edit other than a plain retype (delete, move, restyle, Fit / Wrap, a glyph the font lacks, a change across word
+objects, new text / pictures / shapes / white-out, scan-line edits) made PDFium regenerate the whole page, losing
+kerning, Tc / Tw, clips and CMYK colours on every other line (3,809 px changed outside the edit @144 dpi on the test
+invoice); annotations regenerated the page too. Fix: PDFium runs in splice mode (draws only the new / changed objects),
+`lib/core/pdf/exact_splice.dart` takes the edited objects' operators out of the page's own content stream and appends
+the new drawing as an incremental update (resources reused when identical), PDFium checks the result, any doubt falls
+back to the old save (`spliceEnabled`). Annotations no longer regenerate. New: pictures already in the PDF can be moved,
+resized, replaced and deleted from Edit Text (`ImageObjectEdit`; image data kept as is when moved). Measured on the
+exported file: every scenario (incl. real Word / Excel / PowerPoint exports) 0 px changed outside the edit at 144 and
+300 dpi. Limits: new text / substitute faces still embedded whole (~220 KB Inter); a moved line is redrawn by PDFium
+(its own kerning not kept). Tests / build: see "Builds and test status".
+
 **Premium UI sessions (2026-11-20/21; all merged to master and pushed, last commit 452ac66; details
 `docs/ui-premium/` — AUDIT.md, PLAN.md, PROGRESS.md, AUDIT-expensive-2026-11-20.md, renders and emulator evidence;
 superseded entries `docs/history/handoff_premium_ui_2026-11-20.md`).** The global `premium-ui` skill applied to the app

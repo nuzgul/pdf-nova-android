@@ -121,6 +121,15 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
     }
   }
 
+  Future<void> _loadPictures(String path, String? password, int page) async {
+    try {
+      final pics = await readPictures(path, page, password: password);
+      if (mounted && path == _docPath) setState(() => _pictures[page] = pics);
+    } catch (_) {
+      // no picture editing on this page; text editing does not depend on it
+    }
+  }
+
   /// Round 24: a tap on a picture of the PDF selects it as an edit (move / resize with the handles, Replace, delete).
   void _editPicture(({int index, Rect view}) pic) {
     final had = _history.items.whereType<ImageObjectEdit>().where((e) => e.page == _page && e.index == pic.index).firstOrNull;
@@ -206,15 +215,12 @@ class _EditorWorkspaceState extends ConsumerState<EditorWorkspace> {
       // Only visible text (a Searchable PDF's OCR layer leaves the page a scan), twins once, words joined into lines,
       // each line's paragraph alignment and line distance. A page without any: its earlier OCR, if there is one.
       final units = editableTextUnits(list, pageWidth: pageWidth);
-      try {
-        final pics = await readPictures(path, page, password: password);
-        if (mounted) _pictures[page] = pics;
-      } catch (_) {
-        _pictures[page] = const []; // text editing does not depend on it
-      }
       final restored = units.isEmpty ? await _restoredOcr(path, password, page) : null;
       if (!mounted) return;
       setState(() => _existing[page] = restored ?? [for (final o in units) ExistingText(o.index, o.text, o.viewRect, o.style, members: o.members)]);
+      // Round 24: the page's pictures, in the background (text editing never waits for them). Off under widget tests,
+      // as the previews: a background PDFium read there holds up the test's own PDFium work.
+      if (textPreviewsEnabled) unawaited(_loadPictures(path, password, page));
     } catch (e) {
       _existing[page] = const []; // no retry loop; the info bar then offers "Add text"
       if (mounted) showPdfNovaSnack(context, failureMessage(context.l10n, e));
