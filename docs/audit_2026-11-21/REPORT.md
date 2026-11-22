@@ -54,8 +54,8 @@ focus nodes): all released.
 | P4 | Images → PDF | Transparent PNG (logo, signature) comes out on black: alpha dropped without compositing. | Composite on white when the image has alpha. | FIXED |
 | P5 | Remove EXIF | Pictures inside form XObjects are not scanned: "0 found", GPS data stays. | Visit forms; report what cannot be removed. | FIXED (nested pictures counted and reported; PDFium cannot rewrite them) |
 | P6 | Page geometry | Origin from the raw CropBox, size from CropBox ∩ MediaBox: a CropBox larger than the MediaBox shifts every placement. PLAUSIBLE (PDFium behaviour not run). | Origin from the bounding box. | FIXED (confirmed: 50 pt off before) |
-| T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | OPEN |
-| T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | OPEN |
+| T3 | Remove metadata | Clears /Info only; XMP keeps author / tool, the result says clean. | Drop or regenerate /Metadata; read XMP too. | FIXED (XMP stream rewritten from the cleaned properties) |
+| T5 | Add links | Syncfusion gets displayed-view rectangles: wrong place on rotated pages, moved links duplicated. Forms likely the same. | Convert to unrotated space in `sf_ops`. | FIXED (confirmed: 762 vs 100 pt before) |
 | T6 | Table of contents | `List.sort` is not stable above 32 rows: chapter / sub-chapter on one page can swap, bookmarks nest wrongly. | Sort with the original index as tie-break. | FIXED (no test) |
 | T7 | Split / Merge / Organize … | A password-protected input is written out unencrypted (and published to Documents) without a word. | Re-protect with the same password, or say so. | OPEN (recommended: re-protect the output with the same password; not implemented yet) |
 | U4 | Compare | Swap or re-pick during a running compare: A vs A "0 changes", or the old diff under the new name. | Snapshot the inputs; disable Swap / slots while running. | FIXED (no test) |
@@ -91,7 +91,7 @@ focus nodes): all released.
 | P7 | Bookmarks | Outline entries with a URL action become "page 1" after the TOC tool / Compress Light. | OPEN |
 | P8 | Import | `checkPdfStreams` refuses a valid PDF whose attachment inflates past the cap. | FIXED (no test) |
 | P9 | Fonts | Unchecked reads / no cap in the embedded-font parser: a truncated or crafted font breaks the editor on that page. | FIXED |
-| T8 | Insert pages | From a password PDF: "Insert 0 pages", size match skipped, range unchecked. | OPEN |
+| T8 | Insert pages | From a password PDF: "Insert 0 pages", size match skipped, range unchecked. | FIXED (no test) |
 | T9 | Resize pages | Custom size ≤ 2 × margin: content scaled to nothing, success reported. | FIXED (no test) |
 | T10 | Find & Replace | A slow search for the previous term lands on the new term. | FIXED (no test) |
 | U9 | All tools | Double tap on the action for a Free user can run the job twice (await before the phase switch). PLAUSIBLE. | FIXED (no test) |

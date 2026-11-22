@@ -10,6 +10,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_nova/core/conversion/ooxml.dart' show Sheet, readXlsx, writeXlsx;
+import 'package:pdf_nova/core/pdf/pdf_ops.dart' show PageSpec, reorganizePdf;
 import 'package:pdf_nova/core/pdf/pdf_tools.dart';
 import 'package:pdf_nova/core/pdf/sf_ops.dart';
 import 'package:pdf_nova/core/pdf/table_extract.dart';
@@ -83,6 +84,18 @@ void main() {
     expect(back.firstWhere((f) => f.name == 'name').text, 'Created then filled');
     expect(back.firstWhere((f) => f.name == 'size').selected, [2]);
     expect((await texts(filled))[0], contains('MARKER1'), reason: 'page content untouched');
+  });
+
+  test('add links on a page turned in Organize: the link is where it was drawn on the displayed page', () async {
+    // Audit 2026-11-21: Syncfusion got displayed-page rectangles on a /Rotate 90 page, so links landed elsewhere.
+    final turned = await reorganizePdf(report, const [PageSpec(1, quarterTurns: 1)]);
+    final out = await editLinks(turned, add: const [NewLink(0, Rect.fromLTWH(100, 60, 160, 20), uri: 'https://turned.example')]);
+    final web = (await links(out))[0].firstWhere((x) => x.url == 'https://turned.example');
+    expect(web.rect.left, closeTo(100, 2), reason: '${web.rect}');
+    expect(web.rect.top, closeTo(60, 2));
+    expect(web.rect.width, closeTo(160, 2));
+    final moved = await editLinks(out, remove: const [(0, Rect.fromLTWH(100, 60, 160, 20))], add: const [NewLink(0, Rect.fromLTWH(100, 300, 160, 20), uri: 'https://turned.example')]);
+    expect((await links(moved))[0].where((x) => x.url == 'https://turned.example'), hasLength(1), reason: 'the old one removed, not duplicated');
   });
 
   test('add links: web, e-mail, phone and go-to-page links, visible underline; an existing link moved; a highlight', () async {

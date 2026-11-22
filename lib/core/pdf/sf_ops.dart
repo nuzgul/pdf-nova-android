@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 import 'dart:ui' show Offset, Rect, Size;
@@ -12,6 +13,15 @@ import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 import 'package:syncfusion_flutter_pdf/src/pdf/implementation/pdf_document/pdf_document_information.dart' show PdfDocumentInformationHelper;
 // ignore: implementation_imports
 import 'package:syncfusion_flutter_pdf/src/pdf/implementation/primitives/pdf_dictionary.dart' show PdfDictionary;
+// The catalog's XMP metadata stream, rewritten by Remove metadata.
+// ignore: implementation_imports
+import 'package:syncfusion_flutter_pdf/src/pdf/implementation/pdf_document/pdf_document.dart' show PdfDocumentHelper;
+// ignore: implementation_imports
+import 'package:syncfusion_flutter_pdf/src/pdf/implementation/io/pdf_cross_table.dart' show PdfCrossTable;
+// ignore: implementation_imports
+import 'package:syncfusion_flutter_pdf/src/pdf/implementation/primitives/pdf_stream.dart' show PdfStream;
+// ignore: implementation_imports
+import 'package:syncfusion_flutter_pdf/src/pdf/implementation/xmp/xmp_metadata.dart' show XmpMetadata;
 
 import '../errors/pdf_nova_failure.dart';
 import 'image_pdf.dart' show decodeImageChecked;
@@ -523,6 +533,18 @@ Future<Uint8List> removeMetadata(Uint8List pdf, {Set<String>? fields, Map<String
     if (all || f.contains('producer')) i.producer = '';
     if (all || f.contains('modified')) i.removeModificationDate();
     if (f.contains('created')) i.creationDate = DateTime.utc(1970);
+    // The XMP copy of the properties (dc:creator, dc:title, xmp:CreatorTool…) still said what /Info no longer does,
+    // and readers such as Acrobat show it (audit 2026-11-21): its stream is rewritten from the cleaned properties.
+    // (Dropping the reference is not enough: Syncfusion still writes the stream.)
+    if (all || f.isNotEmpty || replace.isNotEmpty) {
+      final xmp = PdfCrossTable.dereference(PdfDocumentHelper.getHelper(doc).catalog['Metadata']);
+      if (xmp is PdfStream) {
+        xmp
+          ..clearStream()
+          ..compress = false; // left readable, as PDF/A asks of its metadata stream
+        xmp.dataStream!.addAll(utf8.encode(XmpMetadata(doc.documentInformation).xmlData!.toXmlString(pretty: true)));
+      }
+    }
     return _save(doc);
   });
 }
@@ -813,6 +835,20 @@ Future<({Uint8List? bytes, int count})> commentMatches(Uint8List pdf, String pat
       return (bytes: out, count: count);
     });
 
+/// [r] of the displayed page (top-left origin, /Rotate applied: what pdfrx and the screens use) in Syncfusion's
+/// annotation space (top-left origin of the unrotated page). Links, highlights and the 4 pt match of an edited link
+/// were in the wrong place on a rotated page (audit 2026-11-21).
+Rect _sfRect(sf.PdfPage page, Rect r) {
+  final w = page.size.width, h = page.size.height;
+  Offset f(Offset p) => switch (page.rotation) {
+    sf.PdfPageRotateAngle.rotateAngle90 => Offset(p.dy, h - p.dx),
+    sf.PdfPageRotateAngle.rotateAngle180 => Offset(w - p.dx, h - p.dy),
+    sf.PdfPageRotateAngle.rotateAngle270 => Offset(w - p.dy, p.dx),
+    _ => p,
+  };
+  return Rect.fromPoints(f(r.topLeft), f(r.bottomRight));
+}
+
 /// How added links look in the saved PDF: invisible (like most documents), a thin underline, or a thin frame.
 enum LinkLook { invisible, underline, box }
 
@@ -826,7 +862,8 @@ Future<Uint8List> editLinks(
   String? password,
 }) => sfJob(() {
   final doc = _open(pdf, password);
-  for (final (pageIndex, rect) in remove) {
+  for (final (pageIndex, viewRect) in remove) {
+    final rect = _sfRect(doc.pages[pageIndex], viewRect);
     final annots = doc.pages[pageIndex].annotations;
     sf.PdfAnnotation? best;
     var bestD = 4.0;
@@ -849,13 +886,13 @@ Future<Uint8List> editLinks(
     final blue = sf.PdfColor(37, 99, 235);
     final mode = pushOnTouch ? sf.PdfHighlightMode.push : sf.PdfHighlightMode.invert;
     if (l.uri != null) {
-      final a = sf.PdfUriAnnotation(bounds: l.rect, uri: l.uri!)
+      final a = sf.PdfUriAnnotation(bounds: _sfRect(page, l.rect), uri: l.uri!)
         ..border = border
         ..highlightMode = mode;
       if (visible) a.color = blue;
       page.annotations.add(a);
     } else {
-      final a = sf.PdfDocumentLinkAnnotation(l.rect, sf.PdfDestination(doc.pages[l.toPage!.clamp(0, doc.pages.count - 1)]))
+      final a = sf.PdfDocumentLinkAnnotation(_sfRect(page, l.rect), sf.PdfDestination(doc.pages[l.toPage!.clamp(0, doc.pages.count - 1)]))
         ..border = border
         ..highlightMode = mode;
       if (visible) a.color = blue;
@@ -863,7 +900,7 @@ Future<Uint8List> editLinks(
     }
   }
   for (final (pageIndex, rect) in highlights) {
-    doc.pages[pageIndex].annotations.add(sf.PdfTextMarkupAnnotation(rect, '', sf.PdfColor(255, 214, 0), textMarkupAnnotationType: sf.PdfTextMarkupAnnotationType.highlight));
+    doc.pages[pageIndex].annotations.add(sf.PdfTextMarkupAnnotation(_sfRect(doc.pages[pageIndex], rect), '', sf.PdfColor(255, 214, 0), textMarkupAnnotationType: sf.PdfTextMarkupAnnotationType.highlight));
   }
   return _save(doc);
 });

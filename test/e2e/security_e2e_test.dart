@@ -176,6 +176,12 @@ void main() {
     expect(raw, isNot(contains('report, finance')));
     expect(RegExp('startxref').allMatches(raw), hasLength(1), reason: 'one revision');
     expect((await texts(File(out).readAsBytesSync()))[0], contains('MARKER1'));
+    // Audit 2026-11-21: the XMP copy kept what /Info no longer had (a PDF/A file's dc:title / producer).
+    final archived = await buildPdfA([ArchivePage(200, 280, photoJpeg(w: 200, h: 280), const [])], fontsFromFiles(), title: 'Secret Merger Plan');
+    expect(latin1.decode(archived, allowInvalid: true), contains('Secret Merger Plan'), reason: 'the fixture has XMP');
+    final cleaned = await removeMetadata(archived, fields: {'title'});
+    expect(latin1.decode(cleaned, allowInvalid: true), isNot(contains('Secret Merger Plan')), reason: 'gone from /Info and from the XMP');
+    expect((await texts(cleaned)), hasLength(1), reason: 'still a readable PDF');
     // A PDF with an EXIF-bearing camera photo: detected, then re-embedded without it.
     final exifJpeg = _withExif(photoJpeg(w: 400, h: 300));
     final withExif = save('exif.pdf', await pdfWithJpeg(exifJpeg));

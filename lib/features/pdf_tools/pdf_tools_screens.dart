@@ -103,6 +103,10 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
   int _blankCount = 1;
   BlankStyle _style = BlankStyle.plain;
   Document? _other;
+  // A password-protected PDF to insert: asked when it is picked, so its real page count drives the label, the range
+  // check and "match page size" (audit 2026-11-21: "Insert 0 pages", size match skipped, range unchecked).
+  String? _otherPassword;
+  int? _otherPages;
   List<String> _images = const [];
   final _range = TextEditingController();
   bool _conform = false; // inserted pages take the size of the page they follow
@@ -210,14 +214,14 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
           var rangeOk = true;
           if (_kind == _InsertKind.pdf && _range.text.trim().isNotEmpty) {
             try {
-              pages = parsePageSelection(_range.text, _other?.pageCount ?? 9999);
+              pages = parsePageSelection(_range.text, _otherPages ?? _other?.pageCount ?? 9999);
             } on FormatException {
               rangeOk = false;
             }
           }
           final inserted = switch (_kind) {
             _InsertKind.blank => _blankCount,
-            _InsertKind.pdf => _other == null ? 0 : (pages?.length ?? _other!.pageCount ?? 0),
+            _InsertKind.pdf => _other == null ? 0 : (pages?.length ?? _otherPages ?? _other!.pageCount ?? 0),
             _InsertKind.images => _images.length,
             _InsertKind.scan => 0,
           };
@@ -401,12 +405,27 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
                   TextButton(
                     onPressed: () async {
                       final got = await pickDocuments(context, ref);
-                      if (got.isNotEmpty) {
-                        setState(() {
-                          _other = got.first;
-                          _range.clear();
-                        });
+                      if (got.isEmpty || !context.mounted) return;
+                      String? pw;
+                      int? pages;
+                      if (got.first.encrypted) {
+                        pw = await askPdfPassword(context, got.first.path);
+                        if (pw == null) return;
+                        try {
+                          final d = await PdfDocument.openFile(got.first.path, passwordProvider: passwordOnce(pw), firstAttemptByEmptyPassword: pw.isEmpty);
+                          pages = d.pages.length;
+                          await d.dispose();
+                        } catch (_) {
+                          pages = null; // the run reports what is wrong with the file
+                        }
                       }
+                      if (!context.mounted) return;
+                      setState(() {
+                        _other = got.first;
+                        _otherPassword = pw;
+                        _otherPages = pages;
+                        _range.clear();
+                      });
                     },
                     child: Text(_other == null ? l.insertChoose : l.insertChange),
                   ),
@@ -591,8 +610,8 @@ class _InsertPagesScreenState extends ConsumerState<InsertPagesScreen> {
             onAction: _kind == _InsertKind.scan ? () async => context.pushReplacement(Uri(path: '/scanner', queryParameters: {'insertInto': doc.id, 'at': '$after'}).toString()) : null,
             run: (progress) async {
               progress.indeterminate(null);
-              String? otherPassword;
-              if (_kind == _InsertKind.pdf && _other!.encrypted) {
+              String? otherPassword = _otherPassword;
+              if (_kind == _InsertKind.pdf && _other!.encrypted && otherPassword == null) {
                 if (!context.mounted) throw const PdfNovaFailure(FailureKind.cancelled);
                 otherPassword = await askPdfPassword(context, _other!.path);
                 if (otherPassword == null) throw const PdfNovaFailure(FailureKind.cancelled);
