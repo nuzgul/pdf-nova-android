@@ -49,15 +49,20 @@ typedef ExactObject = ({String text, double x, double y});
 /// 1 centre, 2 right — the edge a line that changes width keeps. [twins]: the same words drawn again in the same
 /// place (fake bold, shadow); they get the same change.
 class ExactEdit {
-  const ExactEdit({required this.page, required this.objects, required this.oldText, required this.newText, this.align = 0, this.twins = const []});
+  const ExactEdit({required this.page, required this.objects, required this.oldText, required this.newText, this.align = 0, this.twins = const [], this.move});
   final int page;
   final List<ExactObject> objects;
   final String oldText, newText;
   final int align;
   final List<ExactObject> twins;
+
+  /// Round 24: the line moved by (dx, dy) in page space, its words unchanged ([newText] == [oldText]): each of its
+  /// operators is drawn at the new place with its own bytes — kerning, spacing and font kept — and the text state the
+  /// operators after it rely on is set back.
+  final (double, double)? move;
 }
 
-enum ExactMode { locked, flowed }
+enum ExactMode { locked, flowed, moved }
 
 /// What became of one [ExactEdit]: [mode] when it was written, else the [reason] it was not. [growth]: how much wider
 /// the line became (points along its baseline; 0 when locked).
@@ -1096,8 +1101,9 @@ List<double> _mul(List<double> a, List<double> b) => [
 
 /// A text-showing operator (Tj, TJ, ', ") with the state it runs in.
 class _Op {
-  _Op(this.operator, this.stream, this.start, this.end, this.items, _GS g, this.m, this.originKnown, this.prev, this.patchable, this.quote)
-    : font = g.font,
+  _Op(this.operator, this.stream, this.start, this.end, this.items, _GS g, this.m, this.originKnown, this.prev, this.patchable, this.quote, this.tm, this.tlm)
+    : ctm = g.ctm,
+      font = g.font,
       fontName = g.fontName,
       size = g.size,
       tc = g.tc,
@@ -1106,6 +1112,9 @@ class _Op {
       rise = g.rise,
       tr = g.tr;
   final String operator;
+
+  /// The text matrix and text line matrix the glyphs start from (after the line move of ' and "), and the CTM.
+  final List<double> tm, tlm, ctm;
   final int stream, start, end; // operands and operator: bytes [start, end) of the page's stream #[stream]
   final List<_Item> items;
   final _Font? font;
@@ -1297,6 +1306,8 @@ class _Page {
             last,
             a.every((x) => x.$2 == si),
             operands == 3 ? (bytes.sublist(a[0].$3, a[0].$4), bytes.sublist(a[1].$3, a[1].$4)) : null,
+            tm,
+            tlm,
           );
           ops.add(op);
           if (f == null || f.unusable != null || g.size == 0) {
@@ -1467,6 +1478,7 @@ class _Page {
 
   /// Writes [e] into the page's streams; throws [ExactUnsupported] before changing anything.
   ExactOutcome apply(ExactEdit e) {
+    if (e.move != null && e.objects.isNotEmpty && e.oldText == e.newText) return _move(e, e.move!);
     if (e.objects.isEmpty || e.oldText == e.newText) throw const ExactUnsupported('nothing to change');
     if (_rtl.hasMatch(e.oldText) || _rtl.hasMatch(e.newText)) throw const ExactUnsupported('right-to-left text');
     if (e.twins.isNotEmpty && e.objects.length != 1) throw const ExactUnsupported('a line of several objects drawn twice');
@@ -1479,6 +1491,53 @@ class _Page {
     _patch(patches);
     _scan();
     return outcome;
+  }
+
+  /// Round 24: the operators of [e]'s line (and its twins) drawn [d] (page space) away, glyph bytes untouched.
+  ExactOutcome _move(ExactEdit e, (double, double) d) {
+    final taken = <_Op>{};
+    final line = [for (final o in [...e.objects, ...e.twins]) _find(o, taken)];
+    _patch([for (final op in line) _Patch(op, latin1.encode(_movedOp(op, d)))]);
+    _scan();
+    return const ExactOutcome(ExactMode.moved);
+  }
+
+  /// [op] drawn [d] (page space) away: its text matrix shifted for its glyphs only, then the text line matrix — which
+  /// Td / T* / ' / " after it are relative to — and, when the next operator continues from its pen, the pen set back
+  /// to where the original left them.
+  String _movedOp(_Op op, (double, double) d) {
+    if (op.tr >= 4) throw const ExactUnsupported('text that clips');
+    if (!op.originKnown) throw const ExactUnsupported('text position unknown');
+    final f = op.font;
+    if (f == null || f.unusable != null || !f.widthsKnown || op.size == 0 || op.th == 0) throw const ExactUnsupported('font without widths');
+    final c = op.ctm, det = c[0] * c[3] - c[1] * c[2];
+    if (det.abs() < 1e-12) throw const ExactUnsupported('degenerate matrix');
+    // A page-space shift d is d × L⁻¹ in the space the text matrix maps to (L: the CTM's linear part).
+    final t = op.tm, l = op.tlm;
+    final moved = [t[0], t[1], t[2], t[3], t[4] + (d.$1 * c[3] - d.$2 * c[2]) / det, t[5] + (-d.$1 * c[1] + d.$2 * c[0]) / det];
+    String mat(List<double> m) => '${m.map(_fmt).join(' ')} Tm';
+    final lead = switch (op.operator) {
+      "'" => 'T* ',
+      '"' => '${latin1.decode(op.quote!.$1)} Tw ${latin1.decode(op.quote!.$2)} Tc T* ',
+      _ => '',
+    };
+    final shown = lead.isEmpty ? latin1.decode(streams[op.stream].sublist(op.start, op.end)) : '${latin1.decode(streams[op.stream].sublist(op.items.single.s, op.items.single.e))} Tj';
+    var restore = mat(l);
+    if (ops.any((o) => o.prev == op)) {
+      // The pen the original left: its start (s along the line, text space) plus its own advance.
+      if ((t[0] - l[0]).abs() > 1e-9 || (t[1] - l[1]).abs() > 1e-9 || (t[2] - l[2]).abs() > 1e-9 || (t[3] - l[3]).abs() > 1e-9) throw const ExactUnsupported('text matrix not on its line');
+      final s = l[0].abs() >= l[1].abs() ? (t[4] - l[4]) / l[0] : (t[5] - l[5]) / l[1];
+      var tx = 0.0;
+      for (final it in op.items) {
+        final v = it.value;
+        if (v is num) tx -= v / 1000 * op.size * op.th;
+        for (final code in it.codes) {
+          tx += (f.width(code) / 1000 * op.size + op.tc + (code == 32 && !f.twoByte ? op.tw : 0)) * op.th;
+        }
+      }
+      restore += ' [${_fmt(-(s + tx) * 1000 / (op.size * op.th))}] TJ';
+    }
+    return '$lead${mat(moved)} $shown $restore';
   }
 
   /// Writes [patches] into the streams (later bytes first, so earlier offsets stay valid).

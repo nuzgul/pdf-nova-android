@@ -1335,6 +1335,19 @@ class EditReport {
 
 /// Whether [e] is a plain retype of a line — the only change the exact engine writes ([exactTextEdit]): no move,
 /// deletion, style override, Fit / Wrap, recognised (OCR) line or right-to-left text.
+/// Round 24: whether [e] only moves a line (no change of its words or style) — the exact engine then draws the line's
+/// own operators at the new place, so its kerning, spacing and font stay exactly as they were.
+bool exactMoveCandidate(TextObjectEdit e) =>
+    e.ocr == null && e.index >= 0 && !e.deleted && e.delta != Offset.zero && e.overrides.isEmpty && (e.text == null || e.text == e.originalText);
+
+/// [d] (view points) as a shift in page space on a page turned [rotation] quarter turns ([PdfiumPage.fromView]).
+(double, double) _pageShift(Offset d, int rotation) => switch (rotation % 4) {
+  1 => (d.dy, d.dx),
+  2 => (-d.dx, d.dy),
+  3 => (-d.dy, -d.dx),
+  _ => (d.dx, -d.dy),
+};
+
 bool exactCandidate(TextObjectEdit e) =>
     e.ocr == null &&
     e.index >= 0 &&
@@ -1389,7 +1402,7 @@ String _noSpace(String s) => s.replaceAll(RegExp(r'\s+'), '');
 /// by reading the result back through PDFium (the line must read as typed). [pdf] is null when none could be written;
 /// the edits not in [EditReport.exact] are left for the PDFium engine ([EditReport.declined] says why).
 Future<({Uint8List? pdf, EditReport report})> exactEdits(String path, List<TextObjectEdit> edits, {String? password, int maxBytes = exactEditMaxBytes}) async {
-  final wanted = edits.where(exactCandidate).toList();
+  final wanted = edits.where((e) => exactCandidate(e) || exactMoveCandidate(e)).toList();
   final declined = <String, String>{};
   ({Uint8List? pdf, EditReport report}) none(String why) => (pdf: null, report: EditReport(declined: {...declined, for (final e in wanted) e.id: declined[e.id] ?? why}));
   if (wanted.isEmpty) return none('');
@@ -1398,6 +1411,7 @@ Future<({Uint8List? pdf, EditReport report})> exactEdits(String path, List<TextO
   final file = File(path);
   if (await file.length() > maxBytes) return none('file too large');
   final byPage = <int, List<TextObj>>{};
+  final rotations = <int, int>{};
   final jobs = <(TextObjectEdit, ExactEdit)>[];
   for (final e in wanted) {
     final objs = byPage[e.page] ??= await readTextObjects(path, e.page);
@@ -1415,7 +1429,9 @@ Future<({Uint8List? pdf, EditReport report})> exactEdits(String path, List<TextO
         for (final i in textTwinsOf((index: o!.index, text: o.text, bounds: o.viewRect), all))
           if (!own.contains(i)) obj(at[i]!),
     ];
-    jobs.add((e, ExactEdit(page: e.page, objects: [for (final o in line) obj(o!)], oldText: e.originalText, newText: e.text!, align: e.style.align.index, twins: twins)));
+    final page = e.page;
+    final move = exactMoveCandidate(e) ? _pageShift(e.delta, rotations[page] ??= await pdfiumRead(path, (ed) => ed.withPage(page, (p) => p.rotation))) : null;
+    jobs.add((e, ExactEdit(page: e.page, objects: [for (final o in line) obj(o!)], oldText: e.originalText, newText: e.text ?? e.originalText, align: e.style.align.index, twins: twins, move: move)));
   }
   if (jobs.isEmpty) return none('text object not found');
   var todo = jobs;
@@ -1440,7 +1456,9 @@ Future<({Uint8List? pdf, EditReport report})> exactEdits(String path, List<TextO
       for (final w in written) {
         final e = w.$1.$1;
         final us = units[e.page] ??= editableTextUnits(await _readObjectsOpen(doc, e.page));
-        us.any((u) => u.index == e.index && _noSpace(u.text) == _noSpace(e.text!)) ? good.add(w) : declined[e.id] = 'the result did not read back as typed';
+        // A moved line must also be where it was dragged to (within a point).
+        bool placed(TextUnit u) => !exactMoveCandidate(e) || (u.viewRect.topLeft - (e.original.topLeft + e.delta)).distance < 1;
+        us.any((u) => u.index == e.index && _noSpace(u.text) == _noSpace(e.text ?? e.originalText) && placed(u)) ? good.add(w) : declined[e.id] = 'the result did not read back as typed';
       }
     } finally {
       await doc.dispose();
