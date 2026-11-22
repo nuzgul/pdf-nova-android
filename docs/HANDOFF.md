@@ -524,8 +524,7 @@ licence (LIC-1), FLAG_SECURE decision for the vault code (SEC2-5).
    QA APK `dist/PDF-NOVA-1.0.0-qa-arm64-r24.apk` in the worktree (89.6 MB). Next: (1) hands-on check on a phone or a
    non-starved emulator (QA flavor): Edit PDF → Edit Text → tap a picture → move / resize / Replace / delete → Save,
    then delete a line and move another, and compare the saved file (the emulator could not run: the PC was at 100 % CPU,
-   Windows `CrossDeviceService` / Phone Link using most of it); (2) DONE: merged + pushed; (2b) exact moves (2026-11-22, on the branch, master merged into it, tests pass) — NOT
-   merged yet: waiting for the owner's OK to fast-forward master and push; (3) next
+   Windows `CrossDeviceService` / Phone Link using most of it); (2) DONE: merged + pushed; (2b) DONE: exact moves merged + pushed 2026-11-22 (owner: "Merge and push", e2189bb); (3) next
    improvements in the report §6 (exact moves that keep a moved line's kerning; subset new fonts). The worktree holds
    git-ignored copies: junction `test_assets` → the main checkout's, `config/firebase_qa.json`, `android/key.properties`,
    `test/fixtures/test_signer*.p12` — remove the junction (and these files) before deleting the worktree.
